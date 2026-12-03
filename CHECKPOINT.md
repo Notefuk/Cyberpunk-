@@ -7,9 +7,9 @@
 > Protocolo de cowork (firma, inicio y cierre de sesión): `docs/COWORK.md`. Al cerrar sesión se reemplaza la sección **Traspaso**.
 > **Regla**: "En curso" lista solo trabajo abierto. Lo terminado sale de acá; queda en el CHANGELOG.
 
-**Mudanza a D** [Claude Code · 2026-12-03]: la carpeta de PDFs pasó de `C:\Users\TeseoHeracles\Documents\` a `D:\Documentos\CP RED TEST ANTIGRAVITY\`. Están los 79 PDFs de `docs/BIBLIOTECA.md`. El repo sigue en `C:\Users\TeseoHeracles\cpr-omni-deck`. Rutas corregidas en scripts, skills y docs (rama `claude/rutas-disco-d`, sin pushear: falta OK); los planes aprobados no se tocan y conservan la ruta vieja.
+**Mudanza a D** [Claude Code · 2026-12-03]: la carpeta de PDFs pasó de `C:\Users\TeseoHeracles\Documents\` a `D:\Documentos\CP RED TEST ANTIGRAVITY\`. Están los 79 PDFs de `docs/BIBLIOTECA.md`. El repo sigue en `C:\Users\TeseoHeracles\cpr-omni-deck`. Rutas corregidas en scripts, skills y docs (en `main`, PR #106, 9aa7922); los planes aprobados no se tocan y conservan la ruta vieja.
 
-**Última actualización**: [Claude Code · 2026-12-03] mudanza de los PDFs a D. Antes: [Claude Code · 2026-11-25] v5.48.0 (plan 35, Corgo's 77 homebrew con sello) en `main` (PR #104, squash fde60b9), en la beta (gh-pages ad676e3) y en prod (Firebase Hosting, sin reglas de Firestore). Plan 35 cerrado.
+**Última actualización**: [Claude Code · 2026-12-03] vista simple para jugadores guardada como idea en pausa (`docs/ideas/vista-simple.md`, rama `claude/idea-vista-simple`, sin pushear: falta OK). Lo que sigue, a pedido de Giuliano: retocar la interfaz actual; falta que elija por dónde empezar. Antes: mudanza de los PDFs a D. Antes: [Claude Code · 2026-11-25] v5.48.0 (plan 35, Corgo's 77 homebrew con sello) en `main` (PR #104, squash fde60b9), en la beta (gh-pages ad676e3) y en prod (Firebase Hosting, sin reglas de Firestore). Plan 35 cerrado.
 
 **Plan activo**: ninguno. Lo próximo es el plan 34 (Night Market Index), reservado y sin empezar.
 

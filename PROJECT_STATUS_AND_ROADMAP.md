@@ -19,6 +19,7 @@
 **Sin plan todavía (unos 4 planes):**
 - **Combate**: discrepancias 16-19 y 21-23 (Evasion contra disparos, Aimed Shot, umbral de Seriously Wounded, Mortally Wounded, Voice Stress Analyzer, costo y HL del ciberware que está en los dos libros, y si las armas del Core usan Power/Smart/Tech).
 - ~~**Fichas entre dispositivos**~~: ahora es el plan 16 (Firebase). [Claude Code · 2026-10-24]
+- **Vista simple para jugadores**: en pausa, en `docs/ideas/vista-simple.md`. Antes se retoca la interfaz actual. [Claude Code · 2026-12-03]
 - **Modo Settings y GM Master Screen** (`FixerDeckView.tsx`).
 - **Libros nuevos**: ~~Interface RED Vol. 1-3~~ (hecho en el plan 27, sin Elflines) [Claude Code · 2026-11-14], Gang Guide, Woodchipper, Must-Have Cyberware y Midnight with the Upload. Probablemente un plan por libro.
 - **Módulos premium** (ideas viejas de v4.0): Night City 2045 como atlas interactivo y ~~Solo of Fortune (armaduras ACPA)~~ (hecho en el plan 30) [Claude Code · 2026-11-14]. Detalle en `docs/archive/handoff-roadmap-y-premium.md`. [Claude Code · 2026-10-24]
