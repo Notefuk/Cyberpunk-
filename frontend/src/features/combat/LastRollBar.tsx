@@ -1,7 +1,7 @@
 import type { RollEntry } from '../../types/cyberpunk';
 
 /** En pantallas angostas, la última tirada queda siempre a la vista abajo. Tocarla lleva al panel Tiradas. [Claude Code · 2026-12-03] */
-export function LastRollBar({ entry }: { entry?: RollEntry }) {
+export function LastRollBar({ entry, onOpen }: { entry?: RollEntry; onOpen: () => void }) {
   if (!entry) return null;
   const isDamage = entry.type === 'damage';
   const total = isDamage ? entry.finalDamageTotal : entry.totalAttack;
@@ -15,7 +15,7 @@ export function LastRollBar({ entry }: { entry?: RollEntry }) {
   return (
     <button
       type="button"
-      onClick={() => document.getElementById('hud-tiradas')?.scrollIntoView({ block: 'start', behavior: 'smooth' })}
+      onClick={onOpen}
       className="lg:hidden fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 px-4 py-2 bg-[#121319] border-t border-[#2b334a] text-left"
       aria-live="polite"
     >
