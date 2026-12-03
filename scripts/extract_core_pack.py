@@ -9,8 +9,8 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
 CANDIDATE_PDF_PATHS = [
-    r'C:\Users\TeseoHeracles\Documents\CP RED TEST ANTIGRAVITY\Core-Rules\Cyberpunk-RED-Core-Rulebook-v1.24_2020-12-25.pdf',
-    r'C:\Users\TeseoHeracles\Documents\CP RED TEST ANTIGRAVITY\Core-Rules\Cyberpunk-RED-Core-Rulebook-v1.24.pdf'
+    r'D:\Documentos\CP RED TEST ANTIGRAVITY\Core-Rules\Cyberpunk-RED-Core-Rulebook-v1.24_2020-12-25.pdf',
+    r'D:\Documentos\CP RED TEST ANTIGRAVITY\Core-Rules\Cyberpunk-RED-Core-Rulebook-v1.24.pdf'
 ]
 
 # [Claude Code · 2026-11-14] El pack de la app (frontend/src/data/core-rules.cprpack.json) se edita directo desde la v5.3.2
@@ -25,7 +25,7 @@ def locate_pdf():
         if os.path.exists(p):
             return p
     # Fallback search in Core-Rules
-    core_dir = r'C:\Users\TeseoHeracles\Documents\CP RED TEST ANTIGRAVITY\Core-Rules'
+    core_dir = r'D:\Documentos\CP RED TEST ANTIGRAVITY\Core-Rules'
     if os.path.exists(core_dir):
         for f in os.listdir(core_dir):
             if f.endswith('.pdf') and 'Core-Rulebook' in f:

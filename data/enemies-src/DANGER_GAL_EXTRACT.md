@@ -1,7 +1,7 @@
 <!-- [Claude Code · 2026-11-13] plan 32: instrucciones de extracción usadas para las fichas de Danger Gal (v5.36.0 en adelante). -->
 # Extracción de fichas de Danger Gal Dossier (plan 32, v5.36.0)
 
-PDF: `C:/Users/TeseoHeracles/Documents/CP RED TEST ANTIGRAVITY/Sourcebooks/Cyberpunk-RED-Danger-Gal-Dossier_2023-07-07.pdf`
+PDF: `D:/Documentos/CP RED TEST ANTIGRAVITY/Sourcebooks/Cyberpunk-RED-Danger-Gal-Dossier_2023-07-07.pdf`
 - **Página impresa = índice 0-based del PDF** (`doc[i]` es la página impresa `i`; el número aparece arriba del texto de la página).
 - Texto de todo el libro ya volcado en `C:/Users/TESEOH~1/AppData/Local/Temp/claude/8fa5ce568348926a/1920c2e6-36a0-4869-b296-91a56e6bd1b2/scratchpad/dg_text.txt` (separador `@@PAGE <índice>`). El orden del texto está mezclado: los números de STATs salen en el orden INT REF DEX TECH COOL WILL MOVE BODY EMP; HP, Seriously Wounded y Death Save salen como tres números sueltos (identificalos: SW = ceil(HP/2), Death Save = BODY). **Ante cualquier duda, renderizá la página** con `python -I -c "import pymupdf; d=pymupdf.open(PDF); d[i].get_pixmap(dpi=110).save('<scratchpad>/pg<i>.png')"` y mirala con Read.
 - Esquema exacto: `C:/Users/TeseoHeracles/cpr-omni-deck/data/enemies-src/SCHEMA.md`. Ejemplo real de una entrada: el último NPC de `C:/Users/TeseoHeracles/cpr-omni-deck/data/enemies-src/interface-red.json`.

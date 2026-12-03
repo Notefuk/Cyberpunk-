@@ -150,7 +150,7 @@ En sesiones cloud de Claude Code se trabaja en una rama y se abre PR hacia `main
 
 ## PDFs de reglas
 
-Los PDFs oficiales **no están en el repo** (`*.pdf` en `.gitignore`, por tamaño y licencia). Viven en la PC del usuario, en `C:\Users\TeseoHeracles\Documents\CP RED TEST ANTIGRAVITY\` (Core-Rules, Sourcebooks incl. Interface RED, DLC-Supplements, Adventures, Reference-Aids, CEMK). La copia local del repo donde trabaja Antigravity es `C:\Users\TeseoHeracles\cpr-omni-deck`.
+Los PDFs oficiales **no están en el repo** (`*.pdf` en `.gitignore`, por tamaño y licencia). Viven en la PC del usuario, en `D:\Documentos\CP RED TEST ANTIGRAVITY\` (Core-Rules, Sourcebooks incl. Interface RED, DLC-Supplements, Adventures, Reference-Aids, CEMK). La copia local del repo donde trabaja Antigravity es `C:\Users\TeseoHeracles\cpr-omni-deck`.
 
 En una sesión de Claude con la PC conectada (app de escritorio), los PDFs se traen al contenedor con `device_stage_files` y se leen con `scripts/inspect_pdf_pages.py`. Detalle en la skill `cpr-pdf-extractor`. Los scripts `extract_core_pack.py` y `find_sections.py` tienen rutas de Windows hardcodeadas.
 
