@@ -54,7 +54,7 @@ export function SlotBox({ item, zoneKey, onInspect, onInstall, artUrl }: SlotBox
               >
                 {item.install}
               </span>
-              <span className="text-[8px] xl:text-[7px] font-mono-code bg-[#ef4444]/20 border border-[#ef4444]/40 text-[#ef4444] px-0.5 font-black leading-none shrink-0">
+              <span className="text-[8px] xl:text-[7px] font-mono-code bg-black border border-[#ef4444]/40 text-[#ef4444] px-0.5 font-black leading-none shrink-0">
                 -{avgLoss} HL
               </span>
             </div>

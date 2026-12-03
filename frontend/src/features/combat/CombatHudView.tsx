@@ -50,12 +50,15 @@ import { acpaStatMod, isPilotingAcpa, resolveHitOnAcpa } from '../../engine/acpa
 import { AcpaPanel } from '../sheet/AcpaPanel';
 import { getInterfaceRank, netActionsForInterface, maxQuickhackDv, neuroportFirewallDv, canUseQuickhacks, jackInRangeM } from '../../engine/roleRules';
 import { GameClockBar } from './GameClockBar';
+import { goToTab, useUiLayoutStore } from '../../store/uiLayoutStore';
+import { Popover } from '../../components/Popover';
 import { conditionById } from '../../data/conditions';
 import { CritTableSelector } from './CritTableSelector';
 import { FlashOfLuckPanel } from './FlashOfLuckPanel';
 import { CritChoicePicker } from './CritChoicePicker';
 import { applyEnhancementToDamage, enhancementAttackNote, enhancementForWeapon, TUNGSTEN_MODES, weaponWithTungstenMode, type TungstenMode } from '../../data/cemkCyberwareEnhancements';
 import { MedtechTreatmentPanel } from '../netroles/MedtechTreatmentPanel';
+import { LastRollBar } from './LastRollBar';
 import { BackupCard } from './BackupCard';
 import { LawmanPanel } from '../roles/LawmanPanel';
 import { useGmModeStore } from '../../store/gmModeStore';
@@ -503,6 +506,18 @@ const STORAGE_KEY_RIGHT_ORDER = 'cpr_combat_right_order_v2';
 const STORAGE_KEY_COLLAPSED = 'cpr_combat_collapsed_boxes_v2';
 const STORAGE_KEY_DOCK_MODE = 'cpr_combat_telemetry_dock_v2';
 const STORAGE_KEY_TELEMETRY_SIZE = 'cpr_telemetry_size_v1';
+// [Claude Code · 2026-12-03] Retoque visual: el HUD abre listo para atacar, con lo secundario plegado.
+const PANEL_LABELS: Record<RightPanelId, string> = {
+  telemetry: 'Tiradas',
+  inHand: 'Armas en mano',
+  rangefinder: 'Distancia',
+  arsenalBelt: 'Arsenal',
+  martialArts: 'Artes marciales',
+  roleAbility: 'Rol',
+  quickhacks2077: 'Quickhacks'
+};
+const DEFAULT_CENTER: RightPanelId[] = ['rangefinder', 'inHand', 'telemetry'];
+const DEFAULT_COLLAPSED: Record<string, boolean> = { injuries: true, cyberware: true, consumables: true };
 const STORAGE_KEY_ACTIVE_CENTER = 'cpr_combat_active_center_v3';
 const STORAGE_KEY_AUTO_EXPAND = 'cpr_telemetry_auto_expand_v1';
 // v2: los presets de cobertura salen de la tabla del Core p.182 (v1 tenía 15/25/35 inventados). [Claude Code · 2026-11-20]
@@ -725,9 +740,11 @@ const CollapsibleHudCard: React.FC<CollapsibleHudCardProps> = ({
   sendToTrayIcon = '➡️',
   headerDragHandler
 }) => {
+  // [Claude Code · 2026-12-03] Retoque visual: mover y cambiar de tamaño solo con "Editar paneles".
+  const editPanels = useUiLayoutStore((st) => st.editPanels);
   return (
     <div
-      draggable={!headerDragHandler}
+      draggable={editPanels && !headerDragHandler}
       onDragStart={onDragStart}
       onDragOver={onDragOver}
       onDrop={onDrop}
@@ -747,7 +764,7 @@ const CollapsibleHudCard: React.FC<CollapsibleHudCardProps> = ({
         {/* Fila 1 (Principal) */}
         <div className="p-2 sm:p-2.5 flex items-center justify-between gap-1.5 min-w-0">
           <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
-            <div
+            {editPanels && <div
               className="flex items-center gap-0.5 shrink-0"
               onClick={(e) => e.stopPropagation()}
             >
@@ -786,11 +803,11 @@ const CollapsibleHudCard: React.FC<CollapsibleHudCardProps> = ({
                   {sendToTrayIcon}
                 </button>
               )}
-            </div>
+            </div>}
 
             <div className="flex items-center gap-1.5 min-w-0 truncate">
               <span className="shrink-0">{icon}</span>
-              <span className="font-tech text-xs font-bold tracking-wider text-white uppercase truncate group-hover/header:text-cyan-300 transition-colors">
+              <span className="font-tech text-base font-bold text-white truncate group-hover/header:text-cyan-300 transition-colors">
                 {title}
               </span>
             </div>
@@ -823,7 +840,7 @@ const CollapsibleHudCard: React.FC<CollapsibleHudCardProps> = ({
         </div>
 
         {/* Fila 2 (Sub-barra compacta de espacio, solo cuando la tarjeta está expandida) */}
-        {!isCollapsed && subHeaderControls && (
+        {editPanels && !isCollapsed && subHeaderControls && (
           <div
             className="px-2.5 py-1 bg-[#0c0e15] border-t border-[#1a1d29] flex items-center justify-between text-[10px]"
             onClick={(e) => e.stopPropagation()}
@@ -956,6 +973,8 @@ export const CombatHudView: React.FC = () => {
   };
 
   // Local state: Reordenamiento, colapso y docking
+  const editPanels = useUiLayoutStore((st) => st.editPanels);
+  const toggleEditPanels = useUiLayoutStore((st) => st.toggleEditPanels);
   const [leftColumnOrder, setLeftColumnOrder] = useState<LeftPanelId[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY_LEFT_ORDER);
@@ -994,7 +1013,7 @@ export const CombatHudView: React.FC = () => {
       const saved = localStorage.getItem(STORAGE_KEY_COLLAPSED);
       if (saved) return JSON.parse(saved);
     } catch {}
-    return {};
+    return DEFAULT_COLLAPSED;
   });
 
   const [telemetryDockMode, setTelemetryDockMode] = useState<'inline' | 'split_sticky' | 'floating_pip'>(() => {
@@ -1002,7 +1021,7 @@ export const CombatHudView: React.FC = () => {
       const saved = localStorage.getItem(STORAGE_KEY_DOCK_MODE);
       if (saved === 'inline' || saved === 'split_sticky' || saved === 'floating_pip') return saved;
     } catch {}
-    return 'inline';
+    return 'split_sticky';
   });
 
   const [activeCenterModules, setActiveCenterModules] = useState<RightPanelId[]>(() => {
@@ -1014,11 +1033,11 @@ export const CombatHudView: React.FC = () => {
           const clean = parsed
             .map((id) => (id === 'roleQuickhacks' ? 'roleAbility' : id))
             .filter((id) => DEFAULT_RIGHT_ORDER.includes(id as RightPanelId)) as RightPanelId[];
-          return clean;
+          if (clean.length > 0) return clean;
         }
       }
     } catch {}
-    return [];
+    return DEFAULT_CENTER;
   });
 
   const [openDojoForms, setOpenDojoForms] = useState<Record<string, boolean>>({});
@@ -1680,7 +1699,7 @@ export const CombatHudView: React.FC = () => {
   const toggleInHandExpanded = (id: string) => {
     setInHandExpanded((prev) => ({
       ...prev,
-      [id]: prev[id] !== undefined ? !prev[id] : false
+      [id]: !prev[id]
     }));
   };
   const [inHandSubTab, setInHandSubTab] = useState<Record<string, 'ammo' | 'dv' | 'autofire' | 'attachments' | 'all'>>({});
@@ -1689,8 +1708,8 @@ export const CombatHudView: React.FC = () => {
   };
 
   const [unarmedInHandExpanded, setUnarmedInHandExpanded] = useState<Record<string, boolean>>({
-    brawling: true,
-    martialArts: true
+    brawling: false,
+    martialArts: false
   });
   const toggleUnarmedInHandExpanded = (mode: 'brawling' | 'martialArts') => {
     setUnarmedInHandExpanded((prev) => ({ ...prev, [mode]: !prev[mode] }));
@@ -2982,6 +3001,7 @@ export const CombatHudView: React.FC = () => {
   };
 
   const getCenterColumnClass = () => {
+    if (!editPanels) return leftColumnSpan === 5 ? 'xl:col-span-7' : leftColumnSpan === 4 ? 'xl:col-span-8' : 'xl:col-span-9';
     if (isRightTrayCollapsed) {
       if (leftColumnSpan === 5) return 'xl:col-span-6';
       if (leftColumnSpan === 4) return 'xl:col-span-7';
@@ -2995,7 +3015,7 @@ export const CombatHudView: React.FC = () => {
 
   const getLeftPanelStyle = (panelId: LeftPanelId, isAutoFullTriggered = false): React.CSSProperties | undefined => {
     const mode = leftPanelSizeMode[panelId] || (isAutoFullTriggered ? 'auto_full' : 'normal');
-    if (mode === 'custom') {
+    if (editPanels && mode === 'custom') {
       const h = leftPanelCustomHeight[panelId] || 280;
       return { maxHeight: `${h}px`, overflowY: 'auto' };
     }
@@ -3003,6 +3023,7 @@ export const CombatHudView: React.FC = () => {
   };
 
   const getLeftPanelClass = (panelId: LeftPanelId, isAutoFullTriggered = false): string => {
+    if (!editPanels) return 'max-h-none overflow-visible';
     const mode = leftPanelSizeMode[panelId] || (isAutoFullTriggered ? 'auto_full' : 'normal');
     if (mode === 'compact') return 'max-h-[160px] overflow-y-auto pr-1';
     if (mode === 'normal') return 'max-h-[280px] overflow-y-auto pr-1';
@@ -3089,7 +3110,7 @@ export const CombatHudView: React.FC = () => {
     );
   };
 
-  const renderLeftPanelResizeHandle = (panelId: LeftPanelId) => (
+  const renderLeftPanelResizeHandle = (panelId: LeftPanelId) => editPanels && (
     <div
       onMouseDown={(e) => handleLeftPanelResizeMouseDown(e, panelId)}
       className="w-full py-0.5 mt-2 flex items-center justify-center cursor-row-resize bg-[#141620] hover:bg-cyan-950/60 border-t border-[#232738] text-[9px] text-slate-500 hover:text-cyan-400 font-mono-code select-none transition-colors group"
@@ -3120,7 +3141,7 @@ export const CombatHudView: React.FC = () => {
           <CollapsibleHudCard
             key="vitals"
             id="vitals"
-            title="BIOMONITOR & VITALES"
+            title="Vida"
             icon={<Activity className="w-4 h-4 text-[#dc2626]" />}
             summary={`${activeChar?.currentHp ?? 0} / ${maxHp} HP${isSeriouslyWounded ? ' [GRAVE -2]' : ''}`}
             isCollapsed={isCollapsed}
@@ -3360,11 +3381,9 @@ export const CombatHudView: React.FC = () => {
                   const totalGain = naturalHealingPerDay(effectiveBody, combatRestAntibodies || hasEnhancedAntibodies, combatRestCryotank) * combatRestDays;
 
                   return (
-                    <div className="mt-2.5 bg-[#141824] p-2.5 rounded-sm border border-[#232a3d] space-y-2">
+                    <details className="mt-2.5 bg-[#141824] p-2.5 rounded-sm border border-[#232a3d] space-y-2">
+                      <summary className="cursor-pointer text-sm text-white" title="Core p. 222">Descanso y curación</summary>
                       <div className="flex items-center justify-between">
-                        <span className="font-tech text-[11px] font-bold text-cyan-300 uppercase flex items-center gap-1.5">
-                          <Heart className="w-3.5 h-3.5 text-red-400" /> DESCANSO Y ASISTENCIA MÉDICA (CANON CORE p. 222)
-                        </span>
                         <div className="text-[10px] font-mono-code text-slate-400 flex items-center gap-1.5">
                           <span>BODY: <strong className="text-white">{effectiveBody}</strong></span>
                           <span>•</span>
@@ -3487,7 +3506,7 @@ export const CombatHudView: React.FC = () => {
                           ✓ {combatRestFeedback}
                         </div>
                       )}
-                    </div>
+                    </details>
                   );
                 })()}
               </div>
@@ -3502,7 +3521,7 @@ export const CombatHudView: React.FC = () => {
           <CollapsibleHudCard
             key="armor"
             id="armor"
-            title="MATRIZ DE BLINDAJE & IMPACTOS"
+            title="Blindaje y golpes"
             icon={<Shield className="w-4 h-4 text-[#38bdf8]" />}
             summary={`Cab: ${activeChar?.headArmor?.currentSp ?? 0}/${activeChar?.headArmor?.maxSp ?? 0} | Tor: ${activeChar?.bodyArmor?.currentSp ?? 0}/${activeChar?.bodyArmor?.maxSp ?? 0} SP${shieldCover.active ? ` | Esc: ${shieldCover.currentSdp}/${shieldCover.maxSdp} SDP` : ''}`}
             isCollapsed={isCollapsed}
@@ -4207,7 +4226,7 @@ export const CombatHudView: React.FC = () => {
           <CollapsibleHudCard
             key="luck"
             id="luck"
-            title="SUERTE (LUCK)"
+            title="Suerte"
             icon={<Sparkles className="w-3.5 h-3.5 text-[#f59e0b]" />}
             summary={`${activeChar?.currentLuck ?? 0} / ${activeChar?.stats?.LUCK ?? 0} pts (+${luckToSpendOnNextRoll})`}
             isCollapsed={isCollapsed}
@@ -4652,7 +4671,7 @@ export const CombatHudView: React.FC = () => {
     const isCollapsed = !!collapsedBoxes[id];
     const canMoveUp = !isFloating && !isPreview && index > 0;
     const canMoveDown = !isFloating && !isPreview && index < activeCenterModules.length - 1;
-    const onSendToTray = (!isFloating && !isPreview) ? () => sendModuleToTray(id) : undefined;
+    const onSendToTray = (editPanels && !isFloating && !isPreview) ? () => sendModuleToTray(id) : undefined;
 
     switch (id) {
       case 'telemetry':
@@ -4660,7 +4679,7 @@ export const CombatHudView: React.FC = () => {
           <CollapsibleHudCard
             key="telemetry"
             id="telemetry"
-            title="CONSOLA DE TELEMETRÍA (LOG DE TIRADAS)"
+            title="Tiradas"
             icon={<Terminal className="w-4 h-4 text-cyan-400" />}
             summary={`${rollHistory.length} tiradas registradas`}
             isCollapsed={isCollapsed}
@@ -4678,6 +4697,7 @@ export const CombatHudView: React.FC = () => {
             headerDragHandler={isFloating ? handleFloatingDragStart : undefined}
             extraHeaderActions={
               <div className="flex flex-wrap items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                {editPanels && (<>
                 {/* Selectores de Modo */}
                 <div className="flex items-center gap-0.5 bg-[#161a26] p-0.5 rounded border border-[#2b334a]">
                   <button
@@ -4825,6 +4845,7 @@ export const CombatHudView: React.FC = () => {
                     ⟲ Reset Pos
                   </button>
                 )}
+                </>)}
 
                 {rollHistory.length > 0 && (
                   <button
@@ -4837,7 +4858,7 @@ export const CombatHudView: React.FC = () => {
                   </button>
                 )}
 
-                {onSendToTray && (
+                {editPanels && onSendToTray && (
                   <button
                     type="button"
                     onClick={onSendToTray}
@@ -4852,12 +4873,12 @@ export const CombatHudView: React.FC = () => {
           >
             
         <div
-          style={{ height: isCollapsed ? undefined : `${telemetryHeight}px`, maxHeight: `${telemetryHeight}px` }}
+          style={{ height: isCollapsed || !editPanels ? undefined : `${telemetryHeight}px`, maxHeight: `${telemetryHeight}px` }}
           className={`space-y-2 overflow-y-auto pr-1.5 ${isEffectiveCompact ? 'text-[11px]' : ''}`}
         >
                       {rollHistory.length === 0 ? (
               <div className="text-center py-8 text-[#64748b] font-mono-code text-xs">
-                Sin tiradas registradas. Selecciona una distancia y pulsa Atacar o Tirar Daño.
+                Todavía no tiraste. Elegí la distancia y tocá Atacar.
               </div>
             ) : (
               rollHistory.map((entry) => (
@@ -5098,7 +5119,7 @@ export const CombatHudView: React.FC = () => {
         </div>
 
             {/* Tirador de Redimensionado Interactivo Libre con Mouse */}
-            <div
+            {editPanels && <div
               onMouseDown={handleResizeMouseDown}
               className="mt-2 pt-1 border-t border-[#1c2234] flex items-center justify-between text-[9px] font-mono-code text-slate-400 select-none cursor-ns-resize hover:text-cyan-300 hover:border-cyan-500/40 transition-colors py-0.5"
               title="Haz clic y arrastra con el ratón para achicar o agrandar la consola libremente"
@@ -5111,7 +5132,7 @@ export const CombatHudView: React.FC = () => {
               <div className="flex items-center gap-1 cursor-se-resize">
                 <span className="text-[10px] text-slate-500 hover:text-cyan-300">◢</span>
               </div>
-            </div>
+            </div>}
 
           </CollapsibleHudCard>
         );
@@ -5121,7 +5142,7 @@ export const CombatHudView: React.FC = () => {
           <CollapsibleHudCard
             key="inHand"
             id="inHand"
-            title="ESTACIÓN DE ATAQUE // EN MANO"
+            title="Armas en mano"
             icon={<Crosshair className="w-4 h-4 text-[#38bdf8]" />}
             summary={`${inHandWeapons.length + (isBrawlingInHand ? 1 : 0) + (isMartialArtsInHand ? 1 : 0)} ataque(s) listo(s)`}
             isCollapsed={isCollapsed}
@@ -5269,7 +5290,7 @@ export const CombatHudView: React.FC = () => {
                   });
                 }
 
-                const isExpanded = inHandExpanded[w.instanceId] !== undefined ? inHandExpanded[w.instanceId] : true;
+                const isExpanded = !!inHandExpanded[w.instanceId];
                 const currentSubTab = inHandSubTab[w.instanceId] || (isRanged && hasMag ? 'ammo' : 'dv');
 
                 return (
@@ -5280,9 +5301,9 @@ export const CombatHudView: React.FC = () => {
                     {/* Fila 1: Cabecera Clicable para Abrir / Cerrar Dropdown */}
                     <div 
                       onClick={() => toggleInHandExpanded(w.instanceId)}
-                      className="flex items-start justify-between gap-2 cursor-pointer group/header select-none"
+                      className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-2 cursor-pointer group/header select-none"
                     >
-                      <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                      <div className="flex items-start gap-2.5 min-w-0 grow basis-full sm:basis-0">
                         <div className="pt-0.5">
                           {isExpanded ? (
                             <ChevronDown className="w-4 h-4 text-[#38bdf8]" />
@@ -5305,13 +5326,6 @@ export const CombatHudView: React.FC = () => {
                                 {weaponInfo.weaponClass}
                               </span>
                             </WeaponClassTooltip>
-                            {weaponInfo.rebuildBadge && (
-                              <WeaponClassTooltip weaponInfo={weaponInfo} notes={w.notes}>
-                                <span className="text-[9px] font-mono-code px-1.5 py-0.5 rounded bg-amber-950/60 text-amber-300 border border-amber-500/40 font-bold hover:border-amber-400">
-                                  {weaponInfo.rebuildBadge}
-                                </span>
-                              </WeaponClassTooltip>
-                            )}
                           </div>
 
                           {/* Píldoras Rápidas */}
@@ -5397,8 +5411,13 @@ export const CombatHudView: React.FC = () => {
                           onClick={() => toggleInHandExpanded(w.instanceId)}
                           className="text-[10px] font-mono-code text-[#94a3b8] hover:text-white bg-[#1a1e2a] border border-[#293246] px-2 py-0.5 rounded-xs transition-colors"
                         >
-                          {isExpanded ? '▴ Cerrar' : '▾ Opciones'}
+                          {isExpanded ? 'Cerrar' : 'Opciones'}
                         </button>
+                        {!isExpanded && isOutOfAmmo && (
+                          <button type="button" onClick={() => reloadWeapon(w.instanceId)} className="text-sm font-bold text-black bg-[#f59e0b] px-3 py-1 rounded-xs">
+                            Recargar
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => toggleWeaponInHand(w.instanceId)}
@@ -6087,9 +6106,9 @@ export const CombatHudView: React.FC = () => {
                   {/* Fila 1: Cabecera Clicable */}
                   <div 
                     onClick={() => toggleUnarmedInHandExpanded('brawling')}
-                    className="flex items-start justify-between gap-2 cursor-pointer group/brawl select-none"
+                    className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-2 cursor-pointer group/brawl select-none"
                   >
-                    <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                    <div className="flex items-start gap-2.5 min-w-0 grow basis-full sm:basis-0">
                       <div className="pt-0.5">
                         {unarmedInHandExpanded.brawling ? (
                           <ChevronDown className="w-4 h-4 text-[#f59e0b]" />
@@ -6207,9 +6226,9 @@ export const CombatHudView: React.FC = () => {
                   {/* Fila 1: Cabecera Clicable */}
                   <div 
                     onClick={() => toggleUnarmedInHandExpanded('martialArts')}
-                    className="flex items-start justify-between gap-2 cursor-pointer group/ma select-none"
+                    className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-2 cursor-pointer group/ma select-none"
                   >
-                    <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                    <div className="flex items-start gap-2.5 min-w-0 grow basis-full sm:basis-0">
                       <div className="pt-0.5">
                         {unarmedInHandExpanded.martialArts ? (
                           <ChevronDown className="w-4 h-4 text-[#10b981]" />
@@ -6316,7 +6335,7 @@ export const CombatHudView: React.FC = () => {
           <CollapsibleHudCard
             key="rangefinder"
             id="rangefinder"
-            title="TELÉMETRO DE DISTANCIA"
+            title="Distancia"
             icon={<Target className="w-4 h-4 text-[#f59e0b]" />}
             summary={`Distancia: ${selectedDistance}${activeBracket ? ` (${activeBracket.label.split('(')[1]?.replace(')', '') || activeBracket.label})` : ''}`}
             isCollapsed={isCollapsed}
@@ -6374,7 +6393,7 @@ export const CombatHudView: React.FC = () => {
           <CollapsibleHudCard
             key="arsenalBelt"
             id="arsenalBelt"
-            title="RACK TÁCTICO & ARSENAL COMPLETO"
+            title="Arsenal"
             icon={<Swords className="w-4 h-4 text-[#38bdf8]" />}
             summary={`${(activeChar?.equippedWeapons || []).length} armas | 💣 ${totalGrenadeCharges} | 💉 ${totalDrugCharges}`}
             isCollapsed={isCollapsed}
@@ -7348,7 +7367,7 @@ export const CombatHudView: React.FC = () => {
           <CollapsibleHudCard
             key="martialArts"
             id="martialArts"
-            title="CYBERFISTS OF FURY // ARTES MARCIALES & COMBOS"
+            title="Artes marciales"
             icon={<Flame className="w-4 h-4 text-amber-400" />}
             summary={summaryText}
             isCollapsed={isCollapsed}
@@ -8027,7 +8046,7 @@ export const CombatHudView: React.FC = () => {
           <CollapsibleHudCard
             key="roleAbility"
             id="roleAbility"
-            title="ROL EN COMBATE // CAPACIDADES DE ROL"
+            title="Rol"
             icon={<Zap className="w-4 h-4 text-emerald-400" />}
             summary={`${activeChar?.role?.toUpperCase() || 'SOLO'} R${activeChar?.roleRank || 4}`}
             isCollapsed={isCollapsed}
@@ -8810,7 +8829,7 @@ export const CombatHudView: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-16 lg:pb-0">
       {/* Barra de Round, Iniciativa y Perception (plan 10, v4.9.2) */}
       <div className="chamfer-card p-2 bg-[#12141f] border border-[#242b3d] flex flex-wrap items-center gap-2 min-w-0">
         <span className="font-tech text-xs font-bold text-white uppercase tracking-wider">Round {round}</span>
@@ -8821,36 +8840,6 @@ export const CombatHudView: React.FC = () => {
           title="Reinicia primer daño recibido, primer Ataque exitoso, Quickhack por objetivo y NET Actions"
         >
           Siguiente Round
-        </button>
-        {/* v4.9.6 [Claude Code · 2026-10-23] Barra de turno (decisión 48). */}
-        <label className="flex items-center gap-1 text-[10px] font-mono-code text-slate-400">
-          Metros movidos este turno
-          <CommittedInput
-            type="number"
-            min={0}
-            value={String(turnLog.movedMeters)}
-            onCommit={(v) => setMovedMeters(Number(v) || 0)}
-            className="w-14 px-1 py-0.5 rounded-xs bg-[#0e111a] border border-[#2b334a] text-white"
-          />
-        </label>
-        <button
-          type="button"
-          onClick={handleEndTurn}
-          className="px-2.5 py-1 rounded-xs font-tech font-bold text-[11px] uppercase tracking-wider bg-[#1b253b] hover:bg-[#10b981] hover:text-black text-[#10b981] border border-[#1f3b2d] cursor-pointer"
-          title="Reinicia el registro de tu turno (golpes, movimientos usados y metros movidos)"
-        >
-          Fin de turno
-        </button>
-        <span className="text-[10px] font-mono-code text-slate-500">
-          Golpes: Brawling {turnLog.hitsByType.brawling ?? 0}, Martial Arts {turnLog.hitsByType.martial_arts ?? 0}, Melee {turnLog.hitsByType.melee ?? 0} · Movimientos usados {turnLog.movesUsed.length}
-        </span>
-        <button
-          type="button"
-          onClick={handleResetCombat}
-          className="px-2 py-1 rounded-xs font-mono-code text-[10px] bg-[#171924] hover:bg-red-900/60 text-slate-400 hover:text-white border border-[#2b334a] cursor-pointer"
-          title="Vuelve al Round 1 y reinicia los contadores del Round"
-        >
-          Reiniciar combate
         </button>
         <button
           type="button"
@@ -8868,7 +8857,46 @@ export const CombatHudView: React.FC = () => {
         >
           Perception
         </button>
-        <GameClockBar compact />
+        <button
+          type="button"
+          onClick={handleEndTurn}
+          className="px-2.5 py-1 rounded-xs font-tech font-bold text-[11px] uppercase tracking-wider bg-[#1b253b] hover:bg-[#10b981] hover:text-black text-[#10b981] border border-[#2b334a] cursor-pointer"
+          title="Reinicia el registro de tu turno (golpes, movimientos usados y metros movidos)"
+        >
+          Fin de turno
+        </button>
+        <Popover
+          label="Turno y reloj"
+          title="Metros movidos, golpes del turno, día y Beat"
+          buttonClass="px-2.5 py-1 rounded-xs font-tech font-bold text-[11px] uppercase tracking-wider bg-[#171924] text-slate-300 hover:text-white border border-[#2b334a] cursor-pointer"
+          panelClass="w-80 max-w-[calc(100vw-2rem)] left-0 right-auto flex flex-wrap items-center gap-3"
+        >
+          {() => (<>
+            {/* v4.9.6 [Claude Code · 2026-10-23] Barra de turno (decisión 48). */}
+        <label className="flex items-center gap-1 text-[10px] font-mono-code text-slate-400">
+          Metros movidos este turno
+          <CommittedInput
+            type="number"
+            min={0}
+            value={String(turnLog.movedMeters)}
+            onCommit={(v) => setMovedMeters(Number(v) || 0)}
+            className="w-14 px-1 py-0.5 rounded-xs bg-[#0e111a] border border-[#2b334a] text-white"
+          />
+        </label>
+        <span className="text-[10px] font-mono-code text-slate-500">
+          Golpes: Brawling {turnLog.hitsByType.brawling ?? 0}, Martial Arts {turnLog.hitsByType.martial_arts ?? 0}, Melee {turnLog.hitsByType.melee ?? 0} · Movimientos usados {turnLog.movesUsed.length}
+        </span>
+        <button
+          type="button"
+          onClick={handleResetCombat}
+          className="px-2 py-1 rounded-xs font-mono-code text-[10px] bg-[#171924] hover:bg-red-900/60 text-slate-400 hover:text-white border border-[#2b334a] cursor-pointer"
+          title="Vuelve al Round 1 y reinicia los contadores del Round"
+        >
+          Reiniciar combate
+        </button>
+            <GameClockBar compact />
+          </>)}
+        </Popover>
         <EncounterOrderStrip />
         {/* v5.3.0 (plan 20): último handout del GM que no viste. [Claude Code · 2026-10-28] */}
         <HandoutNotice />
@@ -8880,26 +8908,55 @@ export const CombatHudView: React.FC = () => {
 
       <BackupCard />
 
-      {/* Barra Superior Táctica de Combate: Bestiario GM */}
-      <div className="chamfer-card p-2.5 bg-[#12141f] border border-[#242b3d] flex flex-wrap items-center justify-between gap-3 shadow-md">
-        <div className="flex items-center gap-2">
-          <Crosshair className="w-4 h-4 text-[#ef4444]" />
-          <span className="font-tech text-xs font-bold text-white uppercase tracking-wider">
-            SISTEMA DE COMBATE ACTIVO & ENCUENTROS
-          </span>
-          <span className="text-[10px] font-mono-code text-slate-400 hidden sm:inline">
-            • {activeChar?.handle || 'Sin Personaje Activo'}
-          </span>
+      {/* [Claude Code · 2026-12-03] Retoque visual: qué paneles se ven, en un renglón. Lo demás, con "Editar paneles". */}
+      <div className="flex max-sm:overflow-x-auto max-sm:[scrollbar-width:none] sm:flex-wrap items-center gap-2 max-sm:[&_button]:shrink-0 max-sm:[&_button]:whitespace-nowrap" role="group" aria-label="Paneles a la vista">
+        {RIGHT_MODULES_METADATA.filter((m) => !disabledRightModules.includes(m.id)).map((m) => {
+          const on = activeCenterModules.includes(m.id);
+          return (
+            <button
+              key={m.id}
+              type="button"
+              aria-pressed={on}
+              onClick={() => toggleCenterModule(m.id)}
+              title={m.getDetails()}
+              className={`px-3 py-1.5 rounded-xs text-sm border cursor-pointer ${on ? 'border-[#38bdf8] text-white' : 'border-[#262c3e] text-[#94a3b8] hover:text-white'}`}
+            >
+              {PANEL_LABELS[m.id]}
+            </button>
+          );
+        })}
+        <div className="flex sm:flex-wrap items-center gap-2 sm:ml-auto">
+          {/* v5.35.1 [Claude Code · 2026-11-13]: el bestiario (PNJ y facciones) es solo del GM, para que los jugadores no se spoileen. */}
+          {rccVisible && <button
+            type="button"
+            onClick={() => setIsBestiaryDrawerOpen((p) => !p)}
+            className={`px-3 py-1.5 rounded-xs font-tech font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2 shadow-sm cursor-pointer ${
+              isBestiaryDrawerOpen
+                ? 'bg-[#ef4444] text-white shadow-md shadow-[#ef4444]/30'
+                : 'bg-[#1e1728] hover:bg-[#c084fc] text-[#c084fc] hover:text-black border border-[#482d5e]'
+            }`}
+          >
+            <Skull className="w-3.5 h-3.5 text-amber-400" />
+            <span>Bestiario (GM)</span>
+          </button>}
+          <button
+            type="button"
+            aria-pressed={editPanels}
+            onClick={toggleEditPanels}
+            title="Mover, agrandar y guardar paneles"
+            className={`px-3 py-1.5 rounded-xs text-sm border cursor-pointer ${editPanels ? 'border-white text-white font-bold' : 'border-[#262c3e] text-[#94a3b8] hover:text-white'}`}
+          >
+            {editPanels ? 'Listo' : 'Editar paneles'}
+          </button>
         </div>
+      </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+      {editPanels && (
+        <div className="chamfer-card p-2.5 bg-[#12141f] border border-[#242b3d] flex flex-wrap items-center gap-2">
           {/* v5.7.1 [Claude Code · 2026-10-30]: el atajo a Red Chrome Cargo solo para el GM. */}
           {rccVisible && <button
             type="button"
-            onClick={() => {
-              const oneshotTabBtn = document.querySelector('button:has(svg.lucide-train)') as HTMLButtonElement | null;
-              if (oneshotTabBtn) oneshotTabBtn.click();
-            }}
+            onClick={() => goToTab('oneshot')}
             className="px-3 py-1.5 rounded-xs font-tech font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2 shadow-sm cursor-pointer bg-red-950/80 hover:bg-red-600 text-red-200 hover:text-white border border-red-700/80 shadow-md shadow-red-950/50"
             title="Abrir Centro de Comando interactivo de Red Chrome Cargo"
           >
@@ -8937,24 +8994,8 @@ export const CombatHudView: React.FC = () => {
             <RefreshCw className="w-3.5 h-3.5 text-amber-400" />
             <span>🔄 Restaurar Orden</span>
           </button>
-          {/* v5.35.1 [Claude Code · 2026-11-13]: el bestiario (PNJ y facciones) es solo del GM, para que los jugadores no se spoileen. */}
-          {rccVisible && <button
-            type="button"
-            onClick={() => setIsBestiaryDrawerOpen((p) => !p)}
-            className={`px-3 py-1.5 rounded-xs font-tech font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2 shadow-sm cursor-pointer ${
-              isBestiaryDrawerOpen
-                ? 'bg-[#ef4444] text-white shadow-md shadow-[#ef4444]/30'
-                : 'bg-[#1e1728] hover:bg-[#c084fc] text-[#c084fc] hover:text-black border border-[#482d5e]'
-            }`}
-          >
-            <Skull className="w-3.5 h-3.5 text-amber-400" />
-            <span>👹 BESTIARIO & ENCUENTRO GM</span>
-            <span className="text-[10px] font-mono-code opacity-80">
-              {isBestiaryDrawerOpen ? '[ Plegar ]' : '[ Desplegar ]'}
-            </span>
-          </button>}
         </div>
-      </div>
+      )}
 
       {/* Sección Desplegable del Bestiario */}
       {isBestiaryDrawerOpen && rccVisible && (
@@ -8983,7 +9024,8 @@ export const CombatHudView: React.FC = () => {
       {/* GRID PRINCIPAL MODULAR Y REORDENABLE (3 ZONAS: BIO/DEFENSAS + CONFIGURADOR CENTRAL + BANDEJA TÁCTICA) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         {/* COLUMNA IZQUIERDA: BIO & DEFENSAS */}
-        <div className={`${getLeftColumnClass()} space-y-4`}>
+        <div className={`${getLeftColumnClass()} order-2 xl:order-none min-w-0 space-y-4`}>
+          {editPanels && (<>
           {/* Workspace Controls Header: Column Width Selector */}
           <div className="chamfer-card bg-[#0e1017] border border-[#22283a] p-2 flex items-center justify-between text-xs font-mono-code select-none">
             <span className="text-slate-400 font-bold uppercase text-[10px] flex items-center gap-1.5">
@@ -9132,6 +9174,7 @@ export const CombatHudView: React.FC = () => {
               </>
             )}
           </div>
+          </>)}
 
           {leftSplit.column.map((panelId, idx) => renderLeftPanel(panelId, idx))}
         </div>
@@ -9205,13 +9248,13 @@ export const CombatHudView: React.FC = () => {
             </div>
           )) : telemetryDockMode === 'split_sticky' && activeCenterModules.includes('telemetry') ? (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-              <div className="lg:col-span-5 sticky top-3 space-y-4">
-                {renderRightPanel('telemetry', activeCenterModules.indexOf('telemetry'))}
-              </div>
-              <div className="lg:col-span-7 space-y-4">
+              <div className={`${activeCenterModules.length > 1 ? 'lg:col-span-8' : 'hidden'} space-y-4 min-w-0`}>
                 {activeCenterModules
                   .filter((id) => id !== 'telemetry')
                   .map((panelId) => renderRightPanel(panelId, activeCenterModules.indexOf(panelId)))}
+              </div>
+              <div id="hud-tiradas" className={`${activeCenterModules.length > 1 ? 'lg:col-span-4' : 'lg:col-span-12'} lg:sticky lg:top-[calc(var(--hud-h,57px)+12px)] scroll-mt-16 min-w-0`}>
+                {renderRightPanel('telemetry', activeCenterModules.indexOf('telemetry'))}
               </div>
             </div>
           ) : telemetryDockMode === 'floating_pip' ? (
@@ -9228,7 +9271,7 @@ export const CombatHudView: React.FC = () => {
         </div>
 
         {/* COLUMNA DERECHA: BANDEJA DE MÓDULOS TÁCTICOS */}
-        {isRightTrayCollapsed ? (
+        {!editPanels ? null : isRightTrayCollapsed ? (
           <div className="xl:col-span-1 sticky top-3">
             <div className="chamfer-card bg-[#0e1017] border border-[#22283a] p-2 flex flex-col items-center gap-3">
               <button
@@ -9576,6 +9619,8 @@ export const CombatHudView: React.FC = () => {
           </div>
         )}
       </div>
+
+      <LastRollBar entry={rollHistory[0]} />
 
       {/* MODAL / PIP FLOTANTE PARA TELEMETRÍA SI ESTÁ EN MODO FLOATING_PIP */}
       {telemetryDockMode === 'floating_pip' && (

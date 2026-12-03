@@ -515,10 +515,7 @@ export function CyberwareRipperdocView() {
           {/* Hologram Header Watermark */}
           <div className="absolute top-3 left-3 text-left pointer-events-none z-10">
             <span className="text-[10px] font-tech text-[#00f5d4] uppercase tracking-widest block font-bold">
-              BIOMETRIC HOLO-PROJECTION
-            </span>
-            <span className="text-[8px] font-mono-code text-[#475569] block">
-              STATUS: {activeChar.handle.toUpperCase()} // SCAN v4.2
+              Cuerpo
             </span>
             {activeChar.fbcState?.isFullBodyConversion && (
               <div className="mt-1 flex items-center gap-1.5 bg-[#e11d48]/25 border border-[#e11d48] px-2 py-0.5 rounded text-[9px] font-mono-code text-[#ff0055] font-black">
@@ -532,10 +529,10 @@ export function CyberwareRipperdocView() {
 
           <div className="absolute top-3 right-3 text-right pointer-events-none z-10">
             <span className="text-[9px] font-mono-code text-[#f59e0b] font-bold block">
-              {hoveredZone ? ZONE_CONFIGS[hoveredZone].title : 'SELECCIONA ZONA'}
+              {hoveredZone ? ZONE_CONFIGS[hoveredZone].title : 'Elegí una zona'}
             </span>
             <span className="text-[8px] font-mono-code text-[#64748b] block">
-              {hoveredZone ? `${getInstalledInZone(hoveredZone).length} IMPLANTES` : 'CLICK EN PARTE'}
+              {hoveredZone ? `${getInstalledInZone(hoveredZone).length} IMPLANTES` : 'Tocá una parte'}
             </span>
           </div>
 

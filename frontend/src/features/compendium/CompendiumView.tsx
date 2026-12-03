@@ -112,7 +112,7 @@ export const renderSourceBookBadge = (sourceBook?: string, sourcePage?: number) 
   const badge = renderSourceBookBadgeOnly(sourceBook);
   if (!sourcePage) return badge;
   return (
-    <span className="inline-flex items-center gap-1 shrink-0">
+    <span className="inline-flex flex-wrap items-center gap-x-1 min-w-0">
       {badge}
       <span className="text-[9px] font-mono-code text-[#94a3b8]" title="Página del libro">p.{sourcePage}</span>
     </span>

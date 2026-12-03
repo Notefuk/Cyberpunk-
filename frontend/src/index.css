@@ -21,11 +21,6 @@
     margin: 0;
     padding: 0;
     overflow-x: hidden;
-    background-image: 
-      radial-gradient(circle at 50% 0%, rgba(220, 38, 38, 0.04) 0%, transparent 60%),
-      linear-gradient(to right, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
-    background-size: 100% 100%, 32px 32px, 32px 32px;
   }
 
   /* Universal pointer cursor for all interactive elements */
@@ -170,4 +165,46 @@
     max-height: none !important;
     overflow: visible !important;
   }
+}
+
+/* [Claude Code · 2026-12-03] Retoque visual: letra de 12 px como mínimo y una sola familia para leer.
+   Las vistas usan tamaños a mano (text-[9px]…); se suben acá para no tocar cada una. */
+@theme {
+  --text-xs: 0.8125rem;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+[class~="text-[7px]"],
+[class~="text-[8px]"],
+[class~="text-[8.5px]"],
+[class~="text-[9px]"],
+[class~="text-[9.5px]"],
+[class~="text-[10px]"],
+[class~="text-[11px]"],
+[class~="text-[12px]"] {
+  font-size: 12px;
+}
+.font-mono-code {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.font-tech {
+  letter-spacing: 0.01em;
+}
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* En CEMK, los botones llenos de amarillo o verde llevan letra negra. */
+[data-app-theme="edgerunners_2077"] :is(
+  [class~="bg-[#dc2626]"], [class~="bg-[#f59e0b]"], [class~="bg-[#38bdf8]"], [class~="bg-[#10b981]"], [class~="bg-[#00f5d4]"], [class~="bg-[#0ea5e9]"], [class~="bg-[#0284c7]"], [class~="bg-[#06b6d4]"], [class~="bg-[#22d3ee]"],
+  [class~="bg-amber-400"], [class~="bg-amber-500"], [class~="bg-yellow-400"], [class~="bg-yellow-500"], [class~="bg-cyan-400"], [class~="bg-cyan-500"], [class~="bg-emerald-400"], [class~="bg-emerald-500"], [class~="bg-green-500"], [class~="bg-sky-500"], [class~="bg-amber-600"],
+  [class~="hover:bg-[#dc2626]"]:hover, [class~="hover:bg-[#f59e0b]"]:hover, [class~="hover:bg-[#38bdf8]"]:hover, [class~="hover:bg-[#10b981]"]:hover, [class~="hover:bg-amber-500"]:hover, [class~="hover:bg-cyan-500"]:hover, [class~="hover:bg-emerald-500"]:hover, [class~="hover:bg-amber-600"]:hover, [class~="hover:bg-cyan-400"]:hover
+),
+[data-app-theme="edgerunners_2077"] :is(
+  [class~="bg-[#dc2626]"], [class~="bg-[#f59e0b]"], [class~="bg-[#38bdf8]"], [class~="bg-[#10b981]"], [class~="bg-[#00f5d4]"], [class~="bg-[#0ea5e9]"], [class~="bg-[#0284c7]"], [class~="bg-[#06b6d4]"], [class~="bg-[#22d3ee]"],
+  [class~="bg-amber-400"], [class~="bg-amber-500"], [class~="bg-yellow-400"], [class~="bg-yellow-500"], [class~="bg-cyan-400"], [class~="bg-cyan-500"], [class~="bg-emerald-400"], [class~="bg-emerald-500"], [class~="bg-green-500"], [class~="bg-sky-500"], [class~="bg-amber-600"],
+  [class~="hover:bg-[#dc2626]"]:hover, [class~="hover:bg-[#f59e0b]"]:hover, [class~="hover:bg-[#38bdf8]"]:hover, [class~="hover:bg-[#10b981]"]:hover, [class~="hover:bg-amber-500"]:hover, [class~="hover:bg-cyan-500"]:hover, [class~="hover:bg-emerald-500"]:hover, [class~="hover:bg-amber-600"]:hover, [class~="hover:bg-cyan-400"]:hover
+) *:not([class*="bg-"]) {
+  color: #111205;
 }
