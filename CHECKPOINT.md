@@ -7,7 +7,9 @@
 > Protocolo de cowork (firma, inicio y cierre de sesión): `docs/COWORK.md`. Al cerrar sesión se reemplaza la sección **Traspaso**.
 > **Regla**: "En curso" lista solo trabajo abierto. Lo terminado sale de acá; queda en el CHANGELOG.
 
-**Última actualización**: [Claude Code · 2026-11-25] v5.48.0 (plan 35, Corgo's 77 homebrew con sello) en `main` (PR #104, squash fde60b9), en la beta (gh-pages ad676e3) y en prod (Firebase Hosting, sin reglas de Firestore). Plan 35 cerrado.
+**Mudanza a D** [Claude Code · 2026-12-03]: la carpeta de PDFs pasó de `C:\Users\TeseoHeracles\Documents\` a `D:\Documentos\CP RED TEST ANTIGRAVITY\`. Están los 79 PDFs de `docs/BIBLIOTECA.md`. El repo sigue en `C:\Users\TeseoHeracles\cpr-omni-deck`. Rutas corregidas en scripts, skills y docs (rama `claude/rutas-disco-d`, sin pushear: falta OK); los planes aprobados no se tocan y conservan la ruta vieja.
+
+**Última actualización**: [Claude Code · 2026-12-03] mudanza de los PDFs a D. Antes: [Claude Code · 2026-11-25] v5.48.0 (plan 35, Corgo's 77 homebrew con sello) en `main` (PR #104, squash fde60b9), en la beta (gh-pages ad676e3) y en prod (Firebase Hosting, sin reglas de Firestore). Plan 35 cerrado.
 
 **Plan activo**: ninguno. Lo próximo es el plan 34 (Night Market Index), reservado y sin empezar.
 
@@ -23,7 +25,7 @@
   - Hay cargadores con más balas que su capacidad, y se dejaron como los imprime el PDF.
   - Los tiers los elegimos nosotros.
   - Todo está anotado en `notes` y `doubts` del JSON.
-- Publicado: PR #104 mergeado (fde60b9), beta gh-pages ad676e3 (build:beta de fde60b9), prod `deploy --only hosting --project prod`. Worktree `C:\Users\TeseoHeracles\cpr-wt-plan35` (se puede borrar).
+- Publicado: PR #104 mergeado (fde60b9), beta gh-pages ad676e3 (build:beta de fde60b9), prod `deploy --only hosting --project prod`. Worktree `C:\Users\TeseoHeracles\cpr-wt-plan35` (borrado [Claude Code · 2026-12-03]).
 
 **Versión de la app**: v5.47.0 en `main` @ ef9cf3a (PR #101) y en la beta (gh-pages ab4b155, bundle `main-a28MoSCF.js`; el bundle principal ahora se llama `main-*` porque hay varias entradas). En Firebase prod (hosting `index-C1snalmV.js`) sigue la v5.45.0 [Claude Code · 2026-11-21].
 
@@ -38,7 +40,7 @@
 - Preguntas abiertas para Giuliano: ninguna.
 
 ## En curso (a cargo)
-- [Claude Code · 2026-11-20] **Plan 29** (`docs/plans/plan29-owlbear-coberturas.md`), rama `claude/plan29-owlbear-coberturas` sobre `main` bf2af23, worktree `C:\Users\TeseoHeracles\cpr-wt-plan29` (con su propio `node_modules`; dev server `plan29-dev`, puerto 5179, en el `.claude/launch.json` de la carpeta de PDFs).
+- [Claude Code · 2026-11-20] **Plan 29** (`docs/plans/plan29-owlbear-coberturas.md`), rama `claude/plan29-owlbear-coberturas` sobre `main` bf2af23, worktree `C:\Users\TeseoHeracles\cpr-wt-plan29` (borrado [Claude Code · 2026-12-03]) (con su propio `node_modules`; dev server `plan29-dev`, puerto 5179, en el `.claude/launch.json` de la carpeta de PDFs).
   - Hecho: v5.46.0. `data/coverTable.ts` (Core p.182-183, shield p.350), `engine/cover.ts` + `engine/__tests__/cover.test.ts`, `COVER_HP_TABLE` y `COVER_RULES_EXPLANATION` en `data/rulesCheatSheet.ts` derivados de la tabla, presets del HUD (`equipShieldPreset` y `equipCoverPreset` en `CombatHudView.tsx`, clave local `cpr_shield_cover_sdp_v2`). Registro en `docs/canon-audit/v5.46.0-cobertura.md`. tsc, 845 tests y build OK; probado en el navegador.
   - Hecho: v5.47.0 [Claude Code · 2026-11-21]. Extensión probada en la sala "The Spry Tag" de Giuliano con dos cuentas: GM (su cuenta, "Browser 2" en Claude in Chrome) y jugador "Silver Dragon" (cuenta 1swordhie, "Browser 1"). Agregada a su perfil desde `http://localhost:5179/owlbear/manifest.json` y activada en esa sala. Probado: marcar Concrete gruesa, 17 de daño deja 8/25, otros 17 la destruyen y avisa "Sobran 9", Restaurar, panel, el jugador ve solo "Aplicar daño" y su daño de 10 deja 15/25 en las dos pestañas, el jugador no ve "Cobertura" en un token sin marcar, borrar el objeto borra la etiqueta. Los rectángulos de prueba se borraron. Docs de versión y nota de instalación en `README.md` hechos.
     - Código en `frontend/src/owlbear/` (`coverItem.ts`, `background.ts`, `CoverMenu.tsx`, `CoverPanel.tsx`, `useObr.ts`, `owlbear.css`), páginas en `frontend/owlbear/*.html`, ícono en `frontend/public/owlbear/`, CORS de `/owlbear/**` en `firebase.json`, `@owlbear-rodeo/sdk` 3.1.0.
@@ -48,7 +50,7 @@
   - Desvío v5.47.1 [Claude Code · 2026-11-21]: Giuliano pidió separar la extensión en su propio proyecto. Hecho: proyecto `C:\Users\TeseoHeracles\cpr-owlbear-coberturas` (build, 11 tests, README con la tabla de sincronía; manifest en `/` local y `/cpr-owlbear-coberturas/` para GitHub Pages con `npm run build:pages`), y del Omni-Deck se borró todo lo de Owlbear (rama `claude/owlbear-separada`, sobre `claude/docs-pr101`).
   - Siguiente: con OK de Giuliano, (1) ~~PR a `main`~~ hecho: PR #102 mergeado (squash 7d3584a) [Claude Code · 2026-11-21]; (2) ~~crear el repo y publicar~~ hecho [Claude Code · 2026-11-21]: `main` d465721 y `gh-pages` df303cd en `Notefuk/cpr-owlbear-coberturas`, Pages activo y los 5 archivos responden 200 con CORS; (3) ~~URL en el perfil de Owlbear~~ hecho [Claude Code · 2026-11-21]: se quitó la de localhost, se agregó la publicada y se activó en The Spry Tag; (4) ~~beta~~ hecha [Claude Code · 2026-11-21]: gh-pages 3db2ed1, build:beta de main 7d3584a; ~~prod~~ hecho [Claude Code · 2026-11-21]: `deploy --only hosting --project prod` con la v5.47.1; `/owlbear/` da 404 en prod. El deploy a prod quedó frenado antes de subir nada.
 - [Claude Code · 2026-11-20] **v5.45.0 DLC Everyday Items**: publicada en `main` (PR #99), la beta y prod. No queda nada pendiente. Este checkpoint vive en `claude/checkpoint-post-99`, sin pushear.
-- [Claude Code · 2026-11-14] **Plan 33** (`docs/plans/plan33-going-quiet-tech-civiles.md`). PDFs en `Documents/CP RED TEST ANTIGRAVITY/DLC-Supplements/` (página impresa = índice).
+- [Claude Code · 2026-11-14] **Plan 33** (`docs/plans/plan33-going-quiet-tech-civiles.md`). PDFs en `D:/Documentos/CP RED TEST ANTIGRAVITY/DLC-Supplements/` (página impresa = índice).
   - Hecho: plan guardado. v5.41.0: ítems `gq-*`, `engine/flashOfLuck.ts` + `FlashOfLuckPanel` (campo `flashOfLuck` en la ficha, `flashOfLuckEnabled` en useCombatStore, `flashOfLuck` en la campaña y en `firestore.rules`), `engine/netStealth.ts` + `NetStealthPanel`. v5.42.0: `data/inventedTechUpgrades.ts` + `features/roles/InventedTechUpgradesPanel.tsx` (en NET & ROLES → rol Tech), campo `inventedUpgrades` en la ficha, etiqueta 🧪 en el Street Lab. v5.43.0: `data/cemkCyberwareEnhancements.ts` + `CyberwareEnhancementsPanel` (Ripperdoc) + `CritChoicePicker` (HUD), campo `cyberwareEnhancements` en la ficha, `ignoreSpBelow7`/`extraAblation` en `calculateIncomingImpact`, arma `monowire-2077`. v5.44.0: `data/enemies-src/everyday-people.json` + `BOOK_SPECS` (20 civiles, `abbreviated`), `enemyStatLabel` ("—"), botón "Civiles" en el bestiario, nivel `civilian` en `npcCreationGuidelines.ts`.
   - Siguiente: nada pendiente del plan 33.
   - Decisiones: civiles abreviados sin inventar STATs; Tech Upgrades solo catálogo y precio; enhancements solo 2077; Flash of Luck apagada, la prende el GM.
@@ -79,7 +81,7 @@
   - Todo canon: borrar lo inventado, sin homebrew. NET Actions según CEMK (hasta 3).
   - [Claude Code · 2026-11-25] Única excepción: los 33 drones y robots de **Corgo's 77 Collection V3** (plan 35). Van con `homebrew: true`, la fuente `homebrew_corgo77` y el sello violeta 🧪 HOMEBREW, visibles y filtrables. Las armas homebrew de ese PDF no entran al catálogo. Cualquier otro homebrew necesita un OK nuevo.
   - Elflines Online queda fuera de alcance.
-- **PDFs:** `C:\Users\TeseoHeracles\Documents\CP RED TEST ANTIGRAVITY\`, con las carpetas `Core-Rules\`, `Sourcebooks\` (Interface RED 1-4), `DLC-Supplements\` (Hardened en `Hardened-Enemies\`) y `Reference-Aids\`.
+- **PDFs:** `D:\Documentos\CP RED TEST ANTIGRAVITY\`, con las carpetas `Core-Rules\`, `Sourcebooks\` (Interface RED 1-4), `DLC-Supplements\` (Hardened en `Hardened-Enemies\`) y `Reference-Aids\`.
 - **Publicar:**
   - GitHub CLI: `GH_CONFIG_DIR=.tools/gh-config .tools/gh/bin/gh.exe` (PR con `--squash`).
   - Beta: desde `frontend/`, `npm run build:beta`, después `git init` en `dist`, branch `gh-pages`, push -f y borrar `dist/.git`.

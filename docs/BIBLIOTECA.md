@@ -2,7 +2,7 @@
 
 # Biblioteca: los 79 PDFs y qué se adaptó de cada uno
 
-Lista de todos los manuales y complementos de la carpeta `C:\Users\TeseoHeracles\Documents\CP RED TEST ANTIGRAVITY` y en qué estado están en la app. Los PDFs no están en el repo (`*.pdf` está en `.gitignore`).
+Lista de todos los manuales y complementos de la carpeta `D:\Documentos\CP RED TEST ANTIGRAVITY` y en qué estado están en la app. Los PDFs no están en el repo (`*.pdf` está en `.gitignore`).
 
 **Cómo se armó**: se cruzó la lista de archivos con las fuentes citadas en `frontend/src/data`, con `docs/canon-audit/README.md` y con `docs/plans/README.md`. No es una auditoría ítem por ítem: un libro "adaptado" puede tener huecos. Cuando entra o se corrige un libro, se actualiza su fila acá (firmada) y, si hace falta, `CONTENT_CHECKLIST.md`.
 

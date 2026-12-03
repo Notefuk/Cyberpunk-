@@ -1,7 +1,7 @@
 import sys
 from pypdf import PdfReader
 
-pdf_path = r'C:\Users\TeseoHeracles\Documents\CP RED TEST ANTIGRAVITY\Core-Rules\Cyberpunk-RED-Core-Rulebook-v1.24_2020-12-25.pdf'
+pdf_path = r'D:\Documentos\CP RED TEST ANTIGRAVITY\Core-Rules\Cyberpunk-RED-Core-Rulebook-v1.24_2020-12-25.pdf'
 reader = PdfReader(pdf_path)
 
 def walk(outline, depth=0):

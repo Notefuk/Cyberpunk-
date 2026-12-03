@@ -5,7 +5,7 @@ description: Protocol and tooling to extract official Cyberpunk RED tables and c
 
 # CPR PDF Extractor Skill
 
-Esta skill define el protocolo determinista para extraer contenido y tablas oficiales desde los PDFs del repositorio de reglas de Cyberpunk RED (`C:\Users\TeseoHeracles\Documents\CP RED TEST ANTIGRAVITY`) e integrarlos en paquetes `.cprpack.json` para el motor CPR Omni-Deck.
+Esta skill define el protocolo determinista para extraer contenido y tablas oficiales desde los PDFs del repositorio de reglas de Cyberpunk RED (`D:\Documentos\CP RED TEST ANTIGRAVITY`) e integrarlos en paquetes `.cprpack.json` para el motor CPR Omni-Deck.
 
 ## Herramienta de Inspección de Páginas
 
@@ -17,7 +17,7 @@ Para inspeccionar texto crudo de páginas sin saturar memoria ni contexto:
 
 ### Ejemplo de uso:
 ```powershell
-.\.venv\Scripts\python.exe scripts/inspect_pdf_pages.py "C:\Users\TeseoHeracles\Documents\CP RED TEST ANTIGRAVITY\Core-Rules\Cyberpunk-RED-Core-Rulebook-v1.24_2020-12-25.pdf" 341 346
+.\.venv\Scripts\python.exe scripts/inspect_pdf_pages.py "D:\Documentos\CP RED TEST ANTIGRAVITY\Core-Rules\Cyberpunk-RED-Core-Rulebook-v1.24_2020-12-25.pdf" 341 346
 ```
 
 ## Índice de Referencia del Core Rulebook (v1.24)

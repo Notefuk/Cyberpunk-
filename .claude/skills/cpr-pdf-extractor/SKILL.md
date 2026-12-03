@@ -12,7 +12,7 @@ Protocolo determinista para extraer contenido y tablas oficiales desde los PDFs 
 Los PDFs **no están en el repo** (`*.pdf` está en `.gitignore`). En el entorno original (Antigravity, Windows) vivían en:
 
 ```
-C:\Users\TeseoHeracles\Documents\CP RED TEST ANTIGRAVITY\
+D:\Documentos\CP RED TEST ANTIGRAVITY\
 └── Core-Rules\Cyberpunk-RED-Core-Rulebook-v1.24_2020-12-25.pdf
 ```
 
@@ -23,17 +23,17 @@ Subcarpetas: `Core-Rules/` (Core Rulebook v1.24, CEMK Rulebook, Easy Mode), `Sou
 Los PDFs se leen directo del disco, sin traerlos a ningún contenedor:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts\inspect_pdf_pages.py "C:\Users\TeseoHeracles\Documents\CP RED TEST ANTIGRAVITY\<subcarpeta>\<archivo>.pdf" <inicio> <fin>
+.\.venv\Scripts\python.exe scripts\inspect_pdf_pages.py "D:\Documentos\CP RED TEST ANTIGRAVITY\<subcarpeta>\<archivo>.pdf" <inicio> <fin>
 ```
 
-- Going Metal **no** está en `Sourcebooks/`: es `C:\Users\TeseoHeracles\Documents\CP RED TEST ANTIGRAVITY\ilide.info-going-metal-pr_f86aec80bbb3b8b8c08ede7e5181f832.pdf` (página impresa = página del PDF + 90).
+- Going Metal **no** está en `Sourcebooks/`: es `D:\Documentos\CP RED TEST ANTIGRAVITY\ilide.info-going-metal-pr_f86aec80bbb3b8b8c08ede7e5181f832.pdf` (página impresa = página del PDF + 90).
 - Interface RED Vol. 1-4 están en `Sourcebooks\Interface-RED\`.
 - Las lecturas de PDF las hace siempre `cpr-scout`, que devuelve solo los datos pedidos.
 
 ### Acceso desde Claude Code en la nube (claude.ai)
 
 Con la PC del usuario conectada (app de escritorio de Claude y carpeta autorizada):
-1. Ubica el archivo con `device_list_dir` sobre `C:\Users\TeseoHeracles\Documents\CP RED TEST ANTIGRAVITY`.
+1. Ubica el archivo con `device_list_dir` sobre `D:\Documentos\CP RED TEST ANTIGRAVITY`.
 2. Tráelo al contenedor con `device_stage_files` (queda en `/mnt/user-data/uploads/CP RED TEST ANTIGRAVITY/<subcarpeta>/<archivo>.pdf`; los archivos grandes tardan unos segundos en aparecer).
 3. Léelo con `inspect_pdf_pages.py`. Para lecturas largas delega en el subagente `cpr-scout`.
 
