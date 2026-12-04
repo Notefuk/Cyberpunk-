@@ -57,7 +57,7 @@ const BY_TYPE: Array<[RegExp, LucideIcon, string]> = [
   [/bioexotic|fantaform/i, Crown, '#a3e635']
 ];
 
-/** Ícono del juego para las piezas que existen en 2077 o tienen una muy parecida. Los archivos no están en el repo. */
+/** Ícono del juego o dibujo del libro (`RED-…`) de cada pieza, o de una muy parecida. Los archivos no están en el repo. */
 const GAME_ICONS: Record<string, string> = {
   'cw-cemk-mantis-blades': 'MantisBlades',
   'cw-cemk-gorilla-arms': 'StrongArms',
@@ -125,7 +125,98 @@ const GAME_ICONS: Record<string, string> = {
   'hardened-shielding': 'WeirdTankyPlating',
   'borgware-hardened-shielding': 'PlatingGlitch',
   'internal-body-cyberware-hardened-shielding': 'CogitoFrame',
-  'ir5-quick-change-faceplate-mount': 'MaskCW'
+  'ir5-quick-change-faceplate-mount': 'MaskCW',
+  // [Claude Code · 2026-12-04] Objetos, armas y quickhacks de 2077 que muestran lo mismo que hace la pieza.
+  'slice-n-dice': 'NanoWires',
+  techhair: 'WraithsJunkItem3',
+  skinwatch: 'MilitechJunkItem3',
+  'kill-display': 'MaelstromJunkItem1',
+  'midnight-lady': 'MoxiesJunkItem1',
+  cyberpillow: 'GenericRichJunkItem3',
+  'pursuit-security-inc-personal-shredder': 'GenericCorporationJunkItem4',
+  'personalpak-kibblewarmer': 'HealthFood3',
+  'appetite-controller': 'HawtDawgCheese',
+  neutongue: 'JudyFood1',
+  'skill-chip': 'TechnicalSkill-Skillbook',
+  'gq-translation-chip': 'IntelligenceSkill-Skillbook',
+  'ir5-chipware-compartment': 'GenericProgram',
+  'olfactory-boost': 'GenericJunkItem16',
+  'nasal-filters': 'FirstAidWhiff',
+  'radiation-detector-eye': 'ContagionProgram',
+  'anti-dazzle': 'BlindProgram',
+  'mood-eye': 'MadnessProgram',
+  'sponsored-cybereye': 'MaelstromJunkItem3',
+  'amplified-hearing': 'WhistleProgram',
+  'scrambler-descrambler-audio': 'CommsNoiseProgram',
+  'radio-communicator-audio': 'SixthStreetJunkItem2',
+  'radio-scanner-music': 'GenericJunkItem2',
+  'radar-sonar-implant': 'PingProgram',
+  vampyres: 'AnimalsJunkItem1',
+  firebreather: 'OverheatProgram',
+  'hidden-holster': 'MilitechJunkItem1',
+  'big-knucks': 'AnimalsJunkItem2',
+  'tool-hand': 'MaelstromJunkItem2',
+  'medscanner-arm': 'HealthBooster',
+  'popup-grenade-launcher': 'GrenadeFragRegular',
+  'popup-melee-weapon': 'Knife-Military',
+  'popup-ranged-weapon': 'Lexington-Default',
+  'popup-shotgun': 'Carnage-Default',
+  'talon-foot': 'Tanto-Default',
+  'pursuit-security-gas-jet': 'GrenadeSmokeRegular',
+  'squirt-cyberfinger': 'GenericJunkItem17',
+  // Dibujos de los libros (R. Talsorian): la pieza misma.
+  'radline-blitzkrieg-arc-thrower-cyberarm': 'RED-ArcThrower',
+  'cyclops-international-bug-eye': 'RED-BugEye',
+  chainripp: 'RED-ChainRipp',
+  deathtrance: 'RED-DeathTrance',
+  'cybermatrix-gang-jazzler': 'RED-GangJazzler',
+  'raven-microcybernetics-microwaldo': 'RED-MicroWaldo',
+  'kiroshi-optishield': 'RED-OptiShield',
+  'poser-chip': 'RED-PoserChip',
+  cybersnake: 'RED-Cybersnake',
+  'neo-soviet-cyberarm': 'RED-NeoSoviet',
+  'ir5-rocklin-augmentics-quick-digits': 'RED-QuickDigits',
+  'ir5-zetatech-cyberconductor-integrated': 'RED-CyberConductor',
+  'cyberscanner-integrated': 'RED-Cyberscanner',
+  flashbulb: 'RED-Flashbulb',
+  rippers: 'RED-Rippers',
+  scratchers: 'RED-Scratchers',
+  'linear-frame-el-f4-nt': 'RED-FrameELF4NT',
+  'linear-frame-lf-001-swat': 'RED-FrameSWAT',
+  'linear-frame-vermilion': 'RED-FrameVermilion',
+  ursaform: 'RED-UrsaForm',
+  lagoform: 'RED-LagoForm',
+  katnip: 'RED-KatNip',
+  'embrace-rodentia': 'RED-Rodentia',
+  'dynalar-modular-finger-enthusiast-cyberhand': 'RED-FingerHand8',
+  'modular-finger-hand': 'RED-FingerHand7',
+  'lighter-cyberfinger': 'RED-FingerLighter',
+  'airhypo-cyberfinger': 'RED-FingerAirhypo',
+  'ballpoint-cyberfinger': 'RED-FingerBallpoint',
+  'dartgun-cyberfinger': 'RED-FingerDartgun',
+  'flashlight-cyberfinger': 'RED-FingerFlashlight',
+  'homing-tracer-cyberfinger': 'RED-FingerHomingTracer',
+  'lockpick-cyberfinger': 'RED-FingerLockpick',
+  'standard-cyberfinger': 'RED-FingerStandard',
+  'spray-paint-cyberfinger': 'RED-FingerSprayPaint',
+  'laser-pointer-cyberfinger': 'RED-FingerLaserPointer',
+  'one-shot-special-cyberfinger': 'RED-FingerOneShot',
+  'wirecutter-scissor-cyberfingers': 'RED-FingerScissor',
+  'mini-air-supply-cyberfinger': 'RED-FingerMiniAir',
+  'bullet-storage-cyberfinger': 'RED-FingerBulletStorage',
+  'microphone-cyberfinger': 'RED-FingerMicrophone',
+  // Dibujos de los libros, de una pieza parecida.
+  'standard-hand': 'RED-Cyberhand',
+  'grapple-hand': 'RED-Grapplefist',
+  'combat-jaw': 'RED-Mandibles',
+  'micro-video': 'RED-Replay',
+  'external-vidscreen': 'RED-Viewscreen',
+  chyron: 'RED-VerbalEyes',
+  'internal-agent': 'RED-Agent',
+  'ir5-ebm-pir2': 'RED-Agent',
+  'ir5-mediaware-braingen': 'RED-Agent',
+  'ir5-raven-microcybernetics-drake': 'RED-Agent',
+  'ir5-rocklin-augmentics-neuron': 'RED-Agent'
 };
 /** Los que no se pudieron leer: no se vuelven a pedir. */
 const missing = new Set<string>();
@@ -148,7 +239,7 @@ export function CyberwareIcon({ item, className = 'w-10 h-10', bare }: { item: C
       style={bare ? { color } : { color, background: `${color}24`, borderColor: `${color}59` }}
     >
       {game && !missing.has(game)
-        ? <img src={`/local-cyberware-icons/${game}.png`} alt="" className="w-full h-full p-0.5 object-contain brightness-150 contrast-110" onError={() => { missing.add(game); setFailed(game); }} />
+        ? <img src={`/local-cyberware-icons/${game}.png`} alt="" className={`w-full h-full ${game.startsWith('RED-') ? 'object-cover rounded-sm' : 'p-0.5 object-contain brightness-150 contrast-110'}`} onError={() => { missing.add(game); setFailed(game); }} />
         : <Icon className="w-[62%] h-[62%]" />}
     </span>
   );
