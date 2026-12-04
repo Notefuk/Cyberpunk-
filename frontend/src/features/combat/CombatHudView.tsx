@@ -6,6 +6,7 @@ import { InjuryPenaltyReminder } from '../sheet/InjuryPenaltyReminder';
 import { summarizeInjuryPenalties } from '../../engine/injuryPenalties';
 import { nicknameKey } from '../../engine/itemNames';
 import { closeModule, isVisible, loadLayout, movePinned, pressModule, saveLayout, toggleHidden, togglePin, DEFAULT_HUD_LAYOUT, type HudLayout, type HudModuleId } from './hudModules';
+import { CyberwareIcon } from '../cyberware/CyberwareIcon';
 import { ModuleIcon } from './moduleIcons';
 import { RoleModule } from '../roles/RoleModule';
 import { ModuleList, type ModuleValue } from './ModuleList';
@@ -3665,12 +3666,14 @@ export const CombatHudView: React.FC = () => {
                     return (
                       <div
                         key={c.id}
-                        className={`p-2 rounded-xs font-mono-code text-[11px] border transition-all ${
+                        className={`flex items-start gap-2.5 p-2 rounded-xs font-mono-code text-[11px] border transition-all ${
                           isEmpDisabled
                             ? 'bg-[#1b1014] border-red-500/70 shadow-xs'
                             : 'bg-[#171923] border-[#222636]'
                         }`}
                       >
+                        <CyberwareIcon item={c} className={`w-12 h-12 ${isEmpDisabled ? 'grayscale opacity-50' : ''}`} />
+                        <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center justify-between font-bold text-white mb-0.5 gap-x-2 gap-y-1">
                           <div className="flex items-center gap-1.5 min-w-0">
                             <span className={isEmpDisabled ? 'text-sm text-red-400 line-through' : 'text-sm text-white'}>
@@ -3710,6 +3713,7 @@ export const CombatHudView: React.FC = () => {
                             {c.description}
                           </p>
                         )}
+                        </div>
                       </div>
                     );
                   })}

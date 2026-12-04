@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import coreData from '../../data/core-rules.cprpack.json';
 import { useCharacterStore } from '../../store/useCharacterStore';
+import { CyberwareIcon } from '../cyberware/CyberwareIcon';
 import { ItemVisualPlaceholder } from '../../components/ItemVisualPlaceholder';
 import type { WeaponItem, ArmorItem } from '../../types/cyberpunk';
 import { RANGE_BRACKETS, getWeaponRangeProfile } from '../../data/rangeTables';
@@ -1775,6 +1776,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                     >
                       {/* Header */}
                       <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
+                        <CyberwareIcon item={cyber} className="w-11 h-11" />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={cyber.name}>
@@ -2498,6 +2500,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                         <td className="py-1.5 px-3">
                           <div className="flex items-center gap-1.5">
                             <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
+                            <CyberwareIcon item={c} className="w-7 h-7" />
                             <div className="font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]" title={c.name}>
                               {c.name}
                             </div>

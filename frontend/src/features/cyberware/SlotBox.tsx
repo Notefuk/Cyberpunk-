@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react';
 import { type CSSProperties } from 'react';
+import { CyberwareIcon } from './CyberwareIcon';
 import {
   ZONE_CONFIGS,
   parseHumanityLoss,
@@ -60,10 +61,9 @@ export function SlotBox({ item, zoneKey, onInspect, onInstall, artUrl }: SlotBox
             </div>
 
             <div
-              className="relative flex-1 min-h-0 flex items-center justify-center overflow-hidden [&>svg]:w-7 [&>svg]:h-7 group-hover:scale-110 transition-transform"
-              style={{ color }}
+              className="relative flex-1 min-h-0 flex items-center justify-center overflow-hidden group-hover:scale-110 transition-transform"
             >
-              {zoneCfg.icon}
+              <CyberwareIcon item={item} bare className="w-12 h-12 xl:w-10 xl:h-10 max-h-full" />
             </div>
 
             <div className="relative w-full text-center xl:hidden">

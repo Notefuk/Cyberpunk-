@@ -49,6 +49,7 @@ import { ZoneDetailPanel } from './ZoneDetailPanel';
 import { GoingMetalBanner } from './GoingMetalBanner';
 import { DurabilityPanel } from '../sheet/DurabilityPanel';
 import { CyberwareEnhancementsPanel } from './CyberwareEnhancementsPanel';
+import { CyberwareIcon } from './CyberwareIcon';
 import { getCyberwareArt } from './cyberwareCardArt';
 
 export type { CyberwareItemData };
@@ -740,9 +741,7 @@ export function CyberwareRipperdocView() {
             {/* Header */}
             <div className="flex items-start justify-between border-b border-[#202538] pb-4 mb-4">
               <div className="flex items-center gap-3">
-                <div className="p-3 bg-[#f59e0b]/20 border border-[#f59e0b] rounded-xs text-[#f59e0b]">
-                  <Cpu className="w-6 h-6" />
-                </div>
+                <CyberwareIcon item={selectedInstalledCyber} className="w-16 h-16" />
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] font-mono-code uppercase px-2 py-0.5 bg-[#f59e0b]/20 text-[#f59e0b] rounded font-bold">
@@ -955,6 +954,7 @@ export function CyberwareRipperdocView() {
                     >
                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         {/* Item Details */}
+                        <CyberwareIcon item={item} className="w-14 h-14" />
                         <div className="flex-1">
                           <div className="flex flex-wrap items-center gap-2 mb-1">
                             <span className="font-tech text-base font-bold text-white">

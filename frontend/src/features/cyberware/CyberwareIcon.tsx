@@ -1,0 +1,117 @@
+import { useState } from 'react';
+import {
+  Activity, Antenna, AudioLines, Axe, BadgeCheck, Bed, BicepsFlexed, Bone, Brain, Bug, Camera, Cat, CircuitBoard, Cookie, Cpu, Crosshair, Crown, Dog,
+  Droplets, Dumbbell, Ear, Eye, FastForward, Film, Fingerprint, Fish, Flame, Flashlight, Footprints, Gauge, Gem, Glasses, Grip, Hammer, Hand, Heart,
+  HeartPulse, KeyRound, Keyboard, Languages, Laptop, Leaf, MemoryStick, Mic, Microscope, Mountain, Music, Package, Palette, PawPrint, Pen,
+  PersonStanding, Pill, Plug, Projector, Rabbit, Radar, Radiation, Radio, Rat, Rocket, Save, ScanEye, ScanFace, ScanLine, Scissors, Shield, ShieldHalf,
+  Skull, Slice, Smile, Snail, Sparkles, SprayCan, Sword, Swords, Syringe, Target, Thermometer, Timer, Tv, Utensils, VenetianMask, Volume2, Wand, Watch,
+  Waves, Wind, Worm, Wrench, Zap, ZoomIn, type LucideIcon
+} from 'lucide-react';
+
+interface CyberwareLike { id: string; name: string; type?: string }
+
+// Primera regla que coincide con el nombre. Las específicas van antes que las generales. [Claude Code · 2026-12-03]
+const BY_NAME: Array<[RegExp, LucideIcon]> = [
+  // Armas y manos
+  [/mantis/i, Swords], [/gorilla|muscle|jazzler/i, BicepsFlexed], [/monowire/i, Waves], [/projectile launch|grenade/i, Rocket],
+  [/popup melee|slice/i, Sword], [/chainripp/i, Axe], [/ripper|wolver|scratcher/i, Slice], [/big knucks/i, Hammer],
+  [/shotgun|ranged weapon|one shot|holster/i, Crosshair], [/dartgun/i, Target], [/popup shield|optishield/i, ShieldHalf],
+  [/net launcher|grapple/i, Grip], [/gas jet|arc-thrower|firebreather|lighter/i, Flame], [/flashbulb|flashlight/i, Flashlight],
+  [/shredder|scissor|wirecutter/i, Scissors], [/bullet storage|pocket|chipware compartment/i, Package], [/lockpick/i, KeyRound],
+  [/ballpoint/i, Pen], [/spray paint/i, SprayCan], [/squirt/i, Droplets], [/laser pointer/i, Target], [/airhypo|autoinjector/i, Syringe],
+  [/kibblewarmer/i, Utensils], [/cyberpillow/i, Bed], [/watch-man/i, Watch], [/holo projector/i, Projector], [/tool hand|waldo/i, Wrench],
+  [/subdermal grip|smart ?link/i, Fingerprint],
+  // Cerebro y velocidad
+  [/kerenzikov/i, Timer], [/sandevistan/i, FastForward], [/berserk/i, Zap], [/reflex co-processor|racerbracer/i, Gauge],
+  [/self-ice/i, Shield], [/ex-disk/i, Save], [/cyberdeck port|interface plugs|cyberconductor/i, Plug], [/cyberdeck|paraline/i, Keyboard],
+  [/neural link|neuroport/i, Brain], [/braindance/i, Film], [/translation/i, Languages], [/skill chip|chipware socket/i, Cpu],
+  [/memory/i, MemoryStick], [/chemical analyzer/i, Microscope], [/pain editor/i, HeartPulse], [/olfactory|nasal/i, Wind], [/tactile/i, Hand],
+  [/deathtrance/i, Skull], [/poser/i, VenetianMask],
+  // Ojos
+  [/low light|infrared/i, Thermometer], [/teleoptics/i, ZoomIn], [/microoptics/i, Microscope], [/microvideo|shoulder cam/i, Camera],
+  [/targeting scope/i, Crosshair], [/radiation/i, Radiation], [/chyron/i, Tv], [/virtuality|anti-dazzle/i, Glasses], [/image enhance/i, ScanEye],
+  [/color shift|mood eye|shift tacts/i, Palette], [/multioptic|bug eye|monovision/i, ScanEye], [/vidscreen/i, Tv],
+  // Oído y sensores
+  [/voice stress/i, AudioLines], [/audiovox/i, Music], [/bug detector/i, Bug], [/tracer/i, Antenna], [/radar|sonar|sensor array/i, Radar],
+  [/radio|scrambler/i, Radio], [/amplified|level damper/i, Volume2], [/recorder|microphone/i, Mic], [/internal agent/i, Laptop],
+  [/medscanner|techscanner|cyberscanner/i, ScanLine],
+  // Piernas
+  [/jump booster|skydriver/i, Rocket], [/foot|cyberleg/i, Footprints],
+  // Cuerpo
+  [/gills/i, Fish], [/air supply/i, Wind], [/antibod|toxin|contraceptive/i, Pill], [/nanomatrix|health monitor|biomonitor/i, Activity],
+  [/cybersnake|neutongue/i, Worm], [/vampyres|combat jaw/i, Smile], [/combat tail/i, PawPrint], [/appetite/i, Cookie], [/sexual/i, Heart],
+  [/spine|bone|jointed/i, Bone], [/faceplate/i, ScanFace], [/chameleon/i, Snail],
+  [/hardened|reinforced|emp threading/i, CircuitBoard], [/skin ?weave|fleshweave|subdermal armor/i, Shield],
+  [/linear frame/i, Dumbbell], [/shoulder mount/i, PersonStanding],
+  // Moda y bioexóticos
+  [/tattoo|skinwatch|chemskin|techhair/i, Sparkles], [/kill display/i, Skull], [/nails/i, Gem], [/superchrome/i, Gem], [/covering/i, Palette],
+  [/rodentia/i, Rat], [/katnip|bigkatt/i, Cat], [/lagoform/i, Rabbit], [/lupaform/i, Dog], [/ursaform/i, PawPrint], [/serpentize/i, Worm],
+  [/aquaform|merish/i, Fish], [/bughouse/i, Bug], [/demonique|draconic/i, Flame], [/neuhuman/i, PersonStanding], [/dwarvish/i, Hammer],
+  [/elvish/i, Leaf], [/ogrish/i, Mountain], [/orcish/i, Axe], [/fantaform/i, Wand], [/sponsored/i, BadgeCheck]
+];
+
+// Por familia: color, y dibujo si ningún nombre coincidió. Colores en style, para que plugins/themeColors.ts no los cambie.
+const BY_TYPE: Array<[RegExp, LucideIcon, string]> = [
+  [/neural/i, Brain, '#38bdf8'], [/optic/i, Eye, '#22d3ee'], [/audio/i, Ear, '#c084fc'], [/internal/i, HeartPulse, '#fb7185'],
+  [/external/i, Shield, '#2dd4bf'], [/limb|arm/i, Hand, '#fb923c'], [/borg/i, Dumbbell, '#ef4444'], [/fashion/i, Sparkles, '#f472b6'],
+  [/bioexotic|fantaform/i, Crown, '#a3e635']
+];
+
+/** Ícono del juego para las piezas que existen en 2077 o tienen una muy parecida. Los archivos no están en el repo. */
+const GAME_ICONS: Record<string, string> = {
+  'cw-cemk-mantis-blades': 'MantisBlades',
+  'cw-cemk-gorilla-arms': 'StrongArms',
+  'cw-cemk-monowire': 'NanoWires',
+  'cw-cemk-projectile-launch-system': 'ProjectileLauncher',
+  'cw-cemk-self-ice': 'SelfIce',
+  'cw-cemk-ex-disk': 'ExDisk',
+  'cw-cemk-berserk': 'BerserkC2',
+  'cw-cemk-davids-sandevistan': 'SandevistanApogee',
+  sandevistan: 'SandevistanC1',
+  kerenzikov: 'Kerenzikov',
+  'cw-cemk-paraline-deck': 'MilitechParaline',
+  'cyberdeck-arm': 'RavenMicrocyber',
+  'cw-cemk-kiroshi': 'KiroshiOptics',
+  'cw-cemk-maven-optic': 'KiroshiOpticsCombined',
+  cybereye: 'KiroshiOpticsSensor',
+  'cw-cemk-smartlink': 'SmartLink',
+  'subdermal-grip': 'PowerGrip',
+  biomonitor: 'Biomonitor',
+  'memory-chip-cyber': 'MemoryBoost',
+  'reflex-co-processor': 'ReflexRecorder',
+  'pain-editor': 'PainReductor',
+  'grafted-muscle-bone-lace': 'DenseMarrow',
+  'cw-cemk-grafted-muscle': 'DenseMarrow',
+  'subdermal-armor': 'BoringPlating',
+  'skin-weave': 'NanoTechPlates',
+  'ir5-fbc-chameleon-coating': 'OpticalCamo',
+  'jump-booster': 'BoostedTendons',
+  'ir5-sycust-cyberspine': 'Endoskeleton',
+  'trauma-nanomatrix': 'SuddenAid'
+};
+/** Los que no se pudieron leer: no se vuelven a pedir. */
+const missing = new Set<string>();
+
+export function cyberwareLook(item: CyberwareLike): { Icon: LucideIcon; color: string } {
+  const family = BY_TYPE.find(([re]) => re.test(item.type ?? ''));
+  const byName = BY_NAME.find(([re]) => re.test(item.name));
+  return { Icon: byName?.[1] ?? family?.[1] ?? Cpu, color: family?.[2] ?? '#94a3b8' };
+}
+
+/** Dibujo de una pieza de ciberware. `bare` lo deja sin recuadro, para ranuras que ya tienen el suyo. */
+export function CyberwareIcon({ item, className = 'w-10 h-10', bare }: { item: CyberwareLike; className?: string; bare?: boolean }) {
+  const { Icon, color } = cyberwareLook(item);
+  const game = import.meta.env.DEV ? GAME_ICONS[item.id] : undefined;
+  const [, setFailed] = useState('');
+  return (
+    <span
+      aria-hidden
+      className={`shrink-0 inline-flex items-center justify-center rounded-sm ${bare ? '' : 'border'} ${className}`}
+      style={bare ? { color } : { color, background: `${color}24`, borderColor: `${color}59` }}
+    >
+      {game && !missing.has(game)
+        ? <img src={`/local-cyberware-icons/${game}.png`} alt="" className="w-full h-full object-contain" onError={() => { missing.add(game); setFailed(game); }} />
+        : <Icon className="w-[62%] h-[62%]" />}
+    </span>
+  );
+}
