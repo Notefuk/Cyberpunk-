@@ -1508,7 +1508,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               <h3 className="text-xs font-bold text-[#f43f5e] font-mono-code flex items-center gap-1.5 uppercase tracking-wider">
                 <Crosshair className="w-3.5 h-3.5" /> Armas ({filteredWeapons.length})
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 {filteredWeapons.map((weapon: any) => {
                   const equippedCount = activeChar.equippedWeapons.filter((w) => w.id === weapon.id).length;
                   const isEquipped = equippedCount > 0;
@@ -1640,7 +1640,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               <h3 className="text-xs font-bold text-[#38bdf8] font-mono-code flex items-center gap-1.5 uppercase tracking-wider">
                 <Shield className="w-3.5 h-3.5" /> Blindajes ({filteredArmor.length})
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 {filteredArmor.map((armor: any) => {
                   const isHeadEquipped = activeChar.headArmor.name.includes(armor.name);
                   const isBodyEquipped = activeChar.bodyArmor.name.includes(armor.name);
@@ -1762,7 +1762,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               <h3 className="text-xs font-bold text-[#a855f7] font-mono-code flex items-center gap-1.5 uppercase tracking-wider">
                 <Cpu className="w-3.5 h-3.5" /> Ciberware ({filteredCyberware.length})
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 {filteredCyberware.map((cyber: any) => {
                   const installCount = countInstalls(activeChar.installedCyberwareIds, cyber.id);
                   const isInstalled = installCount > 0;
@@ -1889,7 +1889,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               <h3 className="text-xs font-bold text-[#10b981] font-mono-code flex items-center gap-1.5 uppercase tracking-wider">
                 <Terminal className="w-3.5 h-3.5" /> Programas & ICE ({filteredPrograms.length})
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 {filteredPrograms.map((prog: any) => {
                   const isExpanded = expandedItemId === prog.id;
                   return (
@@ -1977,7 +1977,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               <h3 className="text-xs font-bold text-[#f59e0b] font-mono-code flex items-center gap-1.5 uppercase tracking-wider">
                 <Disc className="w-3.5 h-3.5" /> Munición ({filteredAmmo.length})
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 {filteredAmmo.map((ammo: any) => {
                   const isExpanded = expandedItemId === ammo.id;
                   return (
@@ -2052,7 +2052,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               <h3 className="text-xs font-bold text-[#38bdf8] font-mono-code flex items-center gap-1.5 uppercase tracking-wider">
                 <Wrench className="w-3.5 h-3.5" /> Accesorios ({filteredAttachments.length})
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 {filteredAttachments.map((att: any) => {
                   const isExpanded = expandedItemId === att.id;
                   return (
@@ -2125,7 +2125,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               <h3 className="text-xs font-bold text-[#ec4899] font-mono-code flex items-center gap-1.5 uppercase tracking-wider">
                 <Pill className="w-3.5 h-3.5" /> Drogas & Fármacos ({filteredDrugs.length})
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 {filteredDrugs.map((drug: any) => {
                   const isExpanded = expandedItemId === drug.id;
                   return (
@@ -2203,7 +2203,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               <h3 className="text-xs font-bold text-[#94a3b8] font-mono-code flex items-center gap-1.5 uppercase tracking-wider">
                 <Package className="w-3.5 h-3.5" /> Equipo ({filteredGear.length})
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 {filteredGear.map((g: any) => {
                   const isExpanded = expandedItemId === g.id;
                   return (

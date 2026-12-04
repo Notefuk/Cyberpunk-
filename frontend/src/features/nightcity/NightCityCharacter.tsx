@@ -7,6 +7,9 @@ import { statInsights } from '../../engine/statInsights';
 import { ipCostSkillLevel } from '../../engine/roleRules';
 import { calculateMaxHp, calculateMaxHumanity, calculateSeriouslyWoundedThreshold, getEffectiveBody } from '../../engine/characterEngine';
 import { generalSkillRows } from '../sheet/OtherSkillsPanel';
+import { StatGuide } from '../creator/steps/StatGuide';
+import { RemovedItemsNotice } from '../sheet/RemovedItemsNotice';
+import { WeaponSkillGuide } from '../sheet/WeaponSkillGuide';
 import { InjuryPenaltyReminder } from '../sheet/InjuryPenaltyReminder';
 import { sheetStatPenalty, sheetStatValue } from '../sheet/sheetStats';
 import { BaseBar, Fact, StatIcon, TopBar } from './ncParts';
@@ -22,16 +25,17 @@ interface SkillRow {
   level: number;
   x2: boolean;
   combat: boolean;
+  books: string[];
   fromRole?: string;
 }
 
 function skillRows(char: CharacterSheet): SkillRow[] {
   const combat = (Object.keys(SKILL_METADATA) as CombatSkillKey[]).map((key) => {
     const m = SKILL_METADATA[key];
-    return { key, name: m.label, stat: m.stat, level: char.skills?.[key] ?? 0, x2: !!m.isDoubleCost, combat: true };
+    return { key, name: m.label, stat: m.stat, level: char.skills?.[key] ?? 0, x2: !!m.isDoubleCost, combat: true, books: [] };
   });
   const general = generalSkillRows(char.generalSkills).map((r) => ({
-    key: r.key, name: r.name, stat: r.stat ?? ('INT' as StatKey), level: char.generalSkills?.[r.key] ?? 0, x2: r.x2, combat: false, fromRole: r.fromRole
+    key: r.key, name: r.name, stat: r.stat ?? ('INT' as StatKey), level: char.generalSkills?.[r.key] ?? 0, x2: r.x2, combat: false, books: r.books, fromRole: r.fromRole
   }));
   return [...combat, ...general].sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -91,6 +95,8 @@ export function NightCityCharacter({ char }: { char: CharacterSheet }) {
           <div className="nc-detail">
             {r.combat && <p>{SKILL_METADATA[r.key as CombatSkillKey].summary}</p>}
             {r.combat && <p className="nc-dim">{SKILL_METADATA[r.key as CombatSkillKey].examples.map((e) => `${e.label}: ${e.dv}`).join(' · ')}</p>}
+            {r.combat && <div className="sheet-root"><WeaponSkillGuide char={char} skillKey={r.key as CombatSkillKey} /></div>}
+            {r.books.length > 0 && <p className="nc-dim">{r.books.join(', ')}</p>}
             {r.fromRole && <p className="nc-dim">Sube con {r.fromRole}.</p>}
             <p>{r.stat} {stat} + nivel {r.level} = base {stat + r.level}</p>
             <div className="nc-btns">
@@ -150,6 +156,7 @@ export function NightCityCharacter({ char }: { char: CharacterSheet }) {
           <h3>{STAT_TOOLTIPS[openStat].spanishName} ({openStat})</h3>
           <p>{STAT_TOOLTIPS[openStat].beginnerExplanation || STAT_TOOLTIPS[openStat].shortSummary}</p>
           <ul>{statInsights(char)[openStat].map((l) => <li key={l}>{l}</li>)}</ul>
+          {STAT_TOOLTIPS[openStat].dependentSkills.length > 0 && <p className="nc-dim">Skills que usa: {STAT_TOOLTIPS[openStat].dependentSkills.join(', ')}</p>}
           <p className="nc-dim">{STAT_TOOLTIPS[openStat].source.book} p.{STAT_TOOLTIPS[openStat].source.page}</p>
           <div className="nc-btns">
             <button type="button" className="nc-btn" onClick={() => updateStat(openStat, sheetStatValue(char, openStat) - 1)}>Bajar 1</button>
@@ -159,7 +166,18 @@ export function NightCityCharacter({ char }: { char: CharacterSheet }) {
         </div>
       )}
 
-      <InjuryPenaltyReminder injuries={char.activeInjuries} compact />
+      <div className="nc-vitals">
+        <span>HP máximo <b>{maxHp}</b> <small>(10 + 5 × ((BODY {body} + WILL {char.stats.WILL}) / 2, para arriba))</small></span>
+        <span>Herida grave (−2) <b>con menos de {calculateSeriouslyWoundedThreshold(maxHp)} HP</b></span>
+      </div>
+      <details className="nc-guide sheet-root">
+        <summary>¿Qué hace cada STAT?</summary>
+        <StatGuide values={char.stats} />
+      </details>
+      <div className="sheet-root">
+        <RemovedItemsNotice sheet={char} />
+        <InjuryPenaltyReminder injuries={char.activeInjuries} compact />
+      </div>
       <div className="nc-tools">
         {([['all', 'Todas'], ['mine', 'Las que tengo'], ['fav', '★ Favoritas']] as const).map(([id, label]) => (
           <button key={id} type="button" aria-pressed={show === id} className="nc-btn" onClick={() => setShow(id)}>{label}</button>

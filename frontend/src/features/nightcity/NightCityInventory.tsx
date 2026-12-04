@@ -5,7 +5,8 @@ import type { CharacterSheet, EquippedWeapon, InventoryItem } from '../../types/
 import { calculateWeaponAttackBreakdown } from '../../engine/characterEngine';
 import { weaponAttackLines } from '../../engine/weaponAttackLines';
 import { nicknameKey } from '../../engine/itemNames';
-import { WEAPON_ATTACHMENTS_CATALOG } from '../../data/weaponAttachmentsAndTechData';
+import { getWeaponClassAndRebuildInfo } from '../../data/weaponAndCyberwareTooltips';
+import { TECH_MAKER_UPGRADE_OPTIONS, WEAPON_ATTACHMENTS_CATALOG, calculateWeaponSlotCapacity } from '../../data/weaponAttachmentsAndTechData';
 import coreRulesPack from '../../data/core-rules.cprpack.json';
 import { WeaponImage } from '../combat/WeaponImage';
 import { armorIdFromName, GearImage } from '../compendium/GearImage';
@@ -88,6 +89,12 @@ export function NightCityInventory({ char, onOpenWorkshop }: { char: CharacterSh
     const inHand = w.inHand ?? true;
     const atk = weaponAttackLines(char, w);
     const att = (w.installedAttachments ?? []).map((id) => WEAPON_ATTACHMENTS_CATALOG.find((a) => a.id === id)?.name).filter(Boolean);
+    const info = getWeaponClassAndRebuildInfo(w);
+    const slots = calculateWeaponSlotCapacity(w);
+    const upgrades = [
+      w.techUpgrade && w.techUpgrade !== 'none' ? TECH_MAKER_UPGRADE_OPTIONS.find((o) => o.id === w.techUpgrade)?.label ?? w.techUpgrade : '',
+      ...(char.inventedUpgrades ?? []).filter((u) => u.weaponInstanceId === w.instanceId).map((u) => u.name)
+    ].filter(Boolean);
     return (
       <>
         <div className="nc-seg">
@@ -95,10 +102,16 @@ export function NightCityInventory({ char, onOpenWorkshop }: { char: CharacterSh
           <button type="button" aria-pressed={!inHand} onClick={() => inHand && toggleWeaponInHand(w.instanceId)}>Encima</button>
         </div>
         <dl>
+          <div title={info.weaponClassTooltip}><dt>Clase</dt><dd>{info.weaponClass}</dd></div>
+          {info.rebuildBadge && <div title={info.rebuildTooltip}><dt>Tipo</dt><dd>{info.rebuildBadge}</dd></div>}
+          <div><dt>Skill</dt><dd>{info.skillDisplayName}</dd></div>
           <div><dt>Daño</dt><dd>{w.damage}</dd></div>
           <div><dt>ROF</dt><dd>{w.rof}</dd></div>
           <div><dt>Base de ataque</dt><dd>{calculateWeaponAttackBreakdown(char, w).netBase}</dd></div>
           {w.type === 'Ranged' && <div><dt>Balas</dt><dd>{w.currentMag}/{w.standardMag}</dd></div>}
+          {w.type === 'Ranged' && <div><dt>Munición</dt><dd>{w.ammoType || 'Basic'}</dd></div>}
+          <div><dt>Ranuras</dt><dd>{slots.usedSlots}/{slots.maxSlots}</dd></div>
+          {upgrades.length > 0 && <div><dt>Mejoras</dt><dd>{upgrades.join(', ')}</dd></div>}
           {att.length > 0 && <div><dt>Accesorios</dt><dd>{att.join(', ')}</dd></div>}
         </dl>
         {atk.single && <p>{atk.single}</p>}

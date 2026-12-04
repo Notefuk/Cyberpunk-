@@ -20,10 +20,11 @@
     linear-gradient(180deg, #2c0b12 0%, #190812 45%, #0d060d 100%);
 }
 .nc h2, .nc h3 { margin: 0; font-weight: 600; }
+.nc-top h2, .nc-group h3, .nc-zone h3, .nc-stat-detail h3 { text-transform: uppercase; }
 .nc button { cursor: pointer; }
 .nc button:disabled { opacity: 0.45; cursor: not-allowed; }
 .nc button:focus-visible, .nc input:focus-visible { outline: 2px solid rgb(var(--cyan)); outline-offset: 1px; }
-.nc small { font-size: 0.8em; opacity: 0.85; }
+.nc small { font-size: 0.85em; opacity: 0.9; }
 
 .nc-ico { display: inline-block; background: currentColor; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
 .nc-diamond { display: inline-block; flex: none; width: 11px; height: 11px; border: 2px solid rgb(var(--cyan)); background: rgb(var(--cyan) / 0.35); transform: rotate(45deg); }
@@ -56,10 +57,10 @@
 .nc-stat .nc-num { margin-top: -6px; font-size: 20px; background: #16070d; }
 .nc-stat span:last-child { font-size: 15px; font-weight: 600; color: var(--soft); }
 .nc-stat em { font-style: normal; color: #ffd34d; }
-.nc-detail { padding: 8px 12px 12px; color: var(--ink); font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 400; line-height: 1.5; border-left: 2px solid rgb(var(--cyan)); background: rgb(var(--cyan) / 0.06); }
+.nc-detail { padding: 8px 12px 12px; color: var(--ink); font-size: 16px; line-height: 1.4; border-left: 2px solid rgb(var(--cyan)); background: rgb(var(--cyan) / 0.06); }
 .nc-detail p { margin: 4px 0; max-width: 75ch; }
 .nc-detail ul { margin: 4px 0; padding-left: 18px; list-style: disc; }
-.nc-detail h3 { color: rgb(var(--cyan)); font-family: 'Rajdhani', sans-serif; font-size: 18px; }
+.nc-detail h3 { color: rgb(var(--cyan)); font-size: 18px; }
 .nc-stat-detail { margin-bottom: 12px; }
 .nc-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 12px; }
 .nc-tools input { min-height: 36px; min-width: 0; flex: 0 1 220px; padding: 0 10px; color: var(--ink); border: 1px solid rgb(var(--red) / 0.5); background: rgb(13 4 9 / 0.7); }
@@ -112,7 +113,7 @@
 .nc-card header p { margin: 2px 0 0; color: var(--soft); }
 .nc-card header b { color: rgb(var(--tier)); filter: brightness(1.25); }
 .nc-card-art { height: 150px; padding: 10px; color: rgb(var(--tier)); background: radial-gradient(ellipse at center, rgb(var(--tier) / 0.25), transparent 70%); }
-.nc-card > p { margin: 8px 0 0; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 400; line-height: 1.45; }
+.nc-card > p { margin: 8px 0 0; font-size: 15px; line-height: 1.4; }
 .nc-card dl { margin: 8px 0 0; }
 .nc-card dl div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid rgb(var(--red) / 0.2); }
 .nc-card dt { color: var(--soft); }
@@ -139,12 +140,52 @@
 .nc-body img { max-width: 100%; max-height: 600px; object-fit: contain; }
 .nc-hum { align-items: center; padding-top: 10px; border-top: 1px solid rgb(var(--red) / 0.35); }
 
-/* Pedazos de la ficha clásica dentro de la nueva */
+/* Pedazos de la ficha clásica dentro de la nueva. Los colores los da plugins/themeColors.ts; acá van la letra, las formas y los tamaños. */
 .sheet-root[data-part='header'] > :is([data-sheet='stats'], [data-sheet='grid']),
 .sheet-root[data-part='panel'] > :is([data-sheet='id'], [data-sheet='stats']),
-.sheet-root[data-part='panel'] [data-sheet='left'],
-.sheet-root[data-part='panel'] [data-sheet='tabs'] { display: none; }
-.sheet-root[data-part='panel'] > [data-sheet='grid'] { display: block; }
+.sheet-root[data-part='panel']:not([data-tab='roleAbility']) [data-sheet='left'],
+.sheet-root[data-part='panel'] :is([data-sheet='tabs'], [data-sheet='skills']) { display: none; }
+.sheet-root[data-part='panel'] > [data-sheet='grid'] { display: flex; flex-direction: column; gap: 12px; }
+
+:is(.nc, body[data-nc] > :not(#root)) :is(.font-mono-code, .font-sans, .font-tech, p, li, input, select, textarea, button) { font-family: 'Rajdhani', sans-serif; letter-spacing: 0; }
+.nc .sheet-root { max-width: none; padding-bottom: 0; color: var(--ink); line-height: 1.35; }
+.nc .sheet-root :is([class~="text-[7px]"], [class~="text-[8px]"], [class~="text-[8.5px]"], [class~="text-[9px]"], [class~="text-[9.5px]"], [class~="text-[10px]"]) { font-size: 15px; }
+.nc .sheet-root :is([class~="text-[11px]"], [class~="text-[12px]"], .text-xs) { font-size: 16px; line-height: 1.35; }
+.nc .sheet-root .text-sm { font-size: 18px; line-height: 1.3; }
+.nc .sheet-root [class*="rounded"] { border-radius: 0; }
+.nc .sheet-root .chamfer-card { clip-path: none; border-width: 0 0 0 2px; border-color: rgb(var(--red) / 0.7); background: rgb(13 4 9 / 0.45); box-shadow: none; }
+.nc .sheet-root .chamfer-card:hover { border-color: rgb(var(--red)); }
+/* Título de cada panel: como los de Personaje. */
+.nc .sheet-root .chamfer-card > :first-child:is(.border-b, .font-tech) { color: rgb(var(--cyan)); border-color: rgb(var(--red) / 0.35); }
+.nc .sheet-root .chamfer-card > :first-child:is(.font-tech, .border-b) :is(.font-tech, h2, h3, h4),
+.nc .sheet-root .chamfer-card > .font-tech:first-child { color: rgb(var(--cyan)); font-size: 18px; }
+.nc .sheet-root .chamfer-card > button:first-child, .nc .sheet-root .chamfer-card > button:first-child .font-tech { color: rgb(var(--cyan)); font-size: 18px; }
+.nc .sheet-root .chamfer-card > button:first-child { text-align: left; }
+.nc .sheet-root[data-part='header'] [data-sheet='id'] input[type='text'] { min-width: 220px; }
+/* Nada cortado con "…" ni listas con barra propia: la página ya tiene lugar. */
+.nc .sheet-root .truncate:not(select) { overflow: visible; white-space: normal; text-overflow: clip; overflow-wrap: anywhere; }
+.nc .sheet-root [data-sheet='grid'] [class*='max-h-']:not(.fixed *) { max-height: none; }
+.nc .sheet-root button[class*='px-']:not([class*='border'], .w-full) { box-shadow: inset 0 0 0 1px rgb(var(--cyan) / 0.35); }
+.nc .sheet-root :is(input:not([type='checkbox'], [type='radio'], [type='range']), select) { min-height: 34px; }
+.nc .sheet-root button { min-height: 32px; }
+.nc .sheet-root button:is(.w-4, .w-5, .w-6) { width: 32px; }
+.nc .sheet-root input[type='checkbox'] { width: 18px; height: 18px; accent-color: rgb(var(--cyan)); }
+/* Sobre un botón lleno, letra oscura. */
+:is(.nc, body[data-nc] > :not(#root)) :is(
+  [class~="bg-[#10b981]"], [class~="bg-[#38bdf8]"], [class~="bg-[#22d3ee]"], [class~="bg-[#0ea5e9]"], [class~="bg-[#a78bfa]"], [class~="bg-[#f472b6]"], [class~="bg-[#facc15]"], [class~="bg-[#f59e0b]"], [class~="bg-[#dc2626]"], [class~="bg-[#b91c1c]"], [class~="bg-amber-400"], [class~="bg-amber-500"], [class~="bg-amber-600"], [class~="bg-cyan-400"], [class~="bg-cyan-500"], [class~="bg-cyan-600"], [class~="bg-emerald-400"], [class~="bg-emerald-500"], [class~="bg-emerald-600"], [class~="bg-purple-400"], [class~="bg-purple-500"], [class~="bg-purple-600"],
+  [class~="hover:bg-[#10b981]"]:hover, [class~="hover:bg-[#38bdf8]"]:hover, [class~="hover:bg-[#22d3ee]"]:hover, [class~="hover:bg-[#0ea5e9]"]:hover, [class~="hover:bg-[#a78bfa]"]:hover, [class~="hover:bg-[#f472b6]"]:hover, [class~="hover:bg-[#facc15]"]:hover, [class~="hover:bg-[#f59e0b]"]:hover, [class~="hover:bg-[#dc2626]"]:hover, [class~="hover:bg-[#b91c1c]"]:hover, [class~="hover:bg-amber-400"]:hover, [class~="hover:bg-amber-500"]:hover, [class~="hover:bg-amber-600"]:hover, [class~="hover:bg-cyan-400"]:hover, [class~="hover:bg-cyan-500"]:hover, [class~="hover:bg-cyan-600"]:hover, [class~="hover:bg-emerald-400"]:hover, [class~="hover:bg-emerald-500"]:hover, [class~="hover:bg-emerald-600"]:hover, [class~="hover:bg-purple-400"]:hover, [class~="hover:bg-purple-500"]:hover, [class~="hover:bg-purple-600"]:hover
+):not(#\#), :is(.nc, body[data-nc] > :not(#root)) :is(
+  [class~="bg-[#10b981]"], [class~="bg-[#38bdf8]"], [class~="bg-[#22d3ee]"], [class~="bg-[#0ea5e9]"], [class~="bg-[#a78bfa]"], [class~="bg-[#f472b6]"], [class~="bg-[#facc15]"], [class~="bg-[#f59e0b]"], [class~="bg-[#dc2626]"], [class~="bg-[#b91c1c]"], [class~="bg-amber-400"], [class~="bg-amber-500"], [class~="bg-amber-600"], [class~="bg-cyan-400"], [class~="bg-cyan-500"], [class~="bg-cyan-600"], [class~="bg-emerald-400"], [class~="bg-emerald-500"], [class~="bg-emerald-600"], [class~="bg-purple-400"], [class~="bg-purple-500"], [class~="bg-purple-600"],
+  [class~="hover:bg-[#10b981]"]:hover, [class~="hover:bg-[#38bdf8]"]:hover, [class~="hover:bg-[#22d3ee]"]:hover, [class~="hover:bg-[#0ea5e9]"]:hover, [class~="hover:bg-[#a78bfa]"]:hover, [class~="hover:bg-[#f472b6]"]:hover, [class~="hover:bg-[#facc15]"]:hover, [class~="hover:bg-[#f59e0b]"]:hover, [class~="hover:bg-[#dc2626]"]:hover, [class~="hover:bg-[#b91c1c]"]:hover, [class~="hover:bg-amber-400"]:hover, [class~="hover:bg-amber-500"]:hover, [class~="hover:bg-amber-600"]:hover, [class~="hover:bg-cyan-400"]:hover, [class~="hover:bg-cyan-500"]:hover, [class~="hover:bg-cyan-600"]:hover, [class~="hover:bg-emerald-400"]:hover, [class~="hover:bg-emerald-500"]:hover, [class~="hover:bg-emerald-600"]:hover, [class~="hover:bg-purple-400"]:hover, [class~="hover:bg-purple-500"]:hover, [class~="hover:bg-purple-600"]:hover
+):not(#\#) *:not([class*="bg-"]) { color: #14070c; }
+.nc [class~="hover:bg-[#dc2626]"]:hover { background: rgb(var(--red)); }
+
+.nc-vitals { display: flex; flex-wrap: wrap; gap: 2px 24px; padding: 0 8px; }
+.nc-vitals b { color: var(--ink); }
+.nc-guide { margin: 6px 0; }
+.nc-guide > summary { display: inline-flex; align-items: center; min-height: 36px; padding: 0 8px; color: rgb(var(--cyan)); font-weight: 600; cursor: pointer; }
+.nc-guide > summary::before { content: '▸'; margin-right: 6px; }
+.nc-guide[open] > summary::before { content: '▾'; }
 
 @media (max-width: 900px) {
   .nc { padding: 8px; }
@@ -167,4 +208,5 @@
   .nc-bar i { width: 4px; }
   .nc-legend { margin-left: 0; }
   .nc-slot { width: 76px; }
+  .nc .sheet-root .grid-cols-3:not(:has(button)) { grid-template-columns: minmax(0, 1fr); }
 }

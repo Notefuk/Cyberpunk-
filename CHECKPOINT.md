@@ -9,7 +9,7 @@
 
 **Mudanza a D** [Claude Code · 2026-12-03]: la carpeta de PDFs pasó de `C:\Users\TeseoHeracles\Documents\` a `D:\Documentos\CP RED TEST ANTIGRAVITY\`. Están los 79 PDFs de `docs/BIBLIOTECA.md`. El repo sigue en `C:\Users\TeseoHeracles\cpr-omni-deck`. Rutas corregidas en scripts, skills y docs (en `main`, PR #106, 9aa7922); los planes aprobados no se tocan y conservan la ruta vieja.
 
-**Última actualización**: [Claude Code · 2026-12-04] cierre de sesión. Retoque visual e imágenes locales guardados en commits, sin pushear.
+**Última actualización**: [Claude Code · 2026-12-04] las nueve pestañas de la ficha Night City ya tienen el estilo nuevo. Guardado en commits, sin pushear.
 
 **Versión de la app**: v5.48.0 en `main` (9aa7922 suma solo docs), en la beta (gh-pages ad676e3) y en Firebase prod. El retoque visual todavía no tiene versión.
 
@@ -43,10 +43,13 @@
 
 - [Claude Code · 2026-12-04] **Ficha y Cyber al estilo Night City UI (módulo de Foundry), en prueba**: Giuliano pidió tener las dos versiones para compararlas. Solo local, sin versión ni changelog.
   - Hecho: botón "Versión: Clásica / Night City" arriba de Ficha y Cyber (`features/nightcity/SheetStyleSwitch.tsx`, guardado en `uiLayoutStore.sheetStyle`; por defecto, la clásica). Pantallas nuevas en `features/nightcity/`: Personaje (66 skills por STAT), Inventario (armas, armadura y mochila juntas) y Cyber con el cuerpo en el medio. Usan la misma ficha guardada, las mismas reglas y los mismos carteles.
-  - Rol, Taller, Billetera, Bio, Dojo, Descanso y Archivo muestran el panel clásico dentro del marco nuevo (`StreetLabView` con `part`). Faltaría pasarlos al estilo nuevo si Giuliano lo elige.
+  - Rol, Taller, Billetera, Bio y deuda, Dojo, Descanso y Archivo ya tienen la letra (Rajdhani) y los colores nuevos. Son los mismos paneles de la clásica (`StreetLabView` con `part`), así que no se pierde nada: la paleta `NC` está en `plugins/themeColors.ts` y vale solo dentro de `.nc` y en los carteles mientras `body` tiene `data-nc`; el resto, en `nightcity.css`.
+  - Personaje sumó fórmulas de HP, guía de STATs, guía de armas por skill (`features/sheet/WeaponSkillGuide.tsx`, compartida) y libros; Inventario sumó clase, skill, munición, ranuras y mejoras.
+  - Tienda (las dos versiones): tarjetas en 3 columnas como máximo, porque con 4 el sello del libro tapaba el botón de compra en 47 de 245 armas.
   - Los STATs de la ficha salieron a `features/sheet/sheetStats.ts` y las skills generales a `generalSkillRows`, para que las dos versiones den el mismo número.
   - Arte de 2077 (íconos de STAT y cuerpo): solo en local, en `D:/Documentos/CP RED TEST ANTIGRAVITY/night-city-ui-foundry/local`. El código del módulo no trae licencia: no se copió, se rehízo en React. Publicada usaría íconos de lucide y `HoloBody` (sin probar).
-  - Verificado: tsc, 859 tests y build; escritorio a 1366 px y celular a 375 px, sin desborde ni errores.
+  - Verificado: tsc, 859 tests y build; textos y controles de cada pestaña contra la clásica con Hardpoint, Maven e Insurance, sin faltantes (Archivo, solo a la vista); 1280 y 375 px sin desborde; contraste.
+  - Sin pasar: los paneles de abajo de Cyber (Going Metal, mantenimiento, Enhancements) y sus carteles siguen con los colores del tema.
   - Siguiente: que Giuliano elija una, o qué partes de cada una.
 
 ## Último trabajo terminado

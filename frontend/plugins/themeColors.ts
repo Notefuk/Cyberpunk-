@@ -4,6 +4,7 @@
 //   - Neo-Red: los colores originales, sin cambios.
 //   - En CEMK y Danger Gal: los fondos, bordes y grises azulados pasan a negro y gris neutro.
 //   - En CEMK (edgerunners_2077): amarillo y verde de los libros, rojo solo para daño y fallos.
+//   - Dentro de la ficha Night City (.nc) y de sus carteles: vino, rojo y celeste, en cualquier tema. [Claude Code · 2026-12-04]
 // Sacando el plugin de vite.config.ts, la app vuelve a los colores de antes.
 import type { Plugin } from 'vite';
 
@@ -70,6 +71,33 @@ export function cemkFor(hex: string, kind: Kind): string | null {
   return null;
 }
 
+const NC = '.nc, body[data-nc] > :not(#root)';
+const NC_INK = { 50: '#fff5f3', 100: '#ffe9e6', 200: '#ffe3df', 300: '#ffcdc7', 400: '#ff9d95', 500: '#e88f88', 600: '#c27a74', 700: '#6b2f31', 800: '#421b20', 900: '#250e14', 950: '#14070c' };
+const NC_CYAN = { 50: '#e9feff', 100: '#d3fcff', 200: '#b3faff', 300: '#8cf8ff', 400: '#5ef6ff', 500: '#5ef6ff', 600: '#3fd6df', 700: '#1b7f86', 800: '#11535a', 900: '#0c363c', 950: '#08222a' };
+const NC_YELLOW = { 50: '#fffbeb', 100: '#fff4cc', 200: '#ffeaa3', 300: '#ffdf7a', 400: '#ffd34d', 500: '#ffd34d', 600: '#e0b22e', 700: '#8a6a14', 800: '#5a4410', 900: '#3a2c0c', 950: '#221a08' };
+const NC_NAMED: Array<[string[], Record<number, string>]> = [
+  [['slate', 'gray', 'zinc'], NC_INK],
+  [['purple', 'fuchsia', 'indigo', 'pink', 'cyan', 'sky', 'blue', 'teal', 'emerald', 'green', 'lime'], NC_CYAN],
+  [['amber', 'yellow', 'orange'], NC_YELLOW]
+];
+
+/** Color de la ficha Night City: celeste para lo activo, amarillo para avisos, vino y rosado para fondos y letra. */
+export function nightCityFor(hex: string, kind: Kind): string {
+  if (hex === 'dc2626') return kind === 'bg' ? NC_CYAN[400] : kind === 'text' ? '#ff7d73' : '#ff5d52';
+  if (hex === 'b91c1c') return NC_CYAN[200];
+  const [h, s, l] = toHsl(parse(hex));
+  if (neutralFor(hex, kind)) {
+    if (kind === 'text') return l < 0.2 ? NC_INK[950] : l > 0.72 ? NC_INK[200] : l > 0.5 ? NC_INK[400] : NC_INK[500];
+    if (kind === 'bg') return l < 0.3 ? hsl(347, 0.48, 0.025 + l * 0.45) : NC_INK[700];
+    return l < 0.4 ? hsl(4, 0.55, 0.14 + l * 0.7) : NC_INK[600];
+  }
+  const yellow = h >= 15 && h < 70 && s > 0.1;
+  const scale = yellow ? NC_YELLOW : NC_CYAN;
+  if (kind === 'text') return l < 0.25 ? NC_INK[950] : l > 0.78 ? scale[200] : scale[400];
+  if (l > 0.35) return scale[400];
+  return hsl(yellow ? 42 : 186, 0.5, kind === 'bg' ? l * 0.7 : Math.max(0.24, l));
+}
+
 const DECL = /(^|[;{\s])((?:background|border|outline|text-decoration|caret|accent)(?:-[a-z-]+)?|color|fill|stroke|--tw-gradient-(?:from|via|to)|--tw-ring-color|--tw-shadow-color)(\s*:\s*)([^;{}]*#[0-9a-fA-F]{3,8}[^;{}]*)/g;
 const kindOf = (prop: string): Kind => (prop === 'color' || prop === 'fill' || prop === 'stroke' ? 'text' : /^(background|--tw-gradient|--tw-shadow)/.test(prop) ? 'bg' : 'line');
 
@@ -91,7 +119,9 @@ export function applyThemeColors(css: string): string {
 
   const base: string[] = [];
   const cemk: string[] = [];
+  const nc: string[] = [];
   for (const [name, [hex, kind]] of used) {
+    nc.push(`${name}:${nightCityFor(hex, kind)}`);
     const n = neutralFor(hex, kind);
     if (n) base.push(`${name}:${n}`);
     else cemk.push(`${name}:${cemkFor(hex, kind)}`);
@@ -99,7 +129,8 @@ export function applyThemeColors(css: string): string {
   for (const [families, scale, where] of NAMED) {
     for (const f of families) for (const [step, value] of Object.entries(scale)) (where === NOT_NEO_RED ? base : cemk).push(`--color-${f}-${step}:${value}`);
   }
-  return `${out}\nhtml:root${NOT_NEO_RED}{${base.join(';')}}\nhtml:root${CEMK}{${cemk.join(';')}}\n`;
+  for (const [families, scale] of NC_NAMED) for (const f of families) for (const [step, value] of Object.entries(scale)) nc.push(`--color-${f}-${step}:${value}`);
+  return `${out}\nhtml:root${NOT_NEO_RED}{${base.join(';')}}\nhtml:root${CEMK}{${cemk.join(';')}}\n${NC}{${nc.join(';')}}\n`;
 }
 
 export function themeColors(): Plugin {
