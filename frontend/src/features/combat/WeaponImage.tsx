@@ -249,7 +249,7 @@ export function WeaponImage({ id, className = 'w-20 h-10', fallback = null }: { 
         src={`/local-weapon-images/${file}.png`}
         alt=""
         loading="lazy"
-        className={`w-full h-full p-0.5 object-contain ${file.startsWith('RED-') ? '' : 'brightness-150 contrast-110'}`}
+        className={`w-full h-full p-0.5 object-contain ${file.startsWith('RED-') ? '' : 'brightness-125'}`}
         onError={() => { missing.add(file); setFailed(file); }}
       />
     </span>
