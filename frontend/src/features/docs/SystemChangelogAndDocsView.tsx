@@ -26,6 +26,24 @@ import {
 
 export const LOCAL_CHANGELOG_EXTENSIONS: VersionChangelogEntry[] = [
   {
+    version: 'v5.49.0',
+    date: '2026-12-04',
+    author: 'Claude Code',
+    phase: 'Codex',
+    category: 'Interfaz',
+    title: 'Toda la app al estilo Night City',
+    summary: 'La app cambia de cara: vino, rojo y celeste, con letra más grande, en todas las secciones. La Ficha junta las skills por STAT y muestra armas, armadura y equipo en un solo inventario. Cyber pone el cuerpo en el medio, con la Humanidad y la armadura en barras a los costados. Tus fichas, tus datos y las reglas son los mismos. Si preferís la versión clásica, está en el botón "Versión", arriba de cada sección.',
+    highlights: [
+      'Ficha: skills por STAT con buscador y favoritas, e inventario con colores según el precio.',
+      'Cyber: barra de Humanidad con el tope por terapia, y barra de SP de cabeza y torso con lo perdido en rojo.',
+      'Combate: una sola lista de módulos; con el alfiler dejás fijos los que usás. Si habías acomodado los paneles, hay que hacerlo de nuevo.',
+      'El módulo Rol muestra tu rol y explica cada habilidad, con su página del libro.',
+      'Cada pieza de ciberware tiene su propio ícono.'
+    ],
+    filesTouched: ['frontend/src/features/nightcity/', 'frontend/plugins/themeColors.ts', 'frontend/src/App.tsx', 'frontend/src/features/combat/CombatHudView.tsx', 'frontend/src/features/cyberware/CyberwareIcon.tsx', 'frontend/src/data/roleHelp.ts'],
+    metricsBadge: 'v5.49.0 • Night City'
+  },
+  {
     version: 'v5.48.0',
     date: '2026-11-25',
     author: 'Claude Code',
@@ -2182,6 +2200,7 @@ export function SystemChangelogAndDocsView() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPhaseFilter, setSelectedPhaseFilter] = useState<string>('Todas');
   const [expandedVersions, setExpandedVersions] = useState<Record<string, boolean>>({
+    'v5.49.0': true,
     'v5.48.0': true,
     'v5.47.1': true,
     'v5.47.0': true,

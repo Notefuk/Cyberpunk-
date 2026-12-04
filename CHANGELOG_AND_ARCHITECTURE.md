@@ -41,6 +41,7 @@ cpr-omni-deck/
 │   ├── find_sections.py                  # Inspector de bookmarks y outline del PDF
 │   ├── inspect_pdf_pages.py              # Inspector CLI UTF-8 de páginas por rango
 ├── frontend/
+│   ├── plugins/                          # [Claude Code · 2026-12-04] v5.49.0: colores por tema; imágenes locales y /comparar, solo en desarrollo
 │   ├── public/
 │   │   ├── hammerhead-map.png            # Plano esquemático canónico del tren Maglev Hammerhead (Red Chrome Cargo)
 │   │   ├── screamsheet-p2.png            # Recorte canónico original del Screamsheet pág. 2
@@ -86,6 +87,7 @@ cpr-omni-deck/
 │   │   │   │   └── TopHudBar.tsx         # Barra superior persistente con vitals del edgerunner
 │   │   │   ├── netroles/
 │   │   │   │   └── NetAndRolesDeckView.tsx # Simulador Netrunning 2045, Quickhacks 2077, Garaje y 10 Roles
+│   │   │   ├── nightcity/                # [Claude Code · 2026-12-04] v5.49.0: Personaje, Inventario y Cyber al estilo Night City, y nightcity.css
 │   │   │   ├── oneshot/
 │   │   │   │   └── RedChromeCargoView.tsx # Centro de mando táctico interactivo de Red Chrome Cargo CEMK
 │   │   │   ├── cloud/                    # [Claude Code · 2026-10-24] v5.0.0
@@ -116,6 +118,24 @@ cpr-omni-deck/
 ---
 
 ## 📜 Master Version Changelog
+
+### [v5.49.0] - 2026-12-04 (Retoque visual: toda la app al estilo Night City) [Claude Code · 2026-12-04]
+* **Category**: interfaz. No cambian las reglas del juego, los datos de las fichas ni las reglas de Firestore.
+* **What Changed**:
+  * **Estilo Night City, por defecto en toda la app**: vino, rojo y celeste, con letra Rajdhani. Un botón "Versión" arriba de cada sección pasa a "Clásica" y se recuerda en el navegador.
+  * **Ficha**: Personaje (skills agrupadas por STAT, con barra de STAT y nivel, filtros y buscador) e Inventario (armas, armadura, munición y equipo juntos, con color por categoría de precio) son pantallas nuevas. Rol, Taller, Billetera, Bio y deuda, Dojo, Descanso y Archivo son los mismos paneles con el estilo nuevo.
+  * **Cyber**: el cuerpo en el medio y las zonas alrededor. A los costados, dos barras: Humanidad (con el tope por terapia) y SP de cabeza y torso (lo ablacionado en rojo). Ícono propio para cada una de las 213 piezas.
+  * **Combate**: lista única de 13 módulos. Se abren en el medio, con el alfiler quedan fijos, y en el celular la lista es una barra. Salen las dos bandejas de la izquierda (plan 23) y el plegado de tarjetas; el acomodo que cada navegador tenía guardado no se migra.
+  * **Rol**: el módulo muestra el rol del personaje y explica cada habilidad, cuándo se usa y su página, en los 10 roles.
+  * **Encabezado**: datos y pestañas en un renglón, con "Más" y Ajustes. Letra más grande en toda la app. CEMK es el tema de la versión Clásica si no hay otro guardado.
+  * **Tienda**: 3 columnas como máximo, para que el sello del libro no tape el botón de compra.
+  * Interpretaciones: la barra de SP llena son 18 SP, la armadura más pesada del catálogo del Core, y crece si se lleva más.
+  * Fuera de alcance: el arte de Cyberpunk 2077 y de los libros se ve solo con el servidor de desarrollo, desde una carpeta fuera del repo. Publicada, la app usa íconos dibujados y la silueta `HoloBody`. La distribución de Ficha y Cyber se inspira en el módulo Night City UI de Foundry; no se copió su código.
+  * Visual anterior: etiqueta de git `visual-anterior-v5.48.0`.
+* **Files Modified**:
+  * Nuevos: `frontend/src/features/nightcity/`, `frontend/plugins/` (`themeColors.ts`, `localCyberwareIcons.ts`, `comparar.ts`, `comparar.html`), `frontend/src/store/uiLayoutStore.ts`, `frontend/src/data/roleHelp.ts`, `components/` (`HelpTip`, `Popover`, `LocalImage`), `features/combat/` (`hudModules.ts`, `ModuleList`, `moduleIcons`, `LastRollBar`, `WeaponImage`), `features/cyberware/CyberwareIcon.tsx`, `features/compendium/GearImage.tsx`, `features/roles/RoleModule.tsx`, `features/sheet/` (`WeaponSkillGuide`, `sheetStats.ts`).
+  * Cambian: `App.tsx`, `index.css`, `vite.config.ts`, `TopHudBar.tsx`, `CombatHudView.tsx`, `StreetLabView.tsx`, `CyberwareRipperdocView.tsx`, `CompendiumView.tsx`, `NetAndRolesDeckView.tsx`, `RedChromeCargoView.tsx`.
+  * Sale `features/combat/leftTray.ts` con su test. Tests nuevos: `roleHelp.test.ts` y `hudModules.test.ts`.
 
 ### [v5.48.0] - 2026-11-25 (Plan 35: drones y robots de Corgo's 77, homebrew con sello) [Claude Code · 2026-11-25]
 * **Category**: bestiario. Es la **primera excepción a "todo canon"** y la aprobó Giuliano. Es contenido homebrew de la comunidad, no oficial: Corgo's 77 Collection V3, de Corgopolis, publicado bajo la Homebrew Content Policy de RTG.

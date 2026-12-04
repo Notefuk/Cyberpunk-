@@ -9,9 +9,9 @@
 
 **Mudanza a D** [Claude Code · 2026-12-03]: la carpeta de PDFs pasó de `C:\Users\TeseoHeracles\Documents\` a `D:\Documentos\CP RED TEST ANTIGRAVITY\`. Están los 79 PDFs de `docs/BIBLIOTECA.md`. El repo sigue en `C:\Users\TeseoHeracles\cpr-omni-deck`. Rutas corregidas en scripts, skills y docs (en `main`, PR #106, 9aa7922); los planes aprobados no se tocan y conservan la ruta vieja.
 
-**Última actualización**: [Claude Code · 2026-12-04] Night City es la versión por defecto y `claude/retoque-visual` está en GitHub, con OK de Giuliano. Sin PR ni publicación.
+**Última actualización**: [Claude Code · 2026-12-04] v5.49.0 (toda la app al estilo Night City) registrada en `claude/retoque-visual`, con PR hacia `main` pedido por Giuliano. Sin merge ni publicación.
 
-**Versión de la app**: v5.48.0 en `main` (9aa7922 suma solo docs), en la beta (gh-pages ad676e3) y en Firebase prod. El retoque visual todavía no tiene versión.
+**Versión de la app**: v5.48.0 en `main`, en la beta (gh-pages ad676e3) y en Firebase prod. v5.49.0 en PR.
 
 **Plan activo**: ninguno. El plan 34 (Night Market Index) está reservado y sin empezar.
 
@@ -28,7 +28,7 @@
   - Si aprueba el retoque para publicarlo. El arte de 2077 y de los libros queda afuera.
 
 ## En curso (a cargo)
-- [Claude Code · 2026-12-03] **Retoque visual**, rama `claude/retoque-visual` (sale de `claude/idea-vista-simple`). Solo local: sin pushear, sin versión ni changelog. Giuliano pidió verlo antes de tocar la página.
+- [Claude Code · 2026-12-03] **Retoque visual**, rama `claude/retoque-visual` (sale de `claude/idea-vista-simple`). Es la v5.49.0, aprobada por Giuliano y en PR.
   - Hecho: encabezado y pestañas en un renglón, con "Más" y Ajustes (`App.tsx`, `TopHudBar.tsx`, `components/Popover.tsx`); Combate abre con Distancia, Armas en mano y Tiradas (`CombatHudView.tsx`, `store/uiLayoutStore.ts`, `LastRollBar.tsx`); letra de 12 px como mínimo (`index.css`) y colores por tema (`frontend/plugins/themeColors.ts`: negro neutro en todos, amarillo y verde en CEMK). CEMK es el tema por defecto si no hay uno guardado. Las reglas del juego y los datos de las fichas no cambian.
   - Hecho, a pedido de Giuliano: lista única de los 13 módulos de Combate (`hudModules.ts`, `ModuleList.tsx`). Todo se abre en el medio; con el alfiler queda fijo y lo demás se reemplaza. En el celular es una barra con "Todos". Salieron la columna izquierda, las dos bandejas y `leftTray.ts` (plan 23), y el plegado de tarjetas. "Editar paneles" ordena los fijados, oculta módulos de la lista y ajusta Tiradas. Armadura y Cyberware reacomodados a lo ancho. El acomodo viejo guardado en cada navegador no se migra.
   - [Claude Code · 2026-12-03] Hecho, a pedido de Giuliano: ícono con color propio en cada módulo (`moduleIcons.tsx`, lista y tarjeta); HP, SP, LUCK, HUM y €$ del encabezado con su ícono y color de antes, en los tres temas; Neo-Red con los colores y el fondo originales (`themeColors.ts` ya no lo toca).
@@ -42,8 +42,8 @@
   - Ver: dev server `omni-deck-dev`, http://localhost:5173.
   - Siguiente: lo que Giuliano quiera ajustar. Si lo aprueba: versión, changelog in-app, PR, beta y prod, con un OK cada uno. Sin simplificar por dentro todavía: Cyber, Tienda y Net y rol (solo letra y colores).
 
-- [Claude Code · 2026-12-04] **Ficha y Cyber al estilo Night City UI (módulo de Foundry), en prueba**: Giuliano pidió tener las dos versiones para compararlas. Solo local, sin versión ni changelog.
-  - Hecho: botón "Versión: Clásica / Night City" arriba de Ficha y Cyber (`features/nightcity/SheetStyleSwitch.tsx`, guardado en `uiLayoutStore.sheetStyle`; por defecto, la clásica). Pantallas nuevas en `features/nightcity/`: Personaje (66 skills por STAT), Inventario (armas, armadura y mochila juntas) y Cyber con el cuerpo en el medio. Usan la misma ficha guardada, las mismas reglas y los mismos carteles.
+- [Claude Code · 2026-12-04] **Ficha y Cyber al estilo Night City UI (módulo de Foundry)**: también en la v5.49.0.
+  - Hecho: botón "Versión: Clásica / Night City" arriba de Ficha y Cyber (`features/nightcity/SheetStyleSwitch.tsx`, guardado en `uiLayoutStore.sheetStyle`; por defecto, Night City). Pantallas nuevas en `features/nightcity/`: Personaje (66 skills por STAT), Inventario (armas, armadura y mochila juntas) y Cyber con el cuerpo en el medio. Usan la misma ficha guardada, las mismas reglas y los mismos carteles.
   - Rol, Taller, Billetera, Bio y deuda, Dojo, Descanso y Archivo ya tienen la letra (Rajdhani) y los colores nuevos. Son los mismos paneles de la clásica (`StreetLabView` con `part`), así que no se pierde nada: la paleta `NC` está en `plugins/themeColors.ts` y vale solo dentro de `.nc` y en los carteles mientras `body` tiene `data-nc`; el resto, en `nightcity.css`.
   - Personaje sumó fórmulas de HP, guía de STATs, guía de armas por skill (`features/sheet/WeaponSkillGuide.tsx`, compartida) y libros; Inventario sumó clase, skill, munición, ranuras y mejoras.
   - Tienda (las dos versiones): tarjetas en 3 columnas como máximo, porque con 4 el sello del libro tapaba el botón de compra en 47 de 245 armas.
@@ -55,7 +55,7 @@
   - Verificado en las 13 secciones a 1280 y 390 px: mismo texto y controles que la clásica (salvo Ficha y Cyber, que son pantallas nuevas), sin desborde de página, contraste. Sin mirar: Mesa con sesión de Google iniciada y cada diálogo por separado.
   - Cyber: barras a los costados como las del juego (`NightCityGauge.tsx`). Humanidad a la izquierda (tope con terapia en rojo) y SP de cabeza y torso a la derecha (lo ablacionado en rojo; escala 18 SP o más). Reemplazan esos datos del renglón de arriba.
   - **Decisión de Giuliano (2026-12-04): Night City.** Es la versión por defecto (`uiLayoutStore.sheetStyle`); la clásica sigue en el botón "Versión". El build sin imágenes de 2077 se probó en Ficha, Inventario, Cyber y Tienda: usa los íconos de lucide y `HoloBody`, sin errores.
-  - Siguiente, con un OK cada uno: registrar versión y changelog, push de `claude/retoque-visual` y PR, beta y prod.
+  - Siguiente, con un OK cada uno: merge del PR (`--squash`), beta y prod. En la beta, mirar Mesa con una cuenta de Google iniciada: es lo único sin probar.
 
 ## Último trabajo terminado
 - [Claude Code · 2026-11-25] v5.48.0, plan 35 (drones y robots de Corgo's 77, homebrew con sello): PR #104, beta y prod. Las dudas de transcripción están en `notes` y `doubts` de `corgo77.json`.

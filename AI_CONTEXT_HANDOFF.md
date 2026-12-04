@@ -1,13 +1,15 @@
 # CPR OMNI-DECK // AI Context Handoff & Technical Briefing
 
-> **SYSTEM VERSION**: `v5.47.1 OPERATIVO`  
-> **LAST UPDATED**: [Claude Code · 2026-11-21]  
+> **SYSTEM VERSION**: `v5.49.0 OPERATIVO`  
+> **LAST UPDATED**: [Claude Code · 2026-12-04]  
 > **STACK**: React 19 + TypeScript 5.8 + Vite + Tailwind CSS v4 + Zustand 5  
 > **RULESET**: Cyberpunk RED Core Rulebook + CEMK 2077 + Interface RED Vol. 1-4 + Danger Gal Dossier  
 > **ARCHITECTURE**: COMP/CON decoupled offline-first model. Single source of truth in typed registries and Zustand stores.
 
 > **WORK STATE**: Leer primero `CHECKPOINT.md` (estado vivo compartido Claude Code ↔ Antigravity) y actualizarlo al terminar cada tarea.
 > **AUTORÍA**: Cada sección o actualización se firma `[Claude Code · AAAA-MM-DD]` o `[Antigravity · AAAA-MM-DD]`. Las secciones sin firma son anteriores a 2026-10-20 y las escribió Antigravity.
+
+> **ESTILO VISUAL** [Claude Code · 2026-12-04]: la interfaz por defecto es Night City. `App.tsx` marca `body[data-nc]`; los colores salen de `frontend/plugins/themeColors.ts` (traduce cada hex a una variable) y las formas y tamaños de `features/nightcity/nightcity.css`. Lo nuevo se prueba en Night City y en Clásica.
 
 ---
 
