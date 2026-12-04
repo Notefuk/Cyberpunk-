@@ -26,6 +26,54 @@ const ROLE_ONLY_SKILLS: Record<string, { name: string; stat: StatKey; fromRole: 
   surgery: { name: 'Surgery', stat: 'TECH', fromRole: 'Medicine, Core p.149' }
 };
 
+/** Las skills del libro que no son de combate, con la clave que usa esta ficha. */
+export function generalSkillRows(general: Record<string, number> | undefined): Row[] {
+  const gs = general ?? {};
+  const gsKeys = Object.keys(gs);
+  const used = new Set<string>();
+  const catalog = getSkillCatalog();
+  const out: Row[] = [];
+  // Los Folios guardan claves compactas en minúscula ('medicaltech', 'firstaid'): se comparan sin espacios ni símbolos.
+  const compact = (x: string) => normalizeCanonSkillName(x).replace(/[^a-z0-9]/g, '');
+  const combatNames = new Set<string>();
+  for (const entry of catalog) {
+    const ref = resolveSkillKey(entry.name);
+    if (ref?.kind === 'combat') {
+      combatNames.add(compact(entry.name));
+      combatNames.add(compact(ref.key));
+    }
+  }
+  for (const entry of catalog) {
+    const ref = resolveSkillKey(entry.name);
+    if (ref?.kind === 'combat') continue;
+    const nName = compact(entry.name);
+    const nRef = ref ? compact(ref.key) : null;
+    const existing =
+      gsKeys.find((k) => {
+        const nk = compact(k);
+        return nk === nName || (nRef !== null && nk === nRef);
+      }) ??
+      // Claves viejas abreviadas ('concealreveal', 'electronicssecurity'): prefijo del nombre del libro.
+      gsKeys.find((k) => !k.includes('(') && compact(k).length >= 6 && nName.startsWith(compact(k)));
+    const key = existing ?? ref?.key ?? entry.name;
+    used.add(key);
+    out.push({ key, name: entry.name, x2: entry.x2, stat: entry.stat, books: entry.books });
+  }
+  for (const k of gsKeys) {
+    if (used.has(k)) continue;
+    if (resolveSkillKey(k)?.kind === 'combat' || combatNames.has(compact(k))) continue;
+    const roleOnly = ROLE_ONLY_SKILLS[compact(k)];
+    if (roleOnly) {
+      out.push({ key: k, name: roleOnly.name, x2: false, stat: roleOnly.stat, books: ['Core RED'], fromRole: roleOnly.fromRole });
+      continue;
+    }
+    const baseName = compact(k.replace(/\s*\(.*\)\s*$/, ''));
+    const base = catalog.find((c) => compact(c.name) === baseName);
+    out.push({ key: k, name: k, x2: false, stat: base?.stat, books: [] });
+  }
+  return out;
+}
+
 export const OtherSkillsPanel: React.FC = () => {
   const activeChar = useCharacterStore((state) => state.getActiveCharacter());
   const raiseGeneralSkillWithIp = useCharacterStore((state) => state.raiseGeneralSkillWithIp);
@@ -41,52 +89,7 @@ export const OtherSkillsPanel: React.FC = () => {
 
   const general = activeChar?.generalSkills;
 
-  const rows = useMemo<Row[]>(() => {
-    const gs = general ?? {};
-    const gsKeys = Object.keys(gs);
-    const used = new Set<string>();
-    const catalog = getSkillCatalog();
-    const out: Row[] = [];
-    // Los Folios guardan claves compactas en minúscula ('medicaltech', 'firstaid'): se comparan sin espacios ni símbolos.
-    const compact = (x: string) => normalizeCanonSkillName(x).replace(/[^a-z0-9]/g, '');
-    const combatNames = new Set<string>();
-    for (const entry of catalog) {
-      const ref = resolveSkillKey(entry.name);
-      if (ref?.kind === 'combat') {
-        combatNames.add(compact(entry.name));
-        combatNames.add(compact(ref.key));
-      }
-    }
-    for (const entry of catalog) {
-      const ref = resolveSkillKey(entry.name);
-      if (ref?.kind === 'combat') continue;
-      const nName = compact(entry.name);
-      const nRef = ref ? compact(ref.key) : null;
-      const existing =
-        gsKeys.find((k) => {
-          const nk = compact(k);
-          return nk === nName || (nRef !== null && nk === nRef);
-        }) ??
-        // Claves viejas abreviadas ('concealreveal', 'electronicssecurity'): prefijo del nombre del libro.
-        gsKeys.find((k) => !k.includes('(') && compact(k).length >= 6 && nName.startsWith(compact(k)));
-      const key = existing ?? ref?.key ?? entry.name;
-      used.add(key);
-      out.push({ key, name: entry.name, x2: entry.x2, stat: entry.stat, books: entry.books });
-    }
-    for (const k of gsKeys) {
-      if (used.has(k)) continue;
-      if (resolveSkillKey(k)?.kind === 'combat' || combatNames.has(compact(k))) continue;
-      const roleOnly = ROLE_ONLY_SKILLS[compact(k)];
-      if (roleOnly) {
-        out.push({ key: k, name: roleOnly.name, x2: false, stat: roleOnly.stat, books: ['Core RED'], fromRole: roleOnly.fromRole });
-        continue;
-      }
-      const baseName = compact(k.replace(/\s*\(.*\)\s*$/, ''));
-      const base = catalog.find((c) => compact(c.name) === baseName);
-      out.push({ key: k, name: k, x2: false, stat: base?.stat, books: [] });
-    }
-    return out;
-  }, [general]);
+  const rows = useMemo<Row[]>(() => generalSkillRows(general), [general]);
 
   if (!activeChar) return null;
 

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import type { Plugin } from 'vite';
 
 const BASE = 'D:/Documentos/CP RED TEST ANTIGRAVITY';
-const ROUTES = { '/local-cyberware-icons': 'cyberware-icons-2077', '/local-weapon-images': 'weapon-images', '/local-gear-images': 'gear-images' };
+const ROUTES = { '/local-cyberware-icons': 'cyberware-icons-2077', '/local-weapon-images': 'weapon-images', '/local-gear-images': 'gear-images', '/local-night-city': 'night-city-ui-foundry/local' };
 
 export function localCyberwareIcons(): Plugin {
   return {

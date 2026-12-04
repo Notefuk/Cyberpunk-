@@ -41,7 +41,13 @@
   - Ver: dev server `omni-deck-dev`, http://localhost:5173.
   - Siguiente: lo que Giuliano quiera ajustar. Si lo aprueba: versión, changelog in-app, PR, beta y prod, con un OK cada uno. Sin simplificar por dentro todavía: Cyber, Tienda y Net y rol (solo letra y colores).
 
-- [Claude Code · 2026-12-04] **Ficha al estilo del módulo Night City UI (Foundry)**: idea de Giuliano, sin empezar en la app. Pidió usar cómo tiene la ficha y cambiar solo lo visual. Módulo descomprimido en `D:/Documentos/CP RED TEST ANTIGRAVITY/night-city-ui-foundry/`, con `maqueta-ficha.html` y `.png` (sus estilos, datos de Hardpoint). El código no trae licencia y depende de Foundry: se rehace en React, no se copia. Íconos y cuerpo son arte de 2077: solo en local. Falta su OK para armar el plan.
+- [Claude Code · 2026-12-04] **Ficha y Cyber al estilo Night City UI (módulo de Foundry), en prueba**: Giuliano pidió tener las dos versiones para compararlas. Solo local, sin versión ni changelog.
+  - Hecho: botón "Versión: Clásica / Night City" arriba de Ficha y Cyber (`features/nightcity/SheetStyleSwitch.tsx`, guardado en `uiLayoutStore.sheetStyle`; por defecto, la clásica). Pantallas nuevas en `features/nightcity/`: Personaje (66 skills por STAT), Inventario (armas, armadura y mochila juntas) y Cyber con el cuerpo en el medio. Usan la misma ficha guardada, las mismas reglas y los mismos carteles.
+  - Rol, Taller, Billetera, Bio, Dojo, Descanso y Archivo muestran el panel clásico dentro del marco nuevo (`StreetLabView` con `part`). Faltaría pasarlos al estilo nuevo si Giuliano lo elige.
+  - Los STATs de la ficha salieron a `features/sheet/sheetStats.ts` y las skills generales a `generalSkillRows`, para que las dos versiones den el mismo número.
+  - Arte de 2077 (íconos de STAT y cuerpo): solo en local, en `D:/Documentos/CP RED TEST ANTIGRAVITY/night-city-ui-foundry/local`. El código del módulo no trae licencia: no se copió, se rehízo en React. Publicada usaría íconos de lucide y `HoloBody` (sin probar).
+  - Verificado: tsc, 859 tests y build; escritorio a 1366 px y celular a 375 px, sin desborde ni errores.
+  - Siguiente: que Giuliano elija una, o qué partes de cada una.
 
 ## Último trabajo terminado
 - [Claude Code · 2026-11-25] v5.48.0, plan 35 (drones y robots de Corgo's 77, homebrew con sello): PR #104, beta y prod. Las dudas de transcripción están en `notes` y `doubts` de `corgo77.json`.

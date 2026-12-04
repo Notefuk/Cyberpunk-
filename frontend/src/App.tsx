@@ -20,7 +20,8 @@ import { TopHudBar } from './features/layout/TopHudBar';
 import { RulesCheatSheetDrawer } from './features/rules/RulesCheatSheetDrawer';
 import { PersistenceBanner } from './components/PersistenceBanner';
 import { Popover } from './components/Popover';
-import { GO_TAB_EVENT } from './store/uiLayoutStore';
+import { GO_TAB_EVENT, useUiLayoutStore } from './store/uiLayoutStore';
+import { SheetStyleSwitch } from './features/nightcity/SheetStyleSwitch';
 import { CloudStatusChip } from './components/CloudStatusChip';
 import { useAuthStore } from './sync/authStore';
 import { useRollRequests } from './sync/rollRequests';
@@ -34,6 +35,7 @@ import { canSeeGmOnly, useGmAccess } from './store/gmAccess';
 // v5.23.0 (plan 28): aviso de tirada pedida por el GM; se carga solo cuando hay un pedido para mí. [Claude Code · 2026-11-12]
 const RollRequestPrompt = lazy(() => import('./features/gmmode/RollRequestPrompt'));
 const CombatHudView = lazy(() => import('./features/combat/CombatHudView').then((m) => ({ default: m.CombatHudView })));
+const NightCitySheet = lazy(() => import('./features/nightcity/NightCitySheet').then((m) => ({ default: m.NightCitySheet })));
 const StreetLabView = lazy(() => import('./features/sheet/StreetLabView').then((m) => ({ default: m.StreetLabView })));
 const CharacterCreatorWizard = lazy(() => import('./features/creator/CharacterCreatorWizard').then((m) => ({ default: m.CharacterCreatorWizard })));
 const CyberwareRipperdocView = lazy(() => import('./features/cyberware/CyberwareRipperdocView').then((m) => ({ default: m.CyberwareRipperdocView })));
@@ -55,6 +57,7 @@ const GM_ONLY_TABS: TabKey[] = ['oneshot', 'gmtables', 'gmmode'];
 
 export default function App() {
   // [Claude Code · 2026-10-24] Plan 18: con un link ?unirse=… se abre directo la pestaña MESA.
+  const sheetStyle = useUiLayoutStore((s) => s.sheetStyle);
   const [activeTab, setActiveTab] = useState<TabKey>(() => (captureInviteFromUrl() ? 'mesa' : 'combat'));
   const appTheme = useCharacterStore((state) => state.appTheme);
   // v5.7.1 [Claude Code · 2026-10-30]: Red Chrome Cargo es una misión: solo la ve el GM (pedido de Giuliano).
@@ -185,7 +188,8 @@ export default function App() {
         {hasRollRequest && <Suspense fallback={null}><RollRequestPrompt /></Suspense>}
         <Suspense fallback={<div className="font-mono-code text-xs text-[#64748b] p-4">Cargando módulo...</div>}>
         {activeTab === 'combat' && <CombatHudView />}
-        {activeTab === 'sheet' && <StreetLabView />}
+        {(activeTab === 'sheet' || activeTab === 'cyberware') && <SheetStyleSwitch />}
+        {activeTab === 'sheet' && (sheetStyle === 'nightcity' ? <NightCitySheet /> : <StreetLabView />)}
         {activeTab === 'gmtables' && gmOnlyVisible && <GmTablesView />}
         {activeTab === 'gmmode' && gmOnlyVisible && <GmModeView />}
         {activeTab === 'creator' && (

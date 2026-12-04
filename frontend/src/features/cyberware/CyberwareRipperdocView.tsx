@@ -41,6 +41,8 @@ import {
   type AnatomicalZoneKey,
   type CyberwareItemData
 } from './ripperdocZones';
+import { useUiLayoutStore } from '../../store/uiLayoutStore';
+import { NightCityCyber } from '../nightcity/NightCityCyber';
 import { HoloBody } from './HoloBody';
 import { ZoneCard } from './ZoneCard';
 import { SlotBox } from './SlotBox';
@@ -64,6 +66,7 @@ export function CyberwareRipperdocView() {
   const activateFullBodyConversion = useCharacterStore((state) => state.activateFullBodyConversion);
   const deactivateFullBodyConversion = useCharacterStore((state) => state.deactivateFullBodyConversion);
 
+  const nightCity = useUiLayoutStore((state) => state.sheetStyle) === 'nightcity';
   const [hoveredZone, setHoveredZone] = useState<AnatomicalZoneKey | null>(null);
   const [selectedZone, setSelectedZone] = useState<AnatomicalZoneKey | null>(null);
   const workstationRef = useRef<HTMLDivElement>(null);
@@ -277,6 +280,17 @@ export function CyberwareRipperdocView() {
         </div>
       )}
 
+      {nightCity ? (
+        <NightCityCyber
+          char={activeChar}
+          therapyMax={maxHum}
+          installedIn={getInstalledInZone}
+          onInspect={setSelectedInstalledCyber}
+          onInstall={openInstallModal}
+          onHumanity={adjustHumanity}
+          onTherapy={handleTherapy}
+        />
+      ) : (<>
       {/* Top Banner Header */}
       <div className="bg-[#0f1118] border border-[#1f2334] p-4 rounded-xs flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -318,6 +332,8 @@ export function CyberwareRipperdocView() {
         </div>
       </div>
 
+      </>)}
+
       {/* ========================================================================= */}
       {/* GOING METAL // FULL BODY CONVERSION (13 CUERPOS FBC & 20 IMPLANTES) BANNER */}
       {/* ========================================================================= */}
@@ -340,6 +356,7 @@ export function CyberwareRipperdocView() {
       {/* v5.43.0 [Claude Code · 2026-11-14]: Cyberware Enhancements de CEMK, solo 2077 (DLC 02 pp.1-3) */}
       <CyberwareEnhancementsPanel />
 
+      {!nightCity && (<>
       {/* ========================================================================= */}
       {/* CATEGORÍAS DE CIBERWARE OFICIALES // TOOLTIPS FLOTANTES CLAROS */}
       {/* ========================================================================= */}
@@ -713,6 +730,8 @@ export function CyberwareRipperdocView() {
           })()}
         </div>
       </div>
+
+      </>)}
 
       {/* --- MODAL 1: INSPECTION & UNINSTALL IMPLANT DRAWER --- */}
       {selectedInstalledCyber && (
