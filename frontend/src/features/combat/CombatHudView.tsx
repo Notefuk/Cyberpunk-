@@ -8,6 +8,7 @@ import { nicknameKey } from '../../engine/itemNames';
 import { closeModule, isVisible, loadLayout, movePinned, pressModule, saveLayout, toggleHidden, togglePin, DEFAULT_HUD_LAYOUT, type HudLayout, type HudModuleId } from './hudModules';
 import { CyberwareIcon } from '../cyberware/CyberwareIcon';
 import { WeaponImage } from './WeaponImage';
+import { GearImage, armorIdFromName } from '../compendium/GearImage';
 import { ModuleIcon } from './moduleIcons';
 import { RoleModule } from '../roles/RoleModule';
 import { ModuleList, type ModuleValue } from './ModuleList';
@@ -2881,7 +2882,8 @@ export const CombatHudView: React.FC = () => {
                     return (
                       <div key={loc} className="bg-[#171923] p-3 rounded-sm border border-[#222636]">
                         <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
+                          {armor?.name && <GearImage id={armorIdFromName(armor.name)} className="w-12 h-14" />}
+                          <div className="min-w-0 flex-1">
                             <span className="block text-sm text-[#94a3b8]">{label}</span>
                             <span className="block text-sm font-bold text-white break-words">{armor?.name ? itemName(nicknameKey.armor(loc), armor.name) : 'Sin armadura'}</span>
                           </div>

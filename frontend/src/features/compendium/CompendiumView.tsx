@@ -3,6 +3,7 @@ import coreData from '../../data/core-rules.cprpack.json';
 import { useCharacterStore } from '../../store/useCharacterStore';
 import { CyberwareIcon } from '../cyberware/CyberwareIcon';
 import { WeaponImage } from '../combat/WeaponImage';
+import { GearImage } from './GearImage';
 import { ItemVisualPlaceholder } from '../../components/ItemVisualPlaceholder';
 import type { WeaponItem, ArmorItem } from '../../types/cyberpunk';
 import { RANGE_BRACKETS, getWeaponRangeProfile } from '../../data/rangeTables';
@@ -1654,8 +1655,9 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                       }`}
                     >
                       {/* Header */}
-                      <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
-                        <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 min-h-[26px]">
+                        <GearImage id={armor.id} className="w-12 h-12" />
+                        <div className="min-w-0 flex-1 basis-44 sm:basis-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={armor.name}>
                               {armor.name}
@@ -1668,7 +1670,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                         </div>
 
                         {/* Quick Equip Buttons */}
-                        <div className="flex items-center gap-1 shrink-0">
+                        <div className="flex items-center gap-1 shrink-0 ml-auto">
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
@@ -2213,6 +2215,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                       }`}
                     >
                       <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
+                        <GearImage id={g.id} className="w-12 h-12" />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={g.name}>
@@ -2415,6 +2418,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                         <td className="py-1.5 px-3">
                           <div className="flex items-center gap-1.5">
                             <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
+                            <GearImage id={a.id} className="w-8 h-8" />
                             <div className="font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]" title={a.name}>
                               {a.name}
                             </div>
@@ -2808,6 +2812,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                         <td className="py-1.5 px-3 font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]">
                           <div className="flex items-center gap-1.5">
                             <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
+                            <GearImage id={g.id} className="w-8 h-8" />
                             <span>{g.name}</span>
                           </div>
                         </td>

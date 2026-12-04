@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { acpaBody, acpaStatMod } from '../../engine/acpa';
+import { GearImage } from '../compendium/GearImage';
 import { AcpaPanel } from './AcpaPanel';
 import { DurabilityPanel } from './DurabilityPanel';
 import { FocusPanel } from './FocusPanel';
@@ -2681,6 +2682,7 @@ export const StreetLabView: React.FC = () => {
                         key={item.id}
                         className="p-2 bg-[#171923] hover:bg-[#1a1d2a] border border-[#222636] rounded-xs flex items-center justify-between gap-2"
                       >
+                        <GearImage id={item.catalogId} className="w-10 h-10" />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5">
                             <span className="font-tech text-sm font-bold text-white truncate">

@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { LocalImage } from '../../components/LocalImage';
 
 // Imagen de cada arma, solo con el servidor local (plugins/localCyberwareIcons.ts). Las `RED-` salen de los libros (R. Talsorian), el resto
 // de Cyberpunk 2077 (CD Projekt). Viven en D:, nunca en el repo ni en un build. Cuáles faltan: docs/ideas/imagenes-locales.md.
@@ -231,27 +232,16 @@ const SIMILAR: Record<string, string> = {
   'ir5-militech-urban': 'RED-gunmart-engage-rocket-launcher',
   'ir5-towa-manufacturing-type-r-2': 'RED-gunmart-engage-rocket-launcher'
 };
-/** Las que no se pudieron leer: no se vuelven a pedir. */
-const missing = new Set<string>();
 
 /** Imagen del arma, o `fallback` si no tiene. Las armas son anchas: conviene un recuadro de 2 a 1. */
-export function WeaponImage({ id, className = 'w-20 h-10', fallback = null }: { id: string; className?: string; fallback?: ReactNode }) {
-  const file = import.meta.env.DEV ? OWN[id] ?? SIMILAR[id] : undefined;
-  const [, setFailed] = useState('');
-  if (!file || missing.has(file)) return <>{fallback}</>;
+export function WeaponImage({ id, className = 'w-20 h-10', fallback }: { id: string; className?: string; fallback?: ReactNode }) {
   return (
-    <span
-      title={OWN[id] ? undefined : 'Imagen aproximada: el libro no dibuja esta arma'}
-      className={`shrink-0 inline-flex items-center justify-center rounded-sm border overflow-hidden ${className}`}
-      style={{ background: '#465468', borderColor: '#64748b' }}
-    >
-      <img
-        src={`/local-weapon-images/${file}.png`}
-        alt=""
-        loading="lazy"
-        className={`w-full h-full p-0.5 object-contain ${file.startsWith('RED-') ? '' : 'brightness-125'}`}
-        onError={() => { missing.add(file); setFailed(file); }}
-      />
-    </span>
+    <LocalImage
+      folder="local-weapon-images"
+      file={OWN[id] ?? SIMILAR[id]}
+      note={OWN[id] ? undefined : 'Imagen aproximada: el libro no dibuja esta arma'}
+      className={className}
+      fallback={fallback}
+    />
   );
 }

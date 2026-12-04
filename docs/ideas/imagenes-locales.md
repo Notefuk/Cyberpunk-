@@ -1,4 +1,4 @@
-# Imágenes de ciberware y armas, y lo que falta
+# Imágenes de ciberware, armas, armaduras y equipo, y lo que falta
 
 [Claude Code · 2026-12-04]
 
@@ -8,6 +8,8 @@
 |---|---|---|---|---|
 | Ciberware | 213 | 185 entre propias y parecidas | | 28 |
 | Armas | 245 | 87 | 134 | 24 |
+| Armaduras | 32 | 19 | 13 | 0 |
+| Equipo | 220 | 49 | 112 | 59 |
 
 Lo que no tiene imagen sigue con el ícono dibujado de siempre.
 
@@ -45,7 +47,30 @@ Varias comparten imagen: 13 lanzacohetes usan el GunMart Engage y 10 entradas de
   - Interface RED 5: Arasaka Origami, Eagletech Bearcat, Eagletech Tigercat, Eagletech Tomcat, GunMart Hawk's Eye, GunMart Sherwood.
 - **Raras (4), de Woodchipper's Garage:** Militech Aegis, Militech Archimedes, Nomad Air Cannon, SlamDance Ballistic Harpoon.
 
+## Armaduras y equipo
+
+### Dibujo propio (68)
+- **Armaduras (19):** las 14 de Black Chrome, las 2 de Gearmas y 3 de Interface RED 5 (Light Metalgear, High-Density Bulletproof Shield y Roller Derby Padding).
+- **Equipo (49):** 28 de Black Chrome y 9 de Gearmas (planos azules); el resto, de portadas e ilustraciones de los DLC. El Zetatech CyberConductor sale de la wiki.
+
+### Parecida (125)
+- **Armaduras (13):** las 10 del Core usan ropa de Black Chrome, Gearmas o REDmas del mismo tipo; además, Scavenged Armor, Hybrid Metalgear y Heavy Metalgear.
+- **Cyberdecks y hardware:** cyberdecks y quickhacks de 2077.
+- **Apps del Agent (13):** todas usan el mismo teléfono.
+- **Lo demás:** objetos de 2077 (botiquín, esposas, bengala, spray) o piezas de Black Chrome.
+
+### Equipo sin imagen (59)
+- **Core (8):** Audio Recorder, Auto Level Dampening Ear Protectors, Computer, Flashlight, Grapple Gun, Lock Picking Set, Rope, Smart Glasses.
+- **Everyday Items (15):** Bungee Cord, Cushions, DataTel Image Wallet, DataTel Treasure, Foambag, Gun Cleaning Kit, Hammock, IEC Micro-Mate Blender, Lead's Autotan, Lead's Bodyfree Mask, Portable Stove, Small Generator, WorldSat Newsdeck, Zetatech Flopscreen, Zetatech Holotank.
+- **Interface RED 2 (11):** los 3 forros de campera, Umbrella, Militech Tactical Umbrella, los 3 juegos de muebles, Fire Safe, Hidden Compartment, Smart Vanity.
+- **Interface RED 4 (9):** los 3 juegos de muebles, SmartOven, Soundproofing, PressureTech Shower Head, Virtual Barbeque, Zhirafa AN7-3TR, Stickball Rubber Ammunition.
+- **Going Quiet (7):** los 4 Branded Jumpsuit, Concealment Sleeve, Laser Microphone, Parabolic Microphone.
+- **Interface RED 1 (3):** GRAF3, My First GRAF3, Savannah Eagle.
+- **Interface RED 5 (3):** Thermal Decoy, Smart Ears, Roller Derby Skates.
+- **Spinning Your Wheels (2):** Inline Skates, Skateboard.
+- **Black Chrome+ (1):** Solo of Fortune Bodypillow.
+
 ## Cómo agregar una
-1. Guardar el PNG en la carpeta de D: `cyberware-icons-2077\` o `weapon-images\` (letras, números y guiones; `RED-` adelante si sale de un libro).
-2. Sumar la línea `id: archivo` en `frontend/src/features/cyberware/CyberwareIcon.tsx` o en `frontend/src/features/combat/WeaponImage.tsx`.
+1. Guardar el PNG en la carpeta de D: `cyberware-icons-2077\`, `weapon-images\` o `gear-images\` (letras, números y guiones; `RED-` adelante si sale de un libro).
+2. Sumar la línea `id: archivo` en `frontend/src/features/cyberware/CyberwareIcon.tsx` en `frontend/src/features/combat/WeaponImage.tsx` o en `frontend/src/features/compendium/GearImage.tsx`.
 3. Un implante no va con una imagen de comida (pedido de Giuliano).
