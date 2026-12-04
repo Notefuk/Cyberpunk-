@@ -218,15 +218,15 @@ export const RulesCheatSheetDrawer: React.FC = () => {
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="fixed right-0 top-1/2 -translate-y-1/2 z-50 flex items-center gap-1.5 py-3.5 px-1.5 bg-[#10131e]/95 hover:bg-[#161c2d] border-l-2 border-y border-r-0 border-cyan-400 hover:border-cyan-300 text-cyan-300 hover:text-white shadow-2xl shadow-cyan-950/80 rounded-l-md font-mono-code transition-all cursor-pointer group active:scale-95"
+          className="fixed right-0 top-1/2 -translate-y-1/2 z-30 flex items-center gap-1.5 py-2.5 px-1.5 bg-[#10131e] hover:bg-[#161c2d] border-l border-y border-r-0 border-[#2b334a] text-slate-300 hover:text-white rounded-l-md font-mono-code transition-all cursor-pointer group active:scale-95"
           title="Abrir Machete de Reglas Oficiales (Cyberpunk RED Core)"
         >
           <div className="flex flex-col items-center gap-2">
-            <BookOpen className="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform animate-pulse" />
-            <span className="[writing-mode:vertical-rl] rotate-180 text-[10px] font-bold uppercase tracking-widest text-slate-300 group-hover:text-cyan-200">
-              REGLAS & MACHETE CPR
+            <BookOpen className="w-4 h-4 text-cyan-400 " />
+            <span className="[writing-mode:vertical-rl] rotate-180 text-[10px] font-bold hidden sm:inline">
+              Reglas
             </span>
-            <ChevronLeft className="w-3.5 h-3.5 text-cyan-400" />
+            <ChevronLeft className="w-3.5 h-3.5 hidden sm:block" />
           </div>
         </button>
       )}

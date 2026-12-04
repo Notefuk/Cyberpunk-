@@ -37,99 +37,99 @@ export const ItemVisualPlaceholder: React.FC<Props> = ({ type, size = 'md', clas
     case 'pistol':
       return (
         <div className={`${sizeClasses} bg-[#161824] border border-[#262c3e] rounded-xs flex items-center justify-center relative overflow-hidden group shadow-inner ${className}`}>
-          <div className="absolute top-1 left-1 text-[8px] font-mono-code text-[#475569] leading-none">HG</div>
+          <div className="hidden absolute top-1 left-1 text-[9px] font-mono-code text-[#475569] leading-none">HG</div>
           <Crosshair className={`${iconSizes} text-[#f43f5e] transition-transform group-hover:scale-110`} />
-          <div className="absolute bottom-1 right-1 text-[7px] font-mono-code text-[#64748b]">1H</div>
+          <div className="hidden absolute bottom-1 right-1 text-[9px] font-mono-code text-[#64748b]">1H</div>
         </div>
       );
 
     case 'rifle':
       return (
         <div className={`${sizeClasses} bg-[#161824] border border-[#262c3e] rounded-xs flex items-center justify-center relative overflow-hidden group shadow-inner ${className}`}>
-          <div className="absolute top-1 left-1 text-[8px] font-mono-code text-[#475569] leading-none">RF</div>
+          <div className="hidden absolute top-1 left-1 text-[9px] font-mono-code text-[#475569] leading-none">RF</div>
           <Target className={`${iconSizes} text-[#38bdf8] transition-transform group-hover:scale-110`} />
-          <div className="absolute bottom-1 right-1 text-[7px] font-mono-code text-[#64748b]">2H</div>
+          <div className="hidden absolute bottom-1 right-1 text-[9px] font-mono-code text-[#64748b]">2H</div>
         </div>
       );
 
     case 'smg':
       return (
         <div className={`${sizeClasses} bg-[#161824] border border-[#262c3e] rounded-xs flex items-center justify-center relative overflow-hidden group shadow-inner ${className}`}>
-          <div className="absolute top-1 left-1 text-[8px] font-mono-code text-[#475569] leading-none">SMG</div>
+          <div className="hidden absolute top-1 left-1 text-[9px] font-mono-code text-[#475569] leading-none">SMG</div>
           <Zap className={`${iconSizes} text-[#f59e0b] transition-transform group-hover:scale-110`} />
-          <div className="absolute bottom-1 right-1 text-[7px] font-mono-code text-[#64748b]">AUTO</div>
+          <div className="hidden absolute bottom-1 right-1 text-[9px] font-mono-code text-[#64748b]">AUTO</div>
         </div>
       );
 
     case 'shotgun':
       return (
         <div className={`${sizeClasses} bg-[#161824] border border-[#262c3e] rounded-xs flex items-center justify-center relative overflow-hidden group shadow-inner ${className}`}>
-          <div className="absolute top-1 left-1 text-[8px] font-mono-code text-[#475569] leading-none">SG</div>
+          <div className="hidden absolute top-1 left-1 text-[9px] font-mono-code text-[#475569] leading-none">SG</div>
           <Radio className={`${iconSizes} text-[#e11d48] transition-transform group-hover:scale-110`} />
-          <div className="absolute bottom-1 right-1 text-[7px] font-mono-code text-[#64748b]">SLUG</div>
+          <div className="hidden absolute bottom-1 right-1 text-[9px] font-mono-code text-[#64748b]">SLUG</div>
         </div>
       );
 
     case 'melee':
       return (
         <div className={`${sizeClasses} bg-[#161824] border border-[#262c3e] rounded-xs flex items-center justify-center relative overflow-hidden group shadow-inner ${className}`}>
-          <div className="absolute top-1 left-1 text-[8px] font-mono-code text-[#475569] leading-none">CQC</div>
+          <div className="hidden absolute top-1 left-1 text-[9px] font-mono-code text-[#475569] leading-none">CQC</div>
           <Sword className={`${iconSizes} text-[#f59e0b] transition-transform group-hover:scale-110`} />
-          <div className="absolute bottom-1 right-1 text-[7px] font-mono-code text-[#64748b]">½SP</div>
+          <div className="hidden absolute bottom-1 right-1 text-[9px] font-mono-code text-[#64748b]">½SP</div>
         </div>
       );
 
     case 'heavy':
       return (
         <div className={`${sizeClasses} bg-[#161824] border border-[#262c3e] rounded-xs flex items-center justify-center relative overflow-hidden group shadow-inner ${className}`}>
-          <div className="absolute top-1 left-1 text-[8px] font-mono-code text-[#475569] leading-none">HVY</div>
+          <div className="hidden absolute top-1 left-1 text-[9px] font-mono-code text-[#475569] leading-none">HVY</div>
           <Flame className={`${iconSizes} text-[#dc2626] transition-transform group-hover:scale-110`} />
-          <div className="absolute bottom-1 right-1 text-[7px] font-mono-code text-[#64748b]">EXP</div>
+          <div className="hidden absolute bottom-1 right-1 text-[9px] font-mono-code text-[#64748b]">EXP</div>
         </div>
       );
 
     case 'armor_body':
       return (
         <div className={`${sizeClasses} bg-[#161824] border border-[#262c3e] rounded-xs flex items-center justify-center relative overflow-hidden group shadow-inner ${className}`}>
-          <div className="absolute top-1 left-1 text-[8px] font-mono-code text-[#475569] leading-none">BODY</div>
+          <div className="hidden absolute top-1 left-1 text-[9px] font-mono-code text-[#475569] leading-none">BODY</div>
           <Shirt className={`${iconSizes} text-[#38bdf8] transition-transform group-hover:scale-110`} />
-          <div className="absolute bottom-1 right-1 text-[7px] font-mono-code text-[#64748b]">VEST</div>
+          <div className="hidden absolute bottom-1 right-1 text-[9px] font-mono-code text-[#64748b]">VEST</div>
         </div>
       );
 
     case 'armor_head':
       return (
         <div className={`${sizeClasses} bg-[#161824] border border-[#262c3e] rounded-xs flex items-center justify-center relative overflow-hidden group shadow-inner ${className}`}>
-          <div className="absolute top-1 left-1 text-[8px] font-mono-code text-[#475569] leading-none">HEAD</div>
+          <div className="hidden absolute top-1 left-1 text-[9px] font-mono-code text-[#475569] leading-none">HEAD</div>
           <HardHat className={`${iconSizes} text-[#38bdf8] transition-transform group-hover:scale-110`} />
-          <div className="absolute bottom-1 right-1 text-[7px] font-mono-code text-[#64748b]">HELM</div>
+          <div className="hidden absolute bottom-1 right-1 text-[9px] font-mono-code text-[#64748b]">HELM</div>
         </div>
       );
 
     case 'shield':
       return (
         <div className={`${sizeClasses} bg-[#161824] border border-[#262c3e] rounded-xs flex items-center justify-center relative overflow-hidden group shadow-inner ${className}`}>
-          <div className="absolute top-1 left-1 text-[8px] font-mono-code text-[#475569] leading-none">R-ARM</div>
+          <div className="hidden absolute top-1 left-1 text-[9px] font-mono-code text-[#475569] leading-none">R-ARM</div>
           <Shield className={`${iconSizes} text-[#10b981] transition-transform group-hover:scale-110`} />
-          <div className="absolute bottom-1 right-1 text-[7px] font-mono-code text-[#64748b]">COVER</div>
+          <div className="hidden absolute bottom-1 right-1 text-[9px] font-mono-code text-[#64748b]">COVER</div>
         </div>
       );
 
     case 'cyberware':
       return (
         <div className={`${sizeClasses} bg-[#161824] border border-[#262c3e] rounded-xs flex items-center justify-center relative overflow-hidden group shadow-inner ${className}`}>
-          <div className="absolute top-1 left-1 text-[8px] font-mono-code text-[#475569] leading-none">CYBER</div>
+          <div className="hidden absolute top-1 left-1 text-[9px] font-mono-code text-[#475569] leading-none">CYBER</div>
           <Cpu className={`${iconSizes} text-[#c084fc] transition-transform group-hover:scale-110`} />
-          <div className="absolute bottom-1 right-1 text-[7px] font-mono-code text-[#64748b]">SLOT</div>
+          <div className="hidden absolute bottom-1 right-1 text-[9px] font-mono-code text-[#64748b]">SLOT</div>
         </div>
       );
 
     case 'program':
       return (
         <div className={`${sizeClasses} bg-[#161824] border border-[#262c3e] rounded-xs flex items-center justify-center relative overflow-hidden group shadow-inner ${className}`}>
-          <div className="absolute top-1 left-1 text-[8px] font-mono-code text-[#475569] leading-none">NET</div>
+          <div className="hidden absolute top-1 left-1 text-[9px] font-mono-code text-[#475569] leading-none">NET</div>
           <Terminal className={`${iconSizes} text-[#10b981] transition-transform group-hover:scale-110`} />
-          <div className="absolute bottom-1 right-1 text-[7px] font-mono-code text-[#64748b]">CODE</div>
+          <div className="hidden absolute bottom-1 right-1 text-[9px] font-mono-code text-[#64748b]">CODE</div>
         </div>
       );
 

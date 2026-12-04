@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { acpaBody, acpaStatMod } from '../../engine/acpa';
+import { sheetStatPenalty, sheetStatValue } from './sheetStats';
+import { GearImage } from '../compendium/GearImage';
 import { AcpaPanel } from './AcpaPanel';
 import { DurabilityPanel } from './DurabilityPanel';
 import { FocusPanel } from './FocusPanel';
@@ -11,7 +12,6 @@ import { useCloudState } from '../../sync/cloudState';
 import { 
   calculateMaxHp, 
   calculateSeriouslyWoundedThreshold, 
-  armorStatPenalty,
   calculateMaxHumanity,
   calculateWeaponAttackBreakdown,
   getEffectiveEmp,
@@ -29,7 +29,7 @@ import coreData from '../../data/core-rules.cprpack.json';
 import { STAT_TOOLTIPS } from '../../data/characterCreationData';
 import { statInsights } from '../../engine/statInsights';
 import { weaponAttackLines } from '../../engine/weaponAttackLines';
-import { AUTOFIRE_RULES, AUTOFIRE_WARNING, WEAPON_SKILL_GUIDE, WEAPON_SKILLS_NOTE } from '../../data/creation/weaponSkillGuide';
+import { WeaponSkillGuide } from './WeaponSkillGuide';
 import { StatGuide } from '../creator/steps/StatGuide';
 import { CharacterCreatorWizard } from '../creator/CharacterCreatorWizard';
 import { CHARACTER_PORTRAITS_CATALOG } from '../../data/netAndRolesData';
@@ -275,7 +275,10 @@ const CyberCategoryTooltip: React.FC<{
   );
 };
 
-export const StreetLabView: React.FC = () => {
+export type SheetPanel = 'combat' | 'inventory' | 'wallet' | 'bio' | 'dojo' | 'roleAbility' | 'restingRepair';
+
+/** `part` muestra solo un pedazo (la barra de la ficha o un panel), para usarlo dentro de la ficha Night City. Sin `part`, la ficha de siempre. */
+export const StreetLabView: React.FC<{ part?: 'header' | SheetPanel }> = ({ part }) => {
   const characters = useCharacterStore((state) => state.characters);
   const activeCharacterId = useCharacterStore((state) => state.activeCharacterId);
   const setActiveCharacter = useCharacterStore((state) => state.setActiveCharacter);
@@ -350,7 +353,7 @@ export const StreetLabView: React.FC = () => {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   // Right column tab, wallet & debt state
-  const [rightColTab, setRightColTab] = useState<'combat' | 'inventory' | 'wallet' | 'bio' | 'dojo' | 'roleAbility' | 'restingRepair'>('combat');
+  const [rightColTab, setRightColTab] = useState<SheetPanel>(part && part !== 'header' ? part : 'combat');
   const [walletConcept, setWalletConcept] = useState('');
   const [walletAmount, setWalletAmount] = useState<number>(100);
   const [debtPayAmount, setDebtPayAmount] = useState<number>(500);
@@ -427,26 +430,6 @@ export const StreetLabView: React.FC = () => {
       deathSavePenalty += inj.modifiers.bonusDeathSavePenalty;
     }
   });
-
-  // Calculate active penalties per stat
-  const getStatPenalty = (stat: StatKey): number => {
-    let pen = 0;
-    if ((stat === 'REF' || stat === 'DEX' || stat === 'MOVE') && activeChar) {
-      pen += armorStatPenalty(activeChar, stat);
-      // v5.27.0 [Claude Code · 2026-11-12]: el penalizador de la ACPA se suma al de la armadura (IR5 p.133).
-      pen += Math.max(0, -acpaStatMod(activeChar, stat));
-    }
-    activeChar?.activeInjuries?.forEach((inj) => {
-      if (!inj.isTreated && inj.modifiers?.statPenalties?.[stat]) {
-        pen += inj.modifiers.statPenalties[stat]!;
-      }
-    });
-    // Core p. 80: la EMP efectiva baja con cada decena de Humanidad perdida.
-    if (stat === 'EMP' && activeChar) {
-      pen += Math.max(0, (activeChar.stats?.EMP ?? 0) - getEffectiveEmp(activeChar));
-    }
-    return pen;
-  };
 
   const showStatus = (msg: string) => {
     setStatusMessage(msg);
@@ -595,7 +578,7 @@ export const StreetLabView: React.FC = () => {
   });
 
   return (
-    <div className="space-y-4 max-w-7xl mx-auto pb-8">
+    <div data-part={part && (part === 'header' ? 'header' : 'panel')} data-tab={part} className="sheet-root space-y-4 max-w-7xl mx-auto pb-8">
       {shopCategory && <CompendiumShopModal initialCategory={shopCategory} onClose={() => setShopCategory(null)} />}
       {armorRepairTarget && (
         <ArmorRepairDialog
@@ -626,7 +609,7 @@ export const StreetLabView: React.FC = () => {
       {/* =========================================================
           BLOQUE 1: BARRA SUPERIOR COMPACTA DE IDENTIDAD Y FICHAS
       ========================================================= */}
-      <div className="chamfer-card p-2.5 bg-[#121319] border border-[#232736] flex flex-wrap items-center justify-between gap-3">
+      <div data-sheet="id" className="chamfer-card p-2.5 bg-[#121319] border border-[#232736] flex flex-wrap items-center justify-between gap-3">
         
         {/* Selector de personaje & Metadata inline */}
         <div className="flex flex-wrap items-center gap-2.5">
@@ -901,7 +884,7 @@ export const StreetLabView: React.FC = () => {
       <RemovedItemsNotice sheet={activeChar} />
 
       {/* Respaldo completo, restauración e importación por archivo */}
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div data-sheet="id" className="flex flex-wrap items-center gap-1.5">
         <button
           onClick={handleDownloadFullBackup}
           className="px-2 py-1 bg-[#171924] hover:bg-[#10b981] hover:text-black text-[#10b981] text-[10px] font-mono-code font-bold rounded-xs border border-[#2a3044] transition-all"
@@ -1007,7 +990,7 @@ export const StreetLabView: React.FC = () => {
         });
 
         return (
-          <div className="chamfer-card p-3 bg-[#0d101a] border border-amber-500/70 space-y-3 shadow-xl animate-fade-in font-mono-code">
+          <div data-sheet="id" className="chamfer-card p-3 bg-[#0d101a] border border-amber-500/70 space-y-3 shadow-xl animate-fade-in font-mono-code">
             {/* Banner Header Táctico */}
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#232c42]">
               <div className="flex items-center gap-2.5">
@@ -1253,7 +1236,7 @@ export const StreetLabView: React.FC = () => {
       {/* =========================================================
           BLOQUE 2: CINTA TÁCTICA HORIZONTAL DE LOS 10 STATS + DERIVADAS
       ========================================================= */}
-      <div className="relative z-30 overflow-visible p-3 bg-[#121319] border border-[#232736] rounded space-y-2.5">
+      <div data-sheet="stats" className="relative z-30 overflow-visible p-3 bg-[#121319] border border-[#232736] rounded space-y-2.5">
         
         {/* Cabecera / Toggle de los 10 STATS */}
         <div className="flex items-center justify-between pb-1 border-b border-[#1f2230]">
@@ -1284,17 +1267,8 @@ export const StreetLabView: React.FC = () => {
         {!isStatsCollapsed && (
           <div className="grid grid-cols-5 lg:grid-cols-10 gap-1.5 animate-fade-in relative z-30 overflow-visible">
             {STAT_KEYS.map((stat) => {
-              // Con Full Body Conversion el chasis reemplaza BODY y fija un mínimo a REF/DEX/MOVE sin pisar los stats base.
-              const isFbcActive = Boolean(activeChar?.fbcState?.isFullBodyConversion);
-              // v5.27.0 [Claude Code · 2026-11-12]: en ACPA, BODY del frame y bonos de REF/DEX/MOVE (IR5 p.134).
-              const acpaBonus = activeChar && (stat === 'REF' || stat === 'DEX' || stat === 'MOVE') ? Math.max(0, acpaStatMod(activeChar, stat)) : 0;
-              const baseVal = stat === 'BODY' && activeChar
-                ? Math.max(getEffectiveBody(activeChar), acpaBody(activeChar))
-                : isFbcActive && (stat === 'REF' || stat === 'DEX' || stat === 'MOVE')
-                  ? Math.max(activeChar?.stats?.[stat] ?? 6, activeChar?.fbcState?.statFloor ?? 0)
-                  : activeChar?.stats?.[stat] ?? 6;
-              const val = baseVal + acpaBonus;
-              const penalty = getStatPenalty(stat);
+              const val = activeChar ? sheetStatValue(activeChar, stat) : 6;
+              const penalty = activeChar ? sheetStatPenalty(activeChar, stat) : 0;
 
               return (
                 <div
@@ -1454,10 +1428,10 @@ export const StreetLabView: React.FC = () => {
       {/* =========================================================
           BLOQUE 3: DASHBOARD EN 2 COLUMNAS PARALELAS
       ========================================================= */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div data-sheet="grid" className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         
         {/* COLUMNA IZQUIERDA (7 COLS): MATRIZ DE HABILIDADES COMPACTA */}
-        <div className="lg:col-span-7 space-y-3">
+        <div data-sheet="left" className="lg:col-span-7 space-y-3">
           {/* v5.6.0 [Claude Code · 2026-10-29]: el rol primero (plan 21). */}
           {activeChar && (
             <div className="chamfer-card px-3.5 py-2 bg-[#161320] border border-purple-500/40 flex flex-wrap items-center gap-2">
@@ -1474,7 +1448,7 @@ export const StreetLabView: React.FC = () => {
                   parts.push(`Field ${mk.field ?? 0} · Upgrade ${mk.upgrade ?? 0} · Fabrication ${mk.fabrication ?? 0} · Invention ${mk.invention ?? 0}`);
                 return parts.length > 0 && <span className="text-[11px] font-mono-code text-slate-300">{parts.join(' · ')}</span>;
               })()}
-              <button
+              {!part && <button
                 type="button"
                 onClick={() => {
                   setRightColTab('roleAbility');
@@ -1483,7 +1457,7 @@ export const StreetLabView: React.FC = () => {
                 className="ml-auto px-3 py-1.5 text-[11px] font-tech font-bold uppercase bg-purple-600/20 border border-purple-500/50 text-purple-200 rounded hover:bg-purple-600/40 cursor-pointer"
               >
                 Ver ROL
-              </button>
+              </button>}
               {/* v5.7.0 [Claude Code · 2026-10-30]: qué da cada rango, para saber qué se consigue más adelante. */}
               {(() => {
                 const prog = ROLE_ABILITIES_COMPLETE_PROGRESSION[activeChar.role];
@@ -1517,7 +1491,7 @@ export const StreetLabView: React.FC = () => {
             </div>
           )}
 
-          <div className="chamfer-card p-3.5 bg-[#121319] border border-[#232736]">
+          <div data-sheet="skills" className="chamfer-card p-3.5 bg-[#121319] border border-[#232736]">
             
             {/* Header y Filtros */}
             <div className={`flex flex-wrap items-center justify-between gap-2 ${isSkillsCollapsed ? '' : 'pb-2.5 mb-2.5 border-b border-[#1f2230]'}`}>
@@ -1698,46 +1672,7 @@ export const StreetLabView: React.FC = () => {
                         <p className="text-[11px] text-[#94a3b8] font-sans leading-relaxed">
                           {meta.summary}
                         </p>
-                        {WEAPON_SKILL_GUIDE[meta.label] && (
-                          <div className="font-sans text-[11px] space-y-1 border-t border-[#222638] pt-1.5">
-                            <p className="text-[#cbd5e1]">
-                              🎯 {WEAPON_SKILL_GUIDE[meta.label].weaponsEs}{' '}
-                              <span className="font-mono-code text-[10px] text-[#64748b]">
-                                {WEAPON_SKILL_GUIDE[meta.label].rollEs} · {WEAPON_SKILL_GUIDE[meta.label].page}
-                              </span>
-                            </p>
-                            {(() => {
-                              const mine = (activeChar?.equippedWeapons ?? []).filter((w) => {
-                                const atk = weaponAttackLines(activeChar!, w);
-                                return key === 'autofire' ? !!atk.burst : atk.skillKey === key;
-                              });
-                              if (mine.length === 0) return key === 'evasion' ? null : <p className="text-[10px] text-[#64748b]">Ninguna de tus armas usa esta skill.</p>;
-                              return (
-                                <ul className="text-[10px] font-mono-code text-[#10b981] space-y-0.5">
-                                  {mine.map((w) => {
-                                    const atk = weaponAttackLines(activeChar!, w);
-                                    return (
-                                      <li key={w.instanceId}>
-                                        {itemName(nicknameKey.weapon(w.instanceId), w.name)}: {key === 'autofire' ? atk.burst : atk.single}
-                                      </li>
-                                    );
-                                  })}
-                                </ul>
-                              );
-                            })()}
-                            {key === 'autofire' && (
-                              <>
-                                <ul className="list-disc pl-4 text-[10px] text-[#cbd5e1] space-y-0.5">
-                                  {AUTOFIRE_RULES.map((r) => (
-                                    <li key={r}>{r}</li>
-                                  ))}
-                                </ul>
-                                <p className="text-[10px] text-[#f59e0b]">{AUTOFIRE_WARNING}</p>
-                              </>
-                            )}
-                            {key !== 'evasion' && <p className="text-[10px] text-[#64748b]">{WEAPON_SKILLS_NOTE}</p>}
-                          </div>
-                        )}
+                        {activeChar && <WeaponSkillGuide char={activeChar} skillKey={key} />}
                         <div className="flex flex-wrap gap-1.5 pt-1">
                           {meta.examples.map((ex, idx) => (
                             <span
@@ -1773,7 +1708,7 @@ export const StreetLabView: React.FC = () => {
           
           {/* Selector de Pestañas de Columna Derecha */}
           {/* [Claude Code · 2026-10-24] v5.0.0 (plan 16, decisión 12): flex-wrap para no desbordar a 375 px. */}
-          <div className="flex flex-wrap gap-1 bg-[#121319] p-1 rounded-sm border border-[#232736]">
+          <div data-sheet="tabs" className="flex flex-wrap gap-1 bg-[#121319] p-1 rounded-sm border border-[#232736]">
             <button
               onClick={() => setRightColTab('combat')}
               className={`flex-1 py-1 px-1.5 rounded-2xs font-tech text-xs tracking-wider transition-all flex items-center justify-center gap-1.5 ${
@@ -2681,6 +2616,7 @@ export const StreetLabView: React.FC = () => {
                         key={item.id}
                         className="p-2 bg-[#171923] hover:bg-[#1a1d2a] border border-[#222636] rounded-xs flex items-center justify-between gap-2"
                       >
+                        <GearImage id={item.catalogId} className="w-10 h-10" />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5">
                             <span className="font-tech text-sm font-bold text-white truncate">

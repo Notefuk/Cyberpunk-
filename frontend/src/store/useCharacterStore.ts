@@ -593,7 +593,7 @@ export const useCharacterStore = create<CharacterStoreState>()(
       appTheme:
         (typeof window !== 'undefined'
           ? (localStorage.getItem('cpr_app_theme_v1') as AppThemeId)
-          : null) || 'neo_red',
+          : null) || 'edgerunners_2077',
 
       getActiveCharacter: () => {
         const state = get();

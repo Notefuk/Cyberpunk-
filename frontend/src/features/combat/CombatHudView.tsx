@@ -5,7 +5,13 @@ import { useItemDisplayName } from '../sheet/ItemNameButton';
 import { InjuryPenaltyReminder } from '../sheet/InjuryPenaltyReminder';
 import { summarizeInjuryPenalties } from '../../engine/injuryPenalties';
 import { nicknameKey } from '../../engine/itemNames';
-import { STORAGE_KEY_LEFT_CENTER, STORAGE_KEY_LEFT_TRAY, STORAGE_KEY_LEFT_TRAY_OPEN, loadIdList, moveLeftPanelTo, placeOf, saveIdList, splitLeftPanels, type LeftPanelPlace } from './leftTray';
+import { closeModule, isVisible, loadLayout, movePinned, pressModule, saveLayout, toggleHidden, togglePin, DEFAULT_HUD_LAYOUT, type HudLayout, type HudModuleId } from './hudModules';
+import { CyberwareIcon } from '../cyberware/CyberwareIcon';
+import { WeaponImage } from './WeaponImage';
+import { GearImage, armorIdFromName } from '../compendium/GearImage';
+import { ModuleIcon } from './moduleIcons';
+import { RoleModule } from '../roles/RoleModule';
+import { ModuleList, type ModuleValue } from './ModuleList';
 import { useCombatStore } from '../../store/useCombatStore';
 import { useEncounterStore } from '../../store/encounterStore';
 import { recordMyInitiative, getActiveTable, useActiveTable, publishDeathSave, shareRollWithTable } from '../../sync/tableSync';
@@ -29,7 +35,6 @@ import {
   getBaseDeathSavePenalty,
   AMMO_TYPE_CATALOG,
   normalizeLoadedAmmoType,
-  isValidSoloAllocation,
   naturalHealingPerDay,
   speedhealAmount
 } from '../../engine/characterEngine';
@@ -50,15 +55,16 @@ import { acpaStatMod, isPilotingAcpa, resolveHitOnAcpa } from '../../engine/acpa
 import { AcpaPanel } from '../sheet/AcpaPanel';
 import { getInterfaceRank, netActionsForInterface, maxQuickhackDv, neuroportFirewallDv, canUseQuickhacks, jackInRangeM } from '../../engine/roleRules';
 import { GameClockBar } from './GameClockBar';
+import { useUiLayoutStore } from '../../store/uiLayoutStore';
+import { Popover } from '../../components/Popover';
 import { conditionById } from '../../data/conditions';
 import { CritTableSelector } from './CritTableSelector';
 import { FlashOfLuckPanel } from './FlashOfLuckPanel';
 import { CritChoicePicker } from './CritChoicePicker';
 import { applyEnhancementToDamage, enhancementAttackNote, enhancementForWeapon, TUNGSTEN_MODES, weaponWithTungstenMode, type TungstenMode } from '../../data/cemkCyberwareEnhancements';
 import { MedtechTreatmentPanel } from '../netroles/MedtechTreatmentPanel';
+import { LastRollBar } from './LastRollBar';
 import { BackupCard } from './BackupCard';
-import { LawmanPanel } from '../roles/LawmanPanel';
-import { useGmModeStore } from '../../store/gmModeStore';
 import { canSeeGmOnly, useGmAccess } from '../../store/gmAccess';
 import type { WeaponItem, RollEntry, InventoryItem, AimedShotTarget, TechWeaponUpgradeType } from '../../types/cyberpunk';
 import coreData from '../../data/core-rules.cprpack.json';
@@ -85,7 +91,6 @@ import { COVER_MATERIALS, BULLETPROOF_SHIELD_HP, getCoverMaterial, type CoverMat
 import { coverMaxHp } from '../../engine/cover';
 import {
   Heart, 
-  Shield, 
   Crosshair, 
   Target, 
   Dices, 
@@ -94,7 +99,6 @@ import {
   Skull, 
   Brain, 
   Eye, 
-  EyeOff,
   Bone, 
   HeartCrack, 
   AlertOctagon, 
@@ -108,20 +112,17 @@ import {
   Plus,
   Pill,
   Bomb,
-  Swords,
   ChevronDown,
   ChevronRight,
   X,
-  Train,
-  GripVertical,
-  Maximize2,
   Coins,
   Cpu,
   Award,
   BookOpen,
   Unlock,
   Lock,
-  Minimize2
+  ChevronUp,
+  Pin
 } from 'lucide-react';
 
 const TacticalTooltip: React.FC<{
@@ -490,25 +491,11 @@ const HeadshotCalculator: React.FC<HeadshotCalculatorProps> = ({ entry }) => {
   );
 };
 
-export type LeftPanelId = 'vitals' | 'armor' | 'luck' | 'injuries' | 'cyberware' | 'consumables';
-export type RightPanelId = 'telemetry' | 'inHand' | 'rangefinder' | 'arsenalBelt' | 'martialArts' | 'roleAbility' | 'quickhacks2077';
-export type HudSectionId = LeftPanelId | RightPanelId;
-
-const DEFAULT_LEFT_ORDER: LeftPanelId[] = ['vitals', 'armor', 'luck', 'injuries', 'cyberware', 'consumables'];
-const DEFAULT_RIGHT_ORDER: RightPanelId[] = ['telemetry', 'inHand', 'rangefinder', 'arsenalBelt', 'martialArts', 'roleAbility', 'quickhacks2077'];
-export const DEFAULT_HUD_ORDER: HudSectionId[] = [...DEFAULT_LEFT_ORDER, ...DEFAULT_RIGHT_ORDER];
-
-const STORAGE_KEY_LEFT_ORDER = 'cpr_combat_left_order_v2';
-const STORAGE_KEY_RIGHT_ORDER = 'cpr_combat_right_order_v2';
-const STORAGE_KEY_COLLAPSED = 'cpr_combat_collapsed_boxes_v2';
 const STORAGE_KEY_DOCK_MODE = 'cpr_combat_telemetry_dock_v2';
 const STORAGE_KEY_TELEMETRY_SIZE = 'cpr_telemetry_size_v1';
-const STORAGE_KEY_ACTIVE_CENTER = 'cpr_combat_active_center_v3';
 const STORAGE_KEY_AUTO_EXPAND = 'cpr_telemetry_auto_expand_v1';
 // v2: los presets de cobertura salen de la tabla del Core p.182 (v1 tenía 15/25/35 inventados). [Claude Code · 2026-11-20]
 const STORAGE_KEY_SHIELD_COVER = 'cpr_shield_cover_sdp_v2';
-const STORAGE_KEY_LEFT_PANELS_SIZE = 'cpr_left_panels_size_v1';
-const STORAGE_KEY_DISABLED_RIGHT_MODULES = 'cpr_combat_disabled_right_modules_v1';
 
 const QUICK_AMMO_TYPES = [
   'Basic',
@@ -648,192 +635,66 @@ export interface ShieldCoverState {
   coverThickness?: CoverThickness;
 }
 
-export interface LeftPanelsConfig {
-  columnSpan: 3 | 4 | 5;
-  panelMode: Record<LeftPanelId, 'compact' | 'normal' | 'large' | 'auto_full' | 'custom'>;
-  panelCustomHeight: Record<LeftPanelId, number>;
-}
-
-const DEFAULT_LEFT_PANELS_CONFIG: LeftPanelsConfig = {
-  columnSpan: 3,
-  panelMode: {
-    vitals: 'normal',
-    armor: 'auto_full',
-    luck: 'normal',
-    injuries: 'normal',
-    cyberware: 'normal',
-    consumables: 'normal'
-  },
-  panelCustomHeight: {
-    vitals: 280,
-    armor: 520,
-    luck: 220,
-    injuries: 320,
-    cyberware: 340,
-    consumables: 320
-  }
-};
-
-interface CollapsibleHudCardProps {
-  id: string;
+interface HudCardProps {
+  id: HudModuleId;
   title: string;
-  icon: React.ReactNode;
-  summary: React.ReactNode;
-  isCollapsed: boolean;
-  onToggleCollapse: () => void;
-  onMoveUp: () => void;
-  onMoveDown: () => void;
-  canMoveUp: boolean;
-  canMoveDown: boolean;
-  onDragStart: () => void;
-  onDragOver: (e: React.DragEvent) => void;
-  onDrop: () => void;
-  isDragOver: boolean;
   children: React.ReactNode;
-  extraHeaderActions?: React.ReactNode;
   headerRight?: React.ReactNode;
-  subHeaderControls?: React.ReactNode;
   accentBorderClass?: string;
-  onSendToTray?: () => void;
-  /** v5.9.0 (plan 23): texto e ícono del botón de bandeja (los paneles izquierdos vuelven a su columna). [Claude Code · 2026-10-30] */
-  sendToTrayTitle?: string;
-  sendToTrayIcon?: string;
+  pinned: boolean;
+  onTogglePin: () => void;
+  onClose: () => void;
+  /** Solo para los fijados, con "Editar paneles". */
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
+  onDragStart?: () => void;
+  onDropHere?: () => void;
   headerDragHandler?: (e: React.MouseEvent) => void;
 }
 
-const CollapsibleHudCard: React.FC<CollapsibleHudCardProps> = ({
-  title,
-  icon,
-  summary,
-  isCollapsed,
-  onToggleCollapse,
-  onMoveUp,
-  onMoveDown,
-  canMoveUp,
-  canMoveDown,
-  onDragStart,
-  onDragOver,
-  onDrop,
-  isDragOver,
-  children,
-  extraHeaderActions,
-  headerRight,
-  subHeaderControls,
-  accentBorderClass = 'border-[#232736]',
-  onSendToTray,
-  sendToTrayTitle = 'Mandar este módulo a la Bandeja Derecha (quitar del centro)',
-  sendToTrayIcon = '➡️',
-  headerDragHandler
+// [Claude Code · 2026-12-03] Tarjeta de un módulo: se fija o se cierra. Antes se plegaba y se mandaba a una bandeja.
+const HudCard: React.FC<HudCardProps> = ({
+  id, title, children, headerRight, accentBorderClass = 'border-[#232736]',
+  pinned, onTogglePin, onClose, onMoveUp, onMoveDown, onDragStart, onDropHere, headerDragHandler
 }) => {
+  const editPanels = useUiLayoutStore((st) => st.editPanels);
+  const canDrag = editPanels && !!onDragStart;
+  const iconButton = 'p-1.5 rounded-xs text-[#94a3b8] hover:text-white hover:bg-[#1c1e28] disabled:opacity-25 cursor-pointer';
   return (
     <div
-      draggable={!headerDragHandler}
+      id={`hud-mod-${id}`}
+      draggable={canDrag}
       onDragStart={onDragStart}
-      onDragOver={onDragOver}
-      onDrop={onDrop}
-      className={`chamfer-card transition-all duration-200 bg-[#121319] border ${
-        isDragOver
-          ? 'border-cyan-400 ring-2 ring-cyan-400/50 shadow-lg shadow-cyan-950/80'
-          : accentBorderClass
-      }`}
+      onDragOver={canDrag ? (e) => e.preventDefault() : undefined}
+      onDrop={canDrag ? onDropHere : undefined}
+      className={`chamfer-card bg-[#121319] border scroll-mt-[125px] xl:scroll-mt-[calc(var(--hud-h,57px)+12px)] ${accentBorderClass}`}
     >
       <div
         onMouseDown={headerDragHandler}
-        onClick={onToggleCollapse}
-        className={`cursor-pointer select-none group/header transition-colors hover:bg-[#161924] ${
-          isCollapsed ? '' : 'border-b border-[#1f2230]'
-        } ${headerDragHandler ? 'cursor-move' : ''}`}
+        className={`flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 border-b border-[#1f2230] ${headerDragHandler ? 'cursor-move' : ''}`}
       >
-        {/* Fila 1 (Principal) */}
-        <div className="p-2 sm:p-2.5 flex items-center justify-between gap-1.5 min-w-0">
-          <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
-            <div
-              className="flex items-center gap-0.5 shrink-0"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <span
-                title="Arrastrar para mover arriba o abajo"
-                className="cursor-grab active:cursor-grabbing p-0.5 text-slate-500 hover:text-cyan-400 transition-colors"
-              >
-                <GripVertical className="w-3.5 h-3.5" />
-              </span>
-              <button
-                type="button"
-                onClick={onMoveUp}
-                disabled={!canMoveUp}
-                title="Subir un lugar"
-                className="w-4 h-4 flex items-center justify-center rounded text-[9px] bg-[#1a1e2a] hover:bg-[#252c3e] text-slate-400 hover:text-white disabled:opacity-20 disabled:cursor-not-allowed transition-colors cursor-pointer"
-              >
-                ▲
-              </button>
-              <button
-                type="button"
-                onClick={onMoveDown}
-                disabled={!canMoveDown}
-                title="Bajar un lugar"
-                className="w-4 h-4 flex items-center justify-center rounded text-[9px] bg-[#1a1e2a] hover:bg-[#252c3e] text-slate-400 hover:text-white disabled:opacity-20 disabled:cursor-not-allowed transition-colors cursor-pointer"
-              >
-                ▼
-              </button>
-              {onSendToTray && (
-                <button
-                  type="button"
-                  onClick={onSendToTray}
-                  title={sendToTrayTitle}
-                  aria-label={sendToTrayTitle}
-                  className="w-4 h-4 flex items-center justify-center rounded text-[9px] bg-[#1a1e2a] hover:bg-amber-600 hover:text-black text-slate-400 hover:text-amber-300 transition-colors ml-0.5 cursor-pointer"
-                >
-                  {sendToTrayIcon}
-                </button>
-              )}
-            </div>
-
-            <div className="flex items-center gap-1.5 min-w-0 truncate">
-              <span className="shrink-0">{icon}</span>
-              <span className="font-tech text-xs font-bold tracking-wider text-white uppercase truncate group-hover/header:text-cyan-300 transition-colors">
-                {title}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
-            {isCollapsed && summary && (
-              <div className="text-[10px] font-mono-code text-cyan-300 bg-[#0e121a] px-1.5 py-0.5 rounded border border-[#20293d] max-w-[140px] truncate">
-                {summary}
-              </div>
-            )}
-            {headerRight}
-            {extraHeaderActions && !subHeaderControls && extraHeaderActions}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleCollapse();
-              }}
-              className="p-1 text-slate-400 hover:text-cyan-400 transition-colors cursor-pointer"
-              title={isCollapsed ? 'Expandir' : 'Colapsar'}
-            >
-              {isCollapsed ? (
-                <ChevronRight className="w-4 h-4" />
-              ) : (
-                <ChevronDown className="w-4 h-4 text-cyan-400" />
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Fila 2 (Sub-barra compacta de espacio, solo cuando la tarjeta está expandida) */}
-        {!isCollapsed && subHeaderControls && (
-          <div
-            className="px-2.5 py-1 bg-[#0c0e15] border-t border-[#1a1d29] flex items-center justify-between text-[10px]"
-            onClick={(e) => e.stopPropagation()}
+        <ModuleIcon id={id} />
+        <h3 className="m-0 font-tech text-base font-bold text-white">{title}</h3>
+        <div className="flex flex-wrap items-center gap-1.5 ml-auto" onMouseDown={(e) => e.stopPropagation()}>
+          {headerRight}
+          {canDrag && (<>
+            <button type="button" onClick={onMoveUp} disabled={!onMoveUp} aria-label={`Subir ${title}`} className={iconButton}><ChevronUp className="w-4 h-4" /></button>
+            <button type="button" onClick={onMoveDown} disabled={!onMoveDown} aria-label={`Bajar ${title}`} className={iconButton}><ChevronDown className="w-4 h-4" /></button>
+          </>)}
+          <button
+            type="button"
+            onClick={onTogglePin}
+            aria-pressed={pinned}
+            aria-label={pinned ? `Soltar ${title}` : `Fijar ${title}`}
+            title={pinned ? 'Fijado: queda siempre abierto. Tocá para soltarlo.' : 'Fijar: queda abierto aunque abras otro módulo'}
+            className={`${iconButton} ${pinned ? 'text-[#f59e0b]' : ''}`}
           >
-            {subHeaderControls}
-          </div>
-        )}
+            <Pin className={`w-4 h-4 ${pinned ? 'fill-current' : ''}`} />
+          </button>
+          <button type="button" onClick={onClose} aria-label={`Cerrar ${title}`} title="Cerrar" className={iconButton}><X className="w-4 h-4" /></button>
+        </div>
       </div>
-
-      {!isCollapsed && <div className="p-3.5 space-y-3">{children}</div>}
+      <div className="@container p-3.5 space-y-3">{children}</div>
     </div>
   );
 };
@@ -883,7 +744,6 @@ export const CombatHudView: React.FC = () => {
   const trainMartialArtWithIp = useCharacterStore((state) => state.trainMartialArtWithIp);
   const buyAndEquipMartialArtChip = useCharacterStore((state) => state.buyAndEquipMartialArtChip);
   const toggleEquipMartialArtChip = useCharacterStore((state) => state.toggleEquipMartialArtChip);
-  const updateSoloAllocation = useCharacterStore((state) => state.updateSoloAllocation);
   const convertWeaponRebuild2077 = useCharacterStore((state) => state.convertWeaponRebuild2077);
   const toggleEmpDisableCyberware = useCharacterStore((state) => state.toggleEmpDisableCyberware);
   const clearAllEmpDisabledCyberware = useCharacterStore((state) => state.clearAllEmpDisabledCyberware);
@@ -918,7 +778,6 @@ export const CombatHudView: React.FC = () => {
   const clearRollHistory = useCombatStore((state) => state.clearRollHistory);
   // v4.9.2 [Claude Code · 2026-10-22]: Round, era y NET Actions (plan 10).
   const era = useCombatStore((state) => state.era);
-  const gmFreeEditHud = useGmModeStore((state) => state.gmFreeEdit);
   const round = useCombatStore((state) => state.round);
   const firstDamageTakenThisRound = useCombatStore((state) => state.firstDamageTakenThisRound);
   const firstHitLandedThisRound = useCombatStore((state) => state.firstHitLandedThisRound);
@@ -956,127 +815,36 @@ export const CombatHudView: React.FC = () => {
   };
 
   // Local state: Reordenamiento, colapso y docking
-  const [leftColumnOrder, setLeftColumnOrder] = useState<LeftPanelId[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY_LEFT_ORDER);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length === DEFAULT_LEFT_ORDER.length && DEFAULT_LEFT_ORDER.every(id => parsed.includes(id))) {
-          return parsed;
-        }
-      }
-    } catch {}
-    return DEFAULT_LEFT_ORDER;
-  });
-
-  const [_rightColumnOrder, setRightColumnOrder] = useState<RightPanelId[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY_RIGHT_ORDER);
-      if (saved) {
-        let parsed = JSON.parse(saved) as string[];
-        if (Array.isArray(parsed)) {
-          // Backward compatibility: replace old 'roleQuickhacks' with 'roleAbility' and append 'quickhacks2077' if missing
-          parsed = parsed.map(id => (id === 'roleQuickhacks' ? 'roleAbility' : id));
-          if (!parsed.includes('quickhacks2077')) {
-            parsed.push('quickhacks2077');
-          }
-          if (DEFAULT_RIGHT_ORDER.every(id => parsed.includes(id as RightPanelId)) && parsed.length === DEFAULT_RIGHT_ORDER.length) {
-            return parsed as RightPanelId[];
-          }
-        }
-      }
-    } catch {}
-    return DEFAULT_RIGHT_ORDER;
-  });
-
-  const [collapsedBoxes, setCollapsedBoxes] = useState<Record<string, boolean>>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY_COLLAPSED);
-      if (saved) return JSON.parse(saved);
-    } catch {}
-    return {};
-  });
+  const editPanels = useUiLayoutStore((st) => st.editPanels);
+  const toggleEditPanels = useUiLayoutStore((st) => st.toggleEditPanels);
+  // [Claude Code · 2026-12-03] Lista única de módulos: los fijados quedan abiertos y el otro se reemplaza.
+  const [hudLayout, setHudLayout] = useState<HudLayout>(loadLayout);
+  useEffect(() => saveLayout(hudLayout), [hudLayout]);
+  const [moduleToShow, setModuleToShow] = useState<{ id: HudModuleId } | null>(null);
+  useEffect(() => {
+    if (!moduleToShow) return;
+    const el = document.getElementById(`hud-mod-${moduleToShow.id}`);
+    const top = el?.getBoundingClientRect().top ?? 0;
+    if (el && (top < 57 || top > window.innerHeight * 0.5)) el.scrollIntoView({ block: 'start' });
+  }, [moduleToShow]);
+  const handlePressModule = (id: HudModuleId) => {
+    const next = pressModule(hudLayout, id);
+    setHudLayout(next);
+    if (isVisible(next, id)) setModuleToShow({ id });
+  };
+  const [draggedModule, setDraggedModule] = useState<HudModuleId | null>(null);
 
   const [telemetryDockMode, setTelemetryDockMode] = useState<'inline' | 'split_sticky' | 'floating_pip'>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY_DOCK_MODE);
       if (saved === 'inline' || saved === 'split_sticky' || saved === 'floating_pip') return saved;
     } catch {}
-    return 'inline';
-  });
-
-  const [activeCenterModules, setActiveCenterModules] = useState<RightPanelId[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY_ACTIVE_CENTER);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          const clean = parsed
-            .map((id) => (id === 'roleQuickhacks' ? 'roleAbility' : id))
-            .filter((id) => DEFAULT_RIGHT_ORDER.includes(id as RightPanelId)) as RightPanelId[];
-          return clean;
-        }
-      }
-    } catch {}
-    return [];
+    return 'split_sticky';
   });
 
   const [openDojoForms, setOpenDojoForms] = useState<Record<string, boolean>>({});
   const toggleDojoForm = (id: string) => setOpenDojoForms(prev => ({ ...prev, [id]: !prev[id] }));
 
-  const [isRightTrayCollapsed, setIsRightTrayCollapsed] = useState<boolean>(false);
-  const [sidePreviewModule, setSidePreviewModule] = useState<RightPanelId | null>(null);
-  const [isTrayDragOver, setIsTrayDragOver] = useState<boolean>(false);
-
-  const [disabledRightModules, setDisabledRightModules] = useState<RightPanelId[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY_DISABLED_RIGHT_MODULES);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch {}
-    return [];
-  });
-
-  const toggleDisableRightModule = (modId: RightPanelId) => {
-    setDisabledRightModules((prev) => {
-      const exists = prev.includes(modId);
-      const next = exists ? prev.filter((id) => id !== modId) : [...prev, modId];
-      try {
-        localStorage.setItem(STORAGE_KEY_DISABLED_RIGHT_MODULES, JSON.stringify(next));
-      } catch {}
-      return next;
-    });
-  };
-
-  const [showRightModulesFilter, setShowRightModulesFilter] = useState(false);
-
-  // v5.9.0 (plan 23): bandeja de la columna izquierda. Cada panel está en la columna, en el centro o en la bandeja. [Claude Code · 2026-10-30]
-  const [leftCenterModules, setLeftCenterModules] = useState<LeftPanelId[]>(() => loadIdList(STORAGE_KEY_LEFT_CENTER, DEFAULT_LEFT_ORDER));
-  const [leftTrayModules, setLeftTrayModules] = useState<LeftPanelId[]>(() => loadIdList(STORAGE_KEY_LEFT_TRAY, DEFAULT_LEFT_ORDER));
-  const [isLeftTrayOpen, setIsLeftTrayOpen] = useState<boolean>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY_LEFT_TRAY_OPEN);
-      if (saved !== null) return saved === '1';
-    } catch {}
-    // Arranca plegada para no empujar el Biomonitor hacia abajo; se recuerda si la abrís.
-    return false;
-  });
-  const [leftPreviewModule, setLeftPreviewModule] = useState<LeftPanelId | null>(null);
-  const toggleLeftTrayOpen = () => {
-    setIsLeftTrayOpen((prev) => {
-      try { localStorage.setItem(STORAGE_KEY_LEFT_TRAY_OPEN, prev ? '0' : '1'); } catch {}
-      return !prev;
-    });
-  };
-  const setLeftPanelPlace = (id: LeftPanelId, place: LeftPanelPlace) => {
-    const next = moveLeftPanelTo(id, place, leftCenterModules, leftTrayModules);
-    setLeftCenterModules(next.center);
-    setLeftTrayModules(next.tray);
-    saveIdList(STORAGE_KEY_LEFT_CENTER, next.center);
-    saveIdList(STORAGE_KEY_LEFT_TRAY, next.tray);
-  };
   const [empFeedback, setEmpFeedback] = useState<string | null>(null);
   const [combatRestDays, setCombatRestDays] = useState<number>(1);
   const [combatRestAntibodies, setCombatRestAntibodies] = useState<boolean>(false);
@@ -1089,87 +857,6 @@ export const CombatHudView: React.FC = () => {
   const [openRebuildWorkshopsCombat, setOpenRebuildWorkshopsCombat] = useState<Record<string, boolean>>({});
   const toggleRebuildWorkshopCombat = (instanceId: string) => {
     setOpenRebuildWorkshopsCombat((prev) => ({ ...prev, [instanceId]: !prev[instanceId] }));
-  };
-
-  const [leftPanelsConfig, setLeftPanelsConfig] = useState<LeftPanelsConfig>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY_LEFT_PANELS_SIZE);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        return {
-          columnSpan: [3, 4, 5].includes(parsed.columnSpan) ? parsed.columnSpan : 3,
-          panelMode: { ...DEFAULT_LEFT_PANELS_CONFIG.panelMode, ...(parsed.panelMode || {}) },
-          panelCustomHeight: { ...DEFAULT_LEFT_PANELS_CONFIG.panelCustomHeight, ...(parsed.panelCustomHeight || {}) }
-        };
-      }
-    } catch {}
-    return DEFAULT_LEFT_PANELS_CONFIG;
-  });
-
-  const leftColumnSpan = leftPanelsConfig.columnSpan;
-  const leftPanelSizeMode = leftPanelsConfig.panelMode;
-  const leftPanelCustomHeight = leftPanelsConfig.panelCustomHeight;
-
-  const setLeftColumnSpan = (span: 3 | 4 | 5) => {
-    setLeftPanelsConfig((prev) => {
-      const next = { ...prev, columnSpan: span };
-      localStorage.setItem(STORAGE_KEY_LEFT_PANELS_SIZE, JSON.stringify(next));
-      return next;
-    });
-  };
-
-  const setLeftPanelMode = (panelId: LeftPanelId, mode: 'compact' | 'normal' | 'large' | 'auto_full' | 'custom') => {
-    setLeftPanelsConfig((prev) => {
-      const next = {
-        ...prev,
-        panelMode: { ...prev.panelMode, [panelId]: mode }
-      };
-      localStorage.setItem(STORAGE_KEY_LEFT_PANELS_SIZE, JSON.stringify(next));
-      return next;
-    });
-  };
-
-  const adjustLeftPanelHeight = (panelId: LeftPanelId, delta: number) => {
-    setLeftPanelsConfig((prev) => {
-      const currentH = prev.panelCustomHeight[panelId] || 280;
-      const newH = Math.max(120, Math.min(800, currentH + delta));
-      const next = {
-        ...prev,
-        panelMode: { ...prev.panelMode, [panelId]: 'custom' as const },
-        panelCustomHeight: { ...prev.panelCustomHeight, [panelId]: newH }
-      };
-      localStorage.setItem(STORAGE_KEY_LEFT_PANELS_SIZE, JSON.stringify(next));
-      return next;
-    });
-  };
-
-  const handleLeftPanelResizeMouseDown = (e: React.MouseEvent, panelId: LeftPanelId) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const startY = e.clientY;
-    const startH = leftPanelCustomHeight[panelId] || 280;
-
-    const onMouseMove = (moveEvent: MouseEvent) => {
-      const deltaY = moveEvent.clientY - startY;
-      const newH = Math.max(120, Math.min(800, startH + deltaY));
-      setLeftPanelsConfig((prev) => {
-        const next = {
-          ...prev,
-          panelMode: { ...prev.panelMode, [panelId]: 'custom' as const },
-          panelCustomHeight: { ...prev.panelCustomHeight, [panelId]: newH }
-        };
-        localStorage.setItem(STORAGE_KEY_LEFT_PANELS_SIZE, JSON.stringify(next));
-        return next;
-      });
-    };
-
-    const onMouseUp = () => {
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('mouseup', onMouseUp);
-    };
-
-    window.addEventListener('mousemove', onMouseMove);
-    window.addEventListener('mouseup', onMouseUp);
   };
 
   const [shieldCover, setShieldCover] = useState<ShieldCoverState>(() => {
@@ -1411,175 +1098,31 @@ export const CombatHudView: React.FC = () => {
     window.addEventListener('mouseup', onMouseUp);
   };
 
-  const toggleCenterModule = (panelId: RightPanelId) => {
-    setActiveCenterModules((prev) => {
-      const exists = prev.includes(panelId);
-      const next = exists ? prev.filter((id) => id !== panelId) : [...prev, panelId];
-      localStorage.setItem(STORAGE_KEY_ACTIVE_CENTER, JSON.stringify(next));
-      return next;
-    });
-  };
-
-  const sendModuleToTray = (panelId: RightPanelId) => {
-    setActiveCenterModules((prev) => {
-      const next = prev.filter((id) => id !== panelId);
-      localStorage.setItem(STORAGE_KEY_ACTIVE_CENTER, JSON.stringify(next));
-      return next;
-    });
-  };
-
-  const applyCenterPreset = (preset: 'shooting' | 'melee' | 'netrunner' | 'all' | 'clean') => {
-    let next: RightPanelId[] = [];
-    if (preset === 'shooting') {
-      next = ['telemetry', 'inHand', 'rangefinder'];
-    } else if (preset === 'melee') {
-      next = ['telemetry', 'inHand', 'martialArts'];
-    } else if (preset === 'netrunner') {
-      next = ['telemetry', 'quickhacks2077', 'inHand'];
-    } else if (preset === 'all') {
-      next = [...DEFAULT_RIGHT_ORDER];
-    } else if (preset === 'clean') {
-      next = ['inHand'];
-    }
-    setActiveCenterModules(next);
-    localStorage.setItem(STORAGE_KEY_ACTIVE_CENTER, JSON.stringify(next));
-  };
-
-  const [draggedItem, setDraggedItem] = useState<{ column: 'left' | 'right' | 'tray' | 'leftTray'; id: string } | null>(null);
-  const [dragOverItem, setDragOverItem] = useState<string | null>(null);
-
-  const toggleBoxCollapse = (boxId: string) => {
-    setCollapsedBoxes(prev => {
-      const next = { ...prev, [boxId]: !prev[boxId] };
-      localStorage.setItem(STORAGE_KEY_COLLAPSED, JSON.stringify(next));
-      return next;
-    });
-  };
-
+  // Si cerraste Tiradas, una tirada nueva la vuelve a abrir (salvo en "Manual").
   const ensureTelemetryExpanded = () => {
-    if (telemetryAutoExpand && collapsedBoxes['telemetry']) {
-      setCollapsedBoxes(prev => {
-        const next = { ...prev, telemetry: false };
-        localStorage.setItem(STORAGE_KEY_COLLAPSED, JSON.stringify(next));
-        return next;
-      });
-    }
+    if (telemetryAutoExpand) setHudLayout((l) => pressModule(l, 'telemetry'));
   };
 
-  const handleExpandAll = () => {
-    setCollapsedBoxes({});
-    localStorage.setItem(STORAGE_KEY_COLLAPSED, JSON.stringify({}));
-  };
-
-  const handleCollapseSecondary = () => {
-    const next: Record<string, boolean> = {
-      armor: true,
-      luck: true,
-      injuries: (activeChar?.activeInjuries?.length ?? 0) === 0,
-      cyberware: true,
-      consumables: true,
-      rangefinder: true,
-      arsenalBelt: true,
-      martialArts: true,
-      roleAbility: true,
-      quickhacks2077: true
+  const cardProps = (id: HudModuleId) => {
+    const order: HudModuleId[] = hudLayout.pinned.filter((x) => x !== 'telemetry');
+    const at = order.indexOf(id);
+    const swap = (target?: HudModuleId) => (target ? () => setHudLayout((l) => movePinned(l, id, target)) : undefined);
+    return {
+      id,
+      pinned: hudLayout.pinned.includes(id),
+      onTogglePin: () => setHudLayout((l) => togglePin(l, id)),
+      onClose: () => setHudLayout((l) => closeModule(l, id)),
+      ...(at !== -1 && {
+        onMoveUp: swap(order[at - 1]),
+        onMoveDown: swap(order[at + 1]),
+        onDragStart: () => setDraggedModule(id),
+        onDropHere: () => {
+          if (draggedModule) setHudLayout((l) => movePinned(l, draggedModule, id));
+          setDraggedModule(null);
+        }
+      })
     };
-    setCollapsedBoxes(next);
-    localStorage.setItem(STORAGE_KEY_COLLAPSED, JSON.stringify(next));
   };
-
-  const handleResetBoxOrder = () => {
-    setLeftColumnOrder(DEFAULT_LEFT_ORDER);
-    setRightColumnOrder(DEFAULT_RIGHT_ORDER);
-    setActiveCenterModules(DEFAULT_RIGHT_ORDER);
-    localStorage.setItem(STORAGE_KEY_LEFT_ORDER, JSON.stringify(DEFAULT_LEFT_ORDER));
-    localStorage.setItem(STORAGE_KEY_RIGHT_ORDER, JSON.stringify(DEFAULT_RIGHT_ORDER));
-    localStorage.setItem(STORAGE_KEY_ACTIVE_CENTER, JSON.stringify(DEFAULT_RIGHT_ORDER));
-    setLeftCenterModules([]);
-    setLeftTrayModules([]);
-    saveIdList(STORAGE_KEY_LEFT_CENTER, []);
-    saveIdList(STORAGE_KEY_LEFT_TRAY, []);
-  };
-
-  const moveLeftPanel = (panelId: LeftPanelId, direction: 'up' | 'down') => {
-    const idx = leftColumnOrder.indexOf(panelId);
-    if (idx === -1) return;
-    // v5.9.0: salta los paneles que están en el centro o en la bandeja. [Claude Code · 2026-10-30]
-    const visible = splitLeftPanels(leftColumnOrder, leftCenterModules, leftTrayModules).column;
-    const vIdx = visible.indexOf(panelId);
-    const neighbour = visible[direction === 'up' ? vIdx - 1 : vIdx + 1];
-    const targetIdx = neighbour ? leftColumnOrder.indexOf(neighbour) : -1;
-    if (vIdx === -1 || targetIdx < 0 || targetIdx >= leftColumnOrder.length) return;
-    const next = [...leftColumnOrder];
-    const temp = next[idx];
-    next[idx] = next[targetIdx];
-    next[targetIdx] = temp;
-    setLeftColumnOrder(next);
-    localStorage.setItem(STORAGE_KEY_LEFT_ORDER, JSON.stringify(next));
-  };
-
-  const moveRightPanel = (panelId: RightPanelId, direction: 'up' | 'down') => {
-    const idx = activeCenterModules.indexOf(panelId);
-    if (idx === -1) return;
-    const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
-    if (targetIdx < 0 || targetIdx >= activeCenterModules.length) return;
-    const next = [...activeCenterModules];
-    const temp = next[idx];
-    next[idx] = next[targetIdx];
-    next[targetIdx] = temp;
-    setActiveCenterModules(next);
-    localStorage.setItem(STORAGE_KEY_ACTIVE_CENTER, JSON.stringify(next));
-  };
-
-  const handleDragStart = (column: 'left' | 'right' | 'tray' | 'leftTray', id: string) => {
-    setDraggedItem({ column, id });
-  };
-
-  const handleDragOver = (e: React.DragEvent, targetId: string) => {
-    e.preventDefault();
-    if (dragOverItem !== targetId) setDragOverItem(targetId);
-  };
-
-  const handleDrop = (targetColumn: 'left' | 'right', targetId: string) => {
-    if (!draggedItem) return;
-    if (draggedItem.column === 'tray' && targetColumn === 'right') {
-      const draggedPanelId = draggedItem.id as RightPanelId;
-      const currentActive = [...activeCenterModules];
-      const targetIdx = currentActive.indexOf(targetId as RightPanelId);
-      const filtered = currentActive.filter((id) => id !== draggedPanelId);
-      const insertAt = targetIdx !== -1 ? Math.min(targetIdx, filtered.length) : filtered.length;
-      filtered.splice(insertAt, 0, draggedPanelId);
-      setActiveCenterModules(filtered);
-      localStorage.setItem(STORAGE_KEY_ACTIVE_CENTER, JSON.stringify(filtered));
-    } else if (draggedItem.column === targetColumn) {
-      if (targetColumn === 'left') {
-        const fromIdx = leftColumnOrder.indexOf(draggedItem.id as LeftPanelId);
-        const toIdx = leftColumnOrder.indexOf(targetId as LeftPanelId);
-        if (fromIdx !== -1 && toIdx !== -1 && fromIdx !== toIdx) {
-          const next = [...leftColumnOrder];
-          const [removed] = next.splice(fromIdx, 1);
-          next.splice(toIdx, 0, removed);
-          setLeftColumnOrder(next);
-          localStorage.setItem(STORAGE_KEY_LEFT_ORDER, JSON.stringify(next));
-        }
-      } else {
-        const fromIdx = activeCenterModules.indexOf(draggedItem.id as RightPanelId);
-        const toIdx = activeCenterModules.indexOf(targetId as RightPanelId);
-        if (fromIdx !== -1 && toIdx !== -1 && fromIdx !== toIdx) {
-          const next = [...activeCenterModules];
-          const [removed] = next.splice(fromIdx, 1);
-          next.splice(toIdx, 0, removed);
-          setActiveCenterModules(next);
-          localStorage.setItem(STORAGE_KEY_ACTIVE_CENTER, JSON.stringify(next));
-        }
-      }
-    }
-    setDraggedItem(null);
-    setDragOverItem(null);
-    setIsTrayDragOver(false);
-  };
-
-  const leftSplit = splitLeftPanels(leftColumnOrder, leftCenterModules, leftTrayModules);
 
   const [incomingDamageInput, setIncomingDamageInput] = useState<number>(10);
   const [damageFeedback, setDamageFeedback] = useState<string | null>(null);
@@ -1680,7 +1223,7 @@ export const CombatHudView: React.FC = () => {
   const toggleInHandExpanded = (id: string) => {
     setInHandExpanded((prev) => ({
       ...prev,
-      [id]: prev[id] !== undefined ? !prev[id] : false
+      [id]: !prev[id]
     }));
   };
   const [inHandSubTab, setInHandSubTab] = useState<Record<string, 'ammo' | 'dv' | 'autofire' | 'attachments' | 'all'>>({});
@@ -1689,8 +1232,8 @@ export const CombatHudView: React.FC = () => {
   };
 
   const [unarmedInHandExpanded, setUnarmedInHandExpanded] = useState<Record<string, boolean>>({
-    brawling: true,
-    martialArts: true
+    brawling: false,
+    martialArts: false
   });
   const toggleUnarmedInHandExpanded = (mode: 'brawling' | 'martialArts') => {
     setUnarmedInHandExpanded((prev) => ({ ...prev, [mode]: !prev[mode] }));
@@ -1802,7 +1345,6 @@ export const CombatHudView: React.FC = () => {
   ) : (
     <span className="text-[10px] font-mono-code text-[#f59e0b]">Sin forma de Martial Arts</span>
   );
-  const activeBracket = RANGE_BRACKETS.find((b) => b.range === selectedDistance);
 
   // Helper: DV for weapon & distance
   const getDvForWeapon = (weapon: WeaponItem, distance: string, isAuto: boolean): number | null => {
@@ -2566,26 +2108,6 @@ export const CombatHudView: React.FC = () => {
   };
 
   // Solo: Update field
-  const handleUpdateSoloField = (field: string, delta: number | boolean) => {
-    const current = activeChar?.soloAllocation || {
-      fumbleRecovery: false,
-      damageDeflection: 0,
-      initiativeReaction: 0,
-      precisionAttack: 0,
-      spotWeakness: 0,
-      threatDetection: 0
-    };
-    const updated = { ...current };
-    if (typeof delta === 'boolean') {
-      (updated as any)[field] = delta;
-    } else {
-      (updated as any)[field] = Math.max(0, ((updated as any)[field] || 0) + delta);
-    }
-    // Core p. 146: el total gastado no puede superar el rango de Combat Awareness.
-    if (!isValidSoloAllocation(updated, activeChar?.roleRank || 0)) return;
-    updateSoloAllocation(updated);
-  };
-
   // CEMK Canonical 4-Step Quickhacking Flow
   // Paso 1: Jack In (1 NET Action) vs Target WILL
   const handleJackInRoll = () => {
@@ -2975,165 +2497,15 @@ export const CombatHudView: React.FC = () => {
   const hasAnyInHandAttack = inHandWeapons.length > 0 || isBrawlingInHand || isMartialArtsInHand;
 
 
-  const getLeftColumnClass = () => {
-    if (leftColumnSpan === 5) return 'xl:col-span-5';
-    if (leftColumnSpan === 4) return 'xl:col-span-4';
-    return 'xl:col-span-3';
-  };
-
-  const getCenterColumnClass = () => {
-    if (isRightTrayCollapsed) {
-      if (leftColumnSpan === 5) return 'xl:col-span-6';
-      if (leftColumnSpan === 4) return 'xl:col-span-7';
-      return 'xl:col-span-8';
-    } else {
-      if (leftColumnSpan === 5) return 'xl:col-span-4';
-      if (leftColumnSpan === 4) return 'xl:col-span-5';
-      return 'xl:col-span-6';
-    }
-  };
-
-  const getLeftPanelStyle = (panelId: LeftPanelId, isAutoFullTriggered = false): React.CSSProperties | undefined => {
-    const mode = leftPanelSizeMode[panelId] || (isAutoFullTriggered ? 'auto_full' : 'normal');
-    if (mode === 'custom') {
-      const h = leftPanelCustomHeight[panelId] || 280;
-      return { maxHeight: `${h}px`, overflowY: 'auto' };
-    }
-    return undefined;
-  };
-
-  const getLeftPanelClass = (panelId: LeftPanelId, isAutoFullTriggered = false): string => {
-    const mode = leftPanelSizeMode[panelId] || (isAutoFullTriggered ? 'auto_full' : 'normal');
-    if (mode === 'compact') return 'max-h-[160px] overflow-y-auto pr-1';
-    if (mode === 'normal') return 'max-h-[280px] overflow-y-auto pr-1';
-    if (mode === 'large') return 'max-h-[480px] overflow-y-auto pr-1';
-    if (mode === 'auto_full') return 'max-h-none overflow-visible';
-    return 'pr-1';
-  };
-
-  const renderLeftPanelHeaderControls = (
-    panelId: LeftPanelId,
-    isAutoFullTriggered = false,
-    autoCount = 0
-  ) => {
-    const activeMode = leftPanelSizeMode[panelId] || (isAutoFullTriggered ? 'auto_full' : 'normal');
-    return (
-      <div className="flex items-center justify-between w-full gap-1.5" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center gap-1.5 shrink-0">
-          <span className="text-[9px] font-mono-code text-slate-400 uppercase tracking-wider">Espacio:</span>
-          {isAutoFullTriggered && (
-            <span className="text-[9px] font-mono-code font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0 animate-pulse">
-              🔓 Auto ({autoCount})
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-0.5 bg-[#141722] p-0.5 rounded border border-[#22283a]">
-          <button
-            type="button"
-            onClick={() => setLeftPanelMode(panelId, 'compact')}
-            className={`px-1.5 py-0.5 text-[9px] font-mono-code rounded transition-colors cursor-pointer ${
-              activeMode === 'compact' ? 'bg-cyan-500 text-black font-bold' : 'text-slate-400 hover:text-white'
-            }`}
-            title="Compacto (160px)"
-          >
-            S
-          </button>
-          <button
-            type="button"
-            onClick={() => setLeftPanelMode(panelId, 'normal')}
-            className={`px-1.5 py-0.5 text-[9px] font-mono-code rounded transition-colors cursor-pointer ${
-              activeMode === 'normal' ? 'bg-cyan-500 text-black font-bold' : 'text-slate-400 hover:text-white'
-            }`}
-            title="Normal (280px)"
-          >
-            M
-          </button>
-          <button
-            type="button"
-            onClick={() => setLeftPanelMode(panelId, 'large')}
-            className={`px-1.5 py-0.5 text-[9px] font-mono-code rounded transition-colors cursor-pointer ${
-              activeMode === 'large' ? 'bg-cyan-500 text-black font-bold' : 'text-slate-400 hover:text-white'
-            }`}
-            title="Grande (480px)"
-          >
-            L
-          </button>
-          <button
-            type="button"
-            onClick={() => setLeftPanelMode(panelId, 'auto_full')}
-            className={`px-1.5 py-0.5 text-[9px] font-mono-code rounded transition-colors cursor-pointer ${
-              activeMode === 'auto_full' ? 'bg-cyan-500 text-black font-bold' : 'text-slate-400 hover:text-white'
-            }`}
-            title="Todo (sin límite)"
-          >
-            ↕ Todo
-          </button>
-          <button
-            type="button"
-            onClick={() => adjustLeftPanelHeight(panelId, -40)}
-            className="px-1.5 py-0.5 text-[9px] font-mono-code text-slate-400 hover:text-white hover:bg-[#252c3e] rounded transition-colors cursor-pointer"
-            title="Reducir altura (-40px)"
-          >
-            -
-          </button>
-          <button
-            type="button"
-            onClick={() => adjustLeftPanelHeight(panelId, 40)}
-            className="px-1.5 py-0.5 text-[9px] font-mono-code text-slate-400 hover:text-white hover:bg-[#252c3e] rounded transition-colors cursor-pointer"
-            title="Aumentar altura (+40px)"
-          >
-            +
-          </button>
-        </div>
-      </div>
-    );
-  };
-
-  const renderLeftPanelResizeHandle = (panelId: LeftPanelId) => (
-    <div
-      onMouseDown={(e) => handleLeftPanelResizeMouseDown(e, panelId)}
-      className="w-full py-0.5 mt-2 flex items-center justify-center cursor-row-resize bg-[#141620] hover:bg-cyan-950/60 border-t border-[#232738] text-[9px] text-slate-500 hover:text-cyan-400 font-mono-code select-none transition-colors group"
-      title="Arrastrar verticalmente para ajustar la altura del panel"
-    >
-      <span className="opacity-60 group-hover:opacity-100 flex items-center gap-1">
-        ────── 📏 Redimensionar ──────
-      </span>
-    </div>
-  );
-
   // Renderizadores de Paneles Modulares y Reordenables
-  const renderLeftPanel = (id: LeftPanelId, index: number, where: 'column' | 'center' | 'preview' = 'column') => {
-    const isCollapsed = where === 'preview' ? false : !!collapsedBoxes[id];
-    const canMoveUp = where === 'column' && index > 0;
-    const canMoveDown = where === 'column' && index < leftSplit.column.length - 1;
-    // v5.9.0 (plan 23): desde la columna va a la bandeja; desde el centro vuelve a la columna. [Claude Code · 2026-10-30]
-    const leftTrayProps =
-      where === 'column'
-        ? { onSendToTray: () => setLeftPanelPlace(id, 'tray'), sendToTrayTitle: 'Mandar a la bandeja izquierda (ocultar de la columna)', sendToTrayIcon: '📥' }
-        : where === 'center'
-          ? { onSendToTray: () => setLeftPanelPlace(id, 'column'), sendToTrayTitle: 'Volver a la columna izquierda', sendToTrayIcon: '⬅️' }
-          : {};
-
+  const renderModule = (id: HudModuleId, isFloating = false) => {
     switch (id) {
       case 'vitals':
         return (
-          <CollapsibleHudCard
+          <HudCard
             key="vitals"
-            id="vitals"
-            title="BIOMONITOR & VITALES"
-            icon={<Activity className="w-4 h-4 text-[#dc2626]" />}
-            summary={`${activeChar?.currentHp ?? 0} / ${maxHp} HP${isSeriouslyWounded ? ' [GRAVE -2]' : ''}`}
-            isCollapsed={isCollapsed}
-            onToggleCollapse={() => toggleBoxCollapse('vitals')}
-            canMoveUp={canMoveUp}
-            canMoveDown={canMoveDown}
-            onMoveUp={() => moveLeftPanel('vitals', 'up')}
-            onMoveDown={() => moveLeftPanel('vitals', 'down')}
-            onDragStart={() => handleDragStart('left', 'vitals')}
-            onDragOver={(e) => handleDragOver(e, 'vitals')}
-            onDrop={() => handleDrop('left', 'vitals')}
-            {...leftTrayProps}
-            isDragOver={dragOverItem === 'vitals'}
+            {...cardProps('vitals')}
+            title="Vida"
             accentBorderClass={isSeriouslyWounded ? 'border-red-600/60 shadow-md shadow-red-950/40' : 'border-[#232736]'}
             headerRight={
               isSeriouslyWounded ? (
@@ -3142,9 +2514,8 @@ export const CombatHudView: React.FC = () => {
                 </span>
               ) : null
             }
-            subHeaderControls={renderLeftPanelHeaderControls('vitals', false, 0)}
           >
-            <div className={getLeftPanelClass('vitals')} style={getLeftPanelStyle('vitals')}>
+            <div>
               <div className="space-y-3">
                 {/* v5.2.0 (plan 20): condiciones activas; las pone el GM o el jugador. [Claude Code · 2026-10-28] */}
                 {activeChar && (activeChar.conditions ?? []).length > 0 && (
@@ -3360,11 +2731,9 @@ export const CombatHudView: React.FC = () => {
                   const totalGain = naturalHealingPerDay(effectiveBody, combatRestAntibodies || hasEnhancedAntibodies, combatRestCryotank) * combatRestDays;
 
                   return (
-                    <div className="mt-2.5 bg-[#141824] p-2.5 rounded-sm border border-[#232a3d] space-y-2">
+                    <details className="mt-2.5 bg-[#141824] p-2.5 rounded-sm border border-[#232a3d] space-y-2">
+                      <summary className="cursor-pointer text-sm text-white" title="Core p. 222">Descanso y curación</summary>
                       <div className="flex items-center justify-between">
-                        <span className="font-tech text-[11px] font-bold text-cyan-300 uppercase flex items-center gap-1.5">
-                          <Heart className="w-3.5 h-3.5 text-red-400" /> DESCANSO Y ASISTENCIA MÉDICA (CANON CORE p. 222)
-                        </span>
                         <div className="text-[10px] font-mono-code text-slate-400 flex items-center gap-1.5">
                           <span>BODY: <strong className="text-white">{effectiveBody}</strong></span>
                           <span>•</span>
@@ -3487,214 +2856,340 @@ export const CombatHudView: React.FC = () => {
                           ✓ {combatRestFeedback}
                         </div>
                       )}
-                    </div>
+                    </details>
                   );
                 })()}
               </div>
             </div>
-            {renderLeftPanelResizeHandle('vitals')}
 
-          </CollapsibleHudCard>
+          </HudCard>
         );
 
       case 'armor':
         return (
-          <CollapsibleHudCard
+          <HudCard
             key="armor"
-            id="armor"
-            title="MATRIZ DE BLINDAJE & IMPACTOS"
-            icon={<Shield className="w-4 h-4 text-[#38bdf8]" />}
-            summary={`Cab: ${activeChar?.headArmor?.currentSp ?? 0}/${activeChar?.headArmor?.maxSp ?? 0} | Tor: ${activeChar?.bodyArmor?.currentSp ?? 0}/${activeChar?.bodyArmor?.maxSp ?? 0} SP${shieldCover.active ? ` | Esc: ${shieldCover.currentSdp}/${shieldCover.maxSdp} SDP` : ''}`}
-            isCollapsed={isCollapsed}
-            onToggleCollapse={() => toggleBoxCollapse('armor')}
-            canMoveUp={canMoveUp}
-            canMoveDown={canMoveDown}
-            onMoveUp={() => moveLeftPanel('armor', 'up')}
-            onMoveDown={() => moveLeftPanel('armor', 'down')}
-            onDragStart={() => handleDragStart('left', 'armor')}
-            onDragOver={(e) => handleDragOver(e, 'armor')}
-            onDrop={() => handleDrop('left', 'armor')}
-            {...leftTrayProps}
-            isDragOver={dragOverItem === 'armor'}
-            subHeaderControls={renderLeftPanelHeaderControls('armor', false, 0)}
+            {...cardProps('armor')}
+            title="Armadura"
           >
-            <div className={getLeftPanelClass('armor')} style={getLeftPanelStyle('armor')}>
+            <div>
               <div className="space-y-3">
-                {/* BLINDAJE CORPORAL Y CABEZA (SP PLATES INTERACTIVAS) */}
-                <div className="grid grid-cols-1 gap-2.5 mb-1">
-                  {/* CABEZA */}
-                  <div className="bg-[#171923] p-2.5 rounded-sm border border-[#222636]">
-                    <div className="flex justify-between items-start mb-1.5">
-                      <div>
-                        <span className="text-[9px] font-mono-code text-[#64748b] block uppercase">CABEZA</span>
-                        <span className="font-tech text-xs font-bold text-white block truncate max-w-[120px]">
-                          {activeChar?.headArmor?.name ? itemName(nicknameKey.armor('head'), activeChar.headArmor.name) : 'Head'}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="text-right">
-                          <span className="font-tech text-xl font-bold text-[#38bdf8] leading-none">
-                            {activeChar?.headArmor?.currentSp ?? 0}
-                          </span>
-                          <span className="text-[9px] text-[#64748b] block font-mono-code">
-                            /{activeChar?.headArmor?.maxSp ?? 0} <TacticalTooltip term="SP">SP</TacticalTooltip>
-                          </span>
+                {/* [Claude Code · 2026-12-03] Primero lo que se toca peleando; placas y mejora Tech quedan plegadas. */}
+                <div className="grid grid-cols-1 @md:grid-cols-2 gap-2.5">
+                  {([['head', 'Cabeza', activeChar?.headArmor], ['body', 'Torso', activeChar?.bodyArmor]] as const).map(([loc, label, armor]) => {
+                    const sp = armor?.currentSp ?? 0;
+                    const maxSp = armor?.maxSp ?? 0;
+                    return (
+                      <div key={loc} className="bg-[#171923] p-3 rounded-sm border border-[#222636]">
+                        <div className="flex items-start justify-between gap-2">
+                          {armor?.name && <GearImage id={armorIdFromName(armor.name)} className="w-12 h-14" />}
+                          <div className="min-w-0 flex-1">
+                            <span className="block text-sm text-[#94a3b8]">{label}</span>
+                            <span className="block text-sm font-bold text-white break-words">{armor?.name ? itemName(nicknameKey.armor(loc), armor.name) : 'Sin armadura'}</span>
+                          </div>
+                          <div className="text-right whitespace-nowrap">
+                            <span className={`font-tech text-3xl font-bold leading-none ${sp < maxSp ? 'text-[#f59e0b]' : 'text-[#38bdf8]'}`}>{sp}</span>
+                            <span className="text-sm text-[#94a3b8]"> / {maxSp} <TacticalTooltip term="SP">SP</TacticalTooltip></span>
+                          </div>
                         </div>
-                        <div className="flex flex-col gap-1">
+                        <div className="my-2.5 h-1.5 bg-[#0c0d12]"><div className="h-full bg-[#38bdf8]" style={{ width: `${maxSp ? Math.min(100, (sp / maxSp) * 100) : 0}%` }} /></div>
+                        <div className="flex gap-2">
+                          <button type="button" onClick={() => ablateArmor(loc, 1)} disabled={sp === 0} title="Ablacionar 1 SP" className="flex-1 py-1.5 text-sm font-bold rounded-xs bg-[#dc2626]/20 hover:bg-[#dc2626] hover:text-white text-[#dc2626] border border-[#dc2626]/40 disabled:opacity-40 cursor-pointer">−1 SP</button>
+                          <button type="button" onClick={() => setArmorRepairTarget(loc)} disabled={!armor || sp >= maxSp} title="Cómo se repara (Core p.140) y reparar al máximo" className="flex-1 py-1.5 text-sm font-bold rounded-xs bg-[#222534] hover:bg-[#10b981] hover:text-white text-[#cbd5e1] border border-[#2c3246] disabled:opacity-40 cursor-pointer">Reparar</button>
+                        </div>
+                        <details className="mt-2">
+                          <summary className="text-sm text-[#94a3b8] cursor-pointer">Fijar SP y mejora Tech</summary>
+                          <div className="flex flex-wrap gap-1 mt-2">
+                            {Array.from({ length: Math.min(20, Math.max(maxSp, sp, 1)) }).map((_, i) => (
+                              <button key={i} type="button" onClick={() => setArmorSp(loc, i + 1)} title={`Fijar SP de ${label} en ${i + 1}`} className={`w-7 h-7 text-xs rounded-xs border cursor-pointer ${i < sp ? 'bg-[#1a1d28] border-[#38bdf8] text-white' : 'border-[#262c3e] text-[#94a3b8]'}`}>{i + 1}</button>
+                            ))}
+                          </div>
                           <button
                             type="button"
-                            onClick={() => ablateArmor('head', 1)}
-                            className="py-0.5 px-1.5 bg-[#dc2626]/20 hover:bg-[#dc2626] hover:text-white text-[#dc2626] border border-[#dc2626]/40 rounded-xs font-mono-code text-[10px] font-bold transition-all text-center cursor-pointer"
-                            title="Ablacionar 1 SP"
+                            onClick={() => applyTechUpgradeToArmor(loc, !armor?.techUpgradedSp, 0)}
+                            aria-pressed={!!armor?.techUpgradedSp}
+                            title="Mejora Tech Maker: +1 SP Máximo (Upgrade Expertise)"
+                            className={`mt-2 px-2.5 py-1 text-sm rounded-xs border cursor-pointer ${armor?.techUpgradedSp ? 'bg-amber-500 text-black border-amber-400 font-bold' : 'text-amber-300 border-amber-500/40'}`}
                           >
-                            -1 SP
+                            {armor?.techUpgradedSp ? 'Mejora Tech activa (+1 SP)' : 'Sumar mejora Tech (+1 SP)'}
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => setArmorRepairTarget('head')}
-                            className="py-0.5 px-1.5 bg-[#222534] hover:bg-[#10b981] hover:text-white text-[#94a3b8] border border-[#2c3246] rounded-xs font-mono-code text-[10px] font-bold transition-all text-center cursor-pointer"
-                            title="Cómo se repara (Core p.140) y reparar al máximo"
-                          >
-                            Reparar
-                          </button>
-                        </div>
+                        </details>
                       </div>
+                    );
+                  })}
+                </div>
+                {combatRepairFeedback && <p className="m-0 text-sm text-emerald-300">{combatRepairFeedback}</p>}
+                {armorRepairTarget && (
+                  <ArmorRepairDialog
+                    target={armorRepairTarget}
+                    onClose={() => setArmorRepairTarget(null)}
+                    onDone={(msg) => {
+                      setCombatRepairFeedback(msg);
+                      setTimeout(() => setCombatRepairFeedback(null), 3000);
+                    }}
+                  />
+                )}
+
+                {/* CALCULADORA TÁCTICA INTERACTIVA DE DAÑO, SP Y SDP */}
+                <div className="bg-[#121520] p-3 rounded-sm border border-[#262c40] mb-1 space-y-3">
+                  <div className="flex items-center justify-between border-b border-[#20273a] pb-2">
+                    <span className="font-tech text-xs font-bold text-white uppercase flex items-center gap-1.5">
+                      Me pegaron
+                    </span>
+                    {damageFeedback && (
+                      <span className="text-[10px] font-mono-code text-[#10b981] font-bold animate-fade-in">
+                        {damageFeedback}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 @md:grid-cols-2 gap-3">
+                  {/* Fila 1: Daño base con input numérico y ajuste fino */}
+                  <div>
+                    <div className="flex items-center justify-between text-[10px] font-mono-code text-slate-400 mb-1">
+                      <span>Daño que te hicieron:</span>
+                      <span className="text-white font-bold">{incomingDamageInput} pts</span>
                     </div>
-
-                    {/* Visual Plate Badges Grid for Head SP */}
-                    <div className="pt-2 border-t border-[#1f2332]">
-                      <div className="text-[9px] font-mono-code text-slate-400 mb-1 flex items-center justify-between">
-                        <span>Placas de Blindaje (Click para fijar SP):</span>
-                        <span>{activeChar?.headArmor?.currentSp ?? 0} / {activeChar?.headArmor?.maxSp ?? 0}</span>
-                      </div>
-                      <div className="flex flex-wrap gap-1">
-                        {Array.from({ length: Math.min(20, Math.max(activeChar?.headArmor?.maxSp ?? 0, activeChar?.headArmor?.currentSp ?? 0, 1)) }).map((_, i) => {
-                          const isIntact = i < (activeChar?.headArmor?.currentSp ?? 0);
-                          return (
-                            <button
-                              key={i}
-                              type="button"
-                              onClick={() => setArmorSp('head', i + 1)}
-                              className={`w-6 h-6 rounded-xs text-[10px] font-mono-code font-bold flex items-center justify-center transition-all cursor-pointer border ${
-                                isIntact
-                                  ? 'bg-cyan-950/60 border-cyan-500/60 text-cyan-300 hover:bg-cyan-900 shadow-xs'
-                                  : 'bg-[#181116] border-[#381a24] text-red-500/70 hover:bg-red-950/50'
-                              }`}
-                              title={`Fijar SP de Cabeza en ${i + 1} (${isIntact ? 'Intacta 🛡️' : 'Ablacionada 💥'})`}
-                            >
-                              {isIntact ? '🛡️' : '💥'}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      {/* Mejora Tech Maker +1 SP Cabeza */}
-                      <div className="mt-2 pt-1.5 border-t border-[#1e2333] flex items-center justify-between text-[10px]">
-                        <span className="text-slate-400">Mejora Tech:</span>
-                        <button
-                          type="button"
-                          onClick={() => applyTechUpgradeToArmor('head', !activeChar?.headArmor?.techUpgradedSp, 0)}
-                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors cursor-pointer ${
-                            activeChar?.headArmor?.techUpgradedSp
-                              ? 'bg-amber-500 text-black border-amber-400'
-                              : 'bg-[#121622] text-amber-300 border-amber-500/40 hover:bg-[#1a2030]'
-                          }`}
-                          title="Mejora Tech Maker: +1 SP Máximo (Upgrade Expertise)"
-                        >
-                          {activeChar?.headArmor?.techUpgradedSp ? '🛠️ +1 SP ACTIVO' : '🛠️ +1 SP Tech'}
-                        </button>
-                      </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setIncomingDamageInput(Math.max(0, incomingDamageInput - 1))}
+                        className="w-8 h-8 bg-[#181d2a] hover:bg-[#dc2626] text-white border border-[#283248] rounded flex items-center justify-center font-mono-code font-bold text-xs transition-colors cursor-pointer"
+                        title="Restar 1 punto de daño"
+                      >
+                        -1
+                      </button>
+                      <input
+                        type="number"
+                        min="0"
+                        max="200"
+                        value={incomingDamageInput}
+                        onChange={(e) => setIncomingDamageInput(Math.max(0, Math.min(200, parseInt(e.target.value) || 0)))}
+                        className="flex-1 bg-[#0a0c12] border border-[#2e374f] text-cyan-300 font-mono-code font-bold text-center py-1.5 rounded text-sm focus:outline-none focus:border-cyan-400"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setIncomingDamageInput(Math.min(200, incomingDamageInput + 1))}
+                        className="w-8 h-8 bg-[#181d2a] hover:bg-[#10b981] text-white border border-[#283248] rounded flex items-center justify-center font-mono-code font-bold text-xs transition-colors cursor-pointer"
+                        title="Sumar 1 punto de daño"
+                      >
+                        +1
+                      </button>
                     </div>
                   </div>
 
-                  {/* TORSO */}
-                  <div className="bg-[#171923] p-2.5 rounded-sm border border-[#222636]">
-                    <div className="flex justify-between items-start mb-1.5">
-                      <div>
-                        <span className="text-[9px] font-mono-code text-[#64748b] block uppercase">TORSO</span>
-                        <span className="font-tech text-xs font-bold text-white block truncate max-w-[120px]">
-                          {activeChar?.bodyArmor?.name ? itemName(nicknameKey.armor('body'), activeChar.bodyArmor.name) : 'Body'}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="text-right">
-                          <span className="font-tech text-xl font-bold text-[#38bdf8] leading-none">
-                            {activeChar?.bodyArmor?.currentSp ?? 0}
-                          </span>
-                          <span className="text-[9px] text-[#64748b] block font-mono-code">
-                            /{activeChar?.bodyArmor?.maxSp ?? 0} <TacticalTooltip term="SP">SP</TacticalTooltip>
-                          </span>
-                        </div>
-                        <div className="flex flex-col gap-1">
-                          <button
-                            type="button"
-                            onClick={() => ablateArmor('body', 1)}
-                            className="py-0.5 px-1.5 bg-[#dc2626]/20 hover:bg-[#dc2626] hover:text-white text-[#dc2626] border border-[#dc2626]/40 rounded-xs font-mono-code text-[10px] font-bold transition-all text-center cursor-pointer"
-                            title="Ablacionar 1 SP"
-                          >
-                            -1 SP
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setArmorRepairTarget('body')}
-                            className="py-0.5 px-1.5 bg-[#222534] hover:bg-[#10b981] hover:text-white text-[#94a3b8] border border-[#2c3246] rounded-xs font-mono-code text-[10px] font-bold transition-all text-center cursor-pointer"
-                            title="Cómo se repara (Core p.140) y reparar al máximo"
-                          >
-                            Reparar
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Visual Plate Badges Grid for Torso SP */}
-                    <div className="pt-2 border-t border-[#1f2332]">
-                      <div className="text-[9px] font-mono-code text-slate-400 mb-1 flex items-center justify-between">
-                        <span>Placas de Blindaje (Click para fijar SP):</span>
-                        <span>{activeChar?.bodyArmor?.currentSp ?? 0} / {activeChar?.bodyArmor?.maxSp ?? 0}</span>
-                      </div>
-                      <div className="flex flex-wrap gap-1">
-                        {Array.from({ length: Math.min(20, Math.max(activeChar?.bodyArmor?.maxSp ?? 0, activeChar?.bodyArmor?.currentSp ?? 0, 1)) }).map((_, i) => {
-                          const isIntact = i < (activeChar?.bodyArmor?.currentSp ?? 0);
-                          return (
-                            <button
-                              key={i}
-                              type="button"
-                              onClick={() => setArmorSp('body', i + 1)}
-                              className={`w-6 h-6 rounded-xs text-[10px] font-mono-code font-bold flex items-center justify-center transition-all cursor-pointer border ${
-                                isIntact
-                                  ? 'bg-cyan-950/60 border-cyan-500/60 text-cyan-300 hover:bg-cyan-900 shadow-xs'
-                                  : 'bg-[#181116] border-[#381a24] text-red-500/70 hover:bg-red-950/50'
-                              }`}
-                              title={`Fijar SP de Torso en ${i + 1} (${isIntact ? 'Intacta 🛡️' : 'Ablacionada 💥'})`}
-                            >
-                              {isIntact ? '🛡️' : '💥'}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      {/* Mejora Tech Maker +1 SP Torso */}
-                      <div className="mt-2 pt-1.5 border-t border-[#1e2333] flex items-center justify-between text-[10px]">
-                        <span className="text-slate-400">Mejora Tech:</span>
-                        <button
-                          type="button"
-                          onClick={() => applyTechUpgradeToArmor('body', !activeChar?.bodyArmor?.techUpgradedSp, 0)}
-                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors cursor-pointer ${
-                            activeChar?.bodyArmor?.techUpgradedSp
-                              ? 'bg-amber-500 text-black border-amber-400'
-                              : 'bg-[#121622] text-amber-300 border-amber-500/40 hover:bg-[#1a2030]'
-                          }`}
-                          title="Mejora Tech Maker: +1 SP Máximo (Upgrade Expertise)"
-                        >
-                          {activeChar?.bodyArmor?.techUpgradedSp ? '🛠️ +1 SP ACTIVO' : '🛠️ +1 SP Tech'}
-                        </button>
-                      </div>
+                  {/* Fila 2: Localización del Blanco */}
+                  <div>
+                    <div className="text-[10px] font-mono-code text-slate-400 mb-1">Dónde:</div>
+                    <div className="grid grid-cols-3 gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setCalcLocation('shield')}
+                        className={`py-1 rounded-xs text-[10px] font-tech font-bold uppercase transition-all cursor-pointer border ${
+                          calcLocation === 'shield'
+                            ? 'bg-amber-500 text-black border-amber-400'
+                            : 'bg-[#181d2a] text-slate-300 border-[#283248] hover:bg-[#22293b]'
+                        }`}
+                      >
+                        Cobertura
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCalcLocation('body')}
+                        className={`py-1 rounded-xs text-[10px] font-tech font-bold uppercase transition-all cursor-pointer border ${
+                          calcLocation === 'body'
+                            ? 'bg-cyan-500 text-black border-cyan-400'
+                            : 'bg-[#181d2a] text-slate-300 border-[#283248] hover:bg-[#22293b]'
+                        }`}
+                      >
+                        Torso
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCalcLocation('head')}
+                        className={`py-1 rounded-xs text-[10px] font-tech font-bold uppercase transition-all cursor-pointer border ${
+                          calcLocation === 'head'
+                            ? 'bg-red-500 text-white border-red-400'
+                            : 'bg-[#181d2a] text-slate-300 border-[#283248] hover:bg-[#22293b]'
+                        }`}
+                      >
+                        Cabeza ×2
+                      </button>
                     </div>
                   </div>
+
+                  </div>
+                  {/* Fila 3: Tipo de Ataque & Modificadores */}
+                  <div>
+                    <div className="text-[10px] font-mono-code text-slate-400 mb-1">Con qué:</div>
+                    <div className="grid grid-cols-2 @md:grid-cols-3 gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setCalcAttackType('standard')}
+                        className={`py-1 px-1 rounded-xs text-[9px] font-mono-code font-bold transition-all cursor-pointer border truncate ${
+                          calcAttackType === 'standard'
+                            ? 'bg-cyan-500 text-black border-cyan-400'
+                            : 'bg-[#181d2a] text-slate-300 border-[#283248] hover:bg-[#22293b]'
+                        }`}
+                        title="Estándar: 100% SP, -1 SP ablación si penetra"
+                      >
+                        Estándar (-1 SP)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCalcAttackType('ap')}
+                        className={`py-1 px-1 rounded-xs text-[9px] font-mono-code font-bold transition-all cursor-pointer border truncate ${
+                          calcAttackType === 'ap'
+                            ? 'bg-orange-500 text-black border-orange-400'
+                            : 'bg-[#181d2a] text-slate-300 border-[#283248] hover:bg-[#22293b]'
+                        }`}
+                        title="Perforante (AP): 100% SP, -2 SP ablación si penetra"
+                      >
+                        AP (-2 SP)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCalcAttackType('melee')}
+                        className={`py-1 px-1 rounded-xs text-[9px] font-mono-code font-bold transition-all cursor-pointer border truncate ${
+                          calcAttackType === 'melee'
+                            ? 'bg-purple-500 text-white border-purple-400'
+                            : 'bg-[#181d2a] text-slate-300 border-[#283248] hover:bg-[#22293b]'
+                        }`}
+                        title="Melee: Ignora 50% SP (redondeado hacia arriba)"
+                      >
+                        Melee (50% SP)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCalcAttackType('martial_arts')}
+                        className={`py-1 px-1 rounded-xs text-[9px] font-mono-code font-bold transition-all cursor-pointer border truncate ${
+                          calcAttackType === 'martial_arts'
+                            ? 'bg-purple-500 text-white border-purple-400'
+                            : 'bg-[#181d2a] text-slate-300 border-[#283248] hover:bg-[#22293b]'
+                        }`}
+                        title="Artes Marciales: Ignora 50% SP"
+                      >
+                        Artes Marc. (50%)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCalcAttackType('brawling')}
+                        className={`py-1 px-1 rounded-xs text-[9px] font-mono-code font-bold transition-all cursor-pointer border truncate ${
+                          calcAttackType === 'brawling'
+                            ? 'bg-blue-500 text-white border-blue-400'
+                            : 'bg-[#181d2a] text-slate-300 border-[#283248] hover:bg-[#22293b]'
+                        }`}
+                        title="Pelea callejera: 100% SP"
+                      >
+                        Brawling (100%)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCalcAttackType('direct')}
+                        className={`py-1 px-1 rounded-xs text-[9px] font-mono-code font-bold transition-all cursor-pointer border truncate ${
+                          calcAttackType === 'direct'
+                            ? 'bg-red-600 text-white border-red-500'
+                            : 'bg-[#181d2a] text-slate-300 border-[#283248] hover:bg-[#22293b]'
+                        }`}
+                        title="Directo: Ignora 100% del blindaje (0 SP)"
+                      >
+                        Directo (0 SP)
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Fila 4: Switches de Crítico y Pasaje de Exceso */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#1e2538] text-[10px] font-mono-code">
+                    <label className="flex items-center gap-1.5 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={calcIsCritical}
+                        onChange={(e) => setCalcIsCritical(e.target.checked)}
+                        className="rounded border-[#2e374f] text-cyan-500 focus:ring-0"
+                      />
+                      <span className={calcIsCritical ? 'text-red-400 font-bold' : 'text-slate-400'}>
+                        Crítico (+5 HP directo)
+                      </span>
+                    </label>
+                    <label className="flex items-center gap-1.5 cursor-pointer select-none" title="CEMK DLC 02 p.3: ignora la armadura de SP menor a 7">
+                      <input type="checkbox" checked={calcMonoEdge} onChange={(e) => setCalcMonoEdge(e.target.checked)} data-testid="calc-mono-edge" className="rounded border-[#2e374f] text-cyan-500 focus:ring-0" />
+                      <span className={calcMonoEdge ? 'text-cyan-300 font-bold' : 'text-slate-400'}>Monomolecular Edge (SP menor a 7 no cuenta)</span>
+                    </label>
+                    <label className="flex items-center gap-1.5 cursor-pointer select-none" title="CEMK DLC 02 p.3: +1 SP de ablación">
+                      <input type="checkbox" checked={calcThermal} onChange={(e) => setCalcThermal(e.target.checked)} className="rounded border-[#2e374f] text-cyan-500 focus:ring-0" />
+                      <span className={calcThermal ? 'text-cyan-300 font-bold' : 'text-slate-400'}>Thermal-Bladed (+1 ablación)</span>
+                    </label>
+
+                    {calcLocation === 'shield' && (
+                      <label className="flex items-center gap-1.5 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={calcPassExcess}
+                          onChange={(e) => setCalcPassExcess(e.target.checked)}
+                          className="rounded border-[#2e374f] text-amber-500 focus:ring-0"
+                        />
+                        <span className={calcPassExcess ? 'text-amber-400 font-bold' : 'text-slate-400'}>
+                          Pasar daño sobrante a Torso
+                        </span>
+                      </label>
+                    )}
+                  </div>
+
+                  {/* v5.27.0 [Claude Code · 2026-11-12]: ACPA del personaje, entrar y salir (IR5 pp.133-134) */}
+                  {activeChar?.acpaState && <AcpaPanel character={activeChar} compact />}
+
+                  {/* Live Real-time Preview Card */}
+                  <div className="bg-[#0b0e14] p-2.5 rounded border border-[#1f2638] space-y-1.5 font-mono-code text-xs">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-white border-b border-[#1b2132] pb-1">
+                      <span className="text-cyan-400 uppercase">Qué pasa:</span>
+                      <span className="text-amber-300">
+                        {calcLocation === 'shield'
+                          ? `SDP -${calcShieldLoss} | HP -${calcExcessHpLoss}`
+                          : `SP -${calcSpAblation} | HP -${calcHpLoss}`}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 text-[10px] text-slate-300">
+                      <div>
+                        <span className="text-slate-500 block">Blindaje/SDP:</span>
+                        {calcLocation === 'shield' ? (
+                          <span className="font-bold text-amber-400">{shieldCover.currentSdp} → {calcNewShieldSdp} SDP</span>
+                        ) : (
+                          <span className="font-bold text-cyan-300">SP Efec: {calcEffectiveSp} (-{calcSpAblation} SP)</span>
+                        )}
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block">Penetrante:</span>
+                        <span className="font-bold text-white">
+                          {calcLocation === 'shield' ? (calcPassExcess ? `${calcExcessDamage} pts` : '0 (Escudo)') : `${calcPenetratingDamage} pts`}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block">Daño a HP:</span>
+                        <span className={`font-bold ${(calcLocation === 'shield' ? calcExcessHpLoss : calcHpLoss) > 0 ? 'text-red-400' : 'text-slate-400'}`}>
+                          -{calcLocation === 'shield' ? calcExcessHpLoss : calcHpLoss} HP
+                        </span>
+                      </div>
+                    </div>
+
+                    <p className="text-[10px] text-slate-400 leading-tight pt-1 border-t border-[#1b2132]">
+                      {calcExplanation}
+                    </p>
+                  </div>
+
+                  {/* 1-Click Execution Button */}
+                  <button
+                    type="button"
+                    onClick={handleApplyCalculatedDamage}
+                    className="w-full py-2.5 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-tech font-bold text-base rounded-xs cursor-pointer"
+                  >
+                    <span>Aplicar el golpe</span>
+                  </button>
                 </div>
 
                 {/* ESCUDO / COBERTURA SDP TRACKER */}
-                <div className="bg-[#141724] p-3 rounded-sm border border-[#252c42] mb-1 space-y-2.5">
+                <details open={shieldCover.active} className="bg-[#141724] p-3 rounded-sm border border-[#252c42] space-y-2.5">
+                  <summary className="text-sm font-bold text-white cursor-pointer">Escudo o cobertura: {shieldCover.active ? `${shieldCover.currentSdp}/${shieldCover.maxSdp} HP` : 'sin usar'}</summary>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
                       <span className="text-base">🔰</span>
@@ -3799,7 +3294,7 @@ export const CombatHudView: React.FC = () => {
                             }`}
                             title={`Fijar SDP en ${i + 1} (${isIntact ? 'Intacto 🔰' : 'Destruido 💥'})`}
                           >
-                            {isIntact ? '🔰' : '💥'}
+                            {i + 1}
                           </button>
                         );
                       })}
@@ -3844,262 +3339,7 @@ export const CombatHudView: React.FC = () => {
                       </button>
                     </div>
                   </div>
-                </div>
-
-                {/* CALCULADORA TÁCTICA INTERACTIVA DE DAÑO, SP Y SDP */}
-                <div className="bg-[#121520] p-3 rounded-sm border border-[#262c40] mb-1 space-y-3">
-                  <div className="flex items-center justify-between border-b border-[#20273a] pb-2">
-                    <span className="font-tech text-xs font-bold text-white uppercase flex items-center gap-1.5">
-                      <Shield className="w-3.5 h-3.5 text-[#f59e0b]" /> CALCULADORA TÁCTICA DE IMPACTOS
-                    </span>
-                    {damageFeedback && (
-                      <span className="text-[10px] font-mono-code text-[#10b981] font-bold animate-fade-in">
-                        {damageFeedback}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Fila 1: Daño base con input numérico y ajuste fino */}
-                  <div>
-                    <div className="flex items-center justify-between text-[10px] font-mono-code text-slate-400 mb-1">
-                      <span>Daño Bruto Entrante:</span>
-                      <span className="text-white font-bold">{incomingDamageInput} pts</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setIncomingDamageInput(Math.max(0, incomingDamageInput - 1))}
-                        className="w-8 h-8 bg-[#181d2a] hover:bg-[#dc2626] text-white border border-[#283248] rounded flex items-center justify-center font-mono-code font-bold text-xs transition-colors cursor-pointer"
-                        title="Restar 1 punto de daño"
-                      >
-                        -1
-                      </button>
-                      <input
-                        type="number"
-                        min="0"
-                        max="200"
-                        value={incomingDamageInput}
-                        onChange={(e) => setIncomingDamageInput(Math.max(0, Math.min(200, parseInt(e.target.value) || 0)))}
-                        className="flex-1 bg-[#0a0c12] border border-[#2e374f] text-cyan-300 font-mono-code font-bold text-center py-1.5 rounded text-sm focus:outline-none focus:border-cyan-400"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setIncomingDamageInput(Math.min(200, incomingDamageInput + 1))}
-                        className="w-8 h-8 bg-[#181d2a] hover:bg-[#10b981] text-white border border-[#283248] rounded flex items-center justify-center font-mono-code font-bold text-xs transition-colors cursor-pointer"
-                        title="Sumar 1 punto de daño"
-                      >
-                        +1
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Fila 2: Localización del Blanco */}
-                  <div>
-                    <div className="text-[10px] font-mono-code text-slate-400 mb-1">Localización del Blanco:</div>
-                    <div className="grid grid-cols-3 gap-1">
-                      <button
-                        type="button"
-                        onClick={() => setCalcLocation('shield')}
-                        className={`py-1 rounded-xs text-[10px] font-tech font-bold uppercase transition-all cursor-pointer border ${
-                          calcLocation === 'shield'
-                            ? 'bg-amber-500 text-black border-amber-400'
-                            : 'bg-[#181d2a] text-slate-300 border-[#283248] hover:bg-[#22293b]'
-                        }`}
-                      >
-                        🛡️ Escudo / Cob
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setCalcLocation('body')}
-                        className={`py-1 rounded-xs text-[10px] font-tech font-bold uppercase transition-all cursor-pointer border ${
-                          calcLocation === 'body'
-                            ? 'bg-cyan-500 text-black border-cyan-400'
-                            : 'bg-[#181d2a] text-slate-300 border-[#283248] hover:bg-[#22293b]'
-                        }`}
-                      >
-                        🎽 Torso
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setCalcLocation('head')}
-                        className={`py-1 rounded-xs text-[10px] font-tech font-bold uppercase transition-all cursor-pointer border ${
-                          calcLocation === 'head'
-                            ? 'bg-red-500 text-white border-red-400'
-                            : 'bg-[#181d2a] text-slate-300 border-[#283248] hover:bg-[#22293b]'
-                        }`}
-                      >
-                        🎯 Cabeza (×2)
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Fila 3: Tipo de Ataque & Modificadores */}
-                  <div>
-                    <div className="text-[10px] font-mono-code text-slate-400 mb-1">Tipo de Ataque / Munición:</div>
-                    <div className="grid grid-cols-3 gap-1">
-                      <button
-                        type="button"
-                        onClick={() => setCalcAttackType('standard')}
-                        className={`py-1 px-1 rounded-xs text-[9px] font-mono-code font-bold transition-all cursor-pointer border truncate ${
-                          calcAttackType === 'standard'
-                            ? 'bg-cyan-500 text-black border-cyan-400'
-                            : 'bg-[#181d2a] text-slate-300 border-[#283248] hover:bg-[#22293b]'
-                        }`}
-                        title="Estándar: 100% SP, -1 SP ablación si penetra"
-                      >
-                        Estándar (-1 SP)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setCalcAttackType('ap')}
-                        className={`py-1 px-1 rounded-xs text-[9px] font-mono-code font-bold transition-all cursor-pointer border truncate ${
-                          calcAttackType === 'ap'
-                            ? 'bg-orange-500 text-black border-orange-400'
-                            : 'bg-[#181d2a] text-slate-300 border-[#283248] hover:bg-[#22293b]'
-                        }`}
-                        title="Perforante (AP): 100% SP, -2 SP ablación si penetra"
-                      >
-                        AP (-2 SP)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setCalcAttackType('melee')}
-                        className={`py-1 px-1 rounded-xs text-[9px] font-mono-code font-bold transition-all cursor-pointer border truncate ${
-                          calcAttackType === 'melee'
-                            ? 'bg-purple-500 text-white border-purple-400'
-                            : 'bg-[#181d2a] text-slate-300 border-[#283248] hover:bg-[#22293b]'
-                        }`}
-                        title="Melee: Ignora 50% SP (redondeado hacia arriba)"
-                      >
-                        Melee (50% SP)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setCalcAttackType('martial_arts')}
-                        className={`py-1 px-1 rounded-xs text-[9px] font-mono-code font-bold transition-all cursor-pointer border truncate ${
-                          calcAttackType === 'martial_arts'
-                            ? 'bg-purple-500 text-white border-purple-400'
-                            : 'bg-[#181d2a] text-slate-300 border-[#283248] hover:bg-[#22293b]'
-                        }`}
-                        title="Artes Marciales: Ignora 50% SP"
-                      >
-                        Artes Marc. (50%)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setCalcAttackType('brawling')}
-                        className={`py-1 px-1 rounded-xs text-[9px] font-mono-code font-bold transition-all cursor-pointer border truncate ${
-                          calcAttackType === 'brawling'
-                            ? 'bg-blue-500 text-white border-blue-400'
-                            : 'bg-[#181d2a] text-slate-300 border-[#283248] hover:bg-[#22293b]'
-                        }`}
-                        title="Pelea callejera: 100% SP"
-                      >
-                        Brawling (100%)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setCalcAttackType('direct')}
-                        className={`py-1 px-1 rounded-xs text-[9px] font-mono-code font-bold transition-all cursor-pointer border truncate ${
-                          calcAttackType === 'direct'
-                            ? 'bg-red-600 text-white border-red-500'
-                            : 'bg-[#181d2a] text-slate-300 border-[#283248] hover:bg-[#22293b]'
-                        }`}
-                        title="Directo: Ignora 100% del blindaje (0 SP)"
-                      >
-                        Directo (0 SP)
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Fila 4: Switches de Crítico y Pasaje de Exceso */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#1e2538] text-[10px] font-mono-code">
-                    <label className="flex items-center gap-1.5 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={calcIsCritical}
-                        onChange={(e) => setCalcIsCritical(e.target.checked)}
-                        className="rounded border-[#2e374f] text-cyan-500 focus:ring-0"
-                      />
-                      <span className={calcIsCritical ? 'text-red-400 font-bold' : 'text-slate-400'}>
-                        💥 Impacto Crítico (+5 HP directo)
-                      </span>
-                    </label>
-                    <label className="flex items-center gap-1.5 cursor-pointer select-none" title="CEMK DLC 02 p.3: ignora la armadura de SP menor a 7">
-                      <input type="checkbox" checked={calcMonoEdge} onChange={(e) => setCalcMonoEdge(e.target.checked)} data-testid="calc-mono-edge" className="rounded border-[#2e374f] text-cyan-500 focus:ring-0" />
-                      <span className={calcMonoEdge ? 'text-cyan-300 font-bold' : 'text-slate-400'}>Monomolecular Edge (SP menor a 7 no cuenta)</span>
-                    </label>
-                    <label className="flex items-center gap-1.5 cursor-pointer select-none" title="CEMK DLC 02 p.3: +1 SP de ablación">
-                      <input type="checkbox" checked={calcThermal} onChange={(e) => setCalcThermal(e.target.checked)} className="rounded border-[#2e374f] text-cyan-500 focus:ring-0" />
-                      <span className={calcThermal ? 'text-cyan-300 font-bold' : 'text-slate-400'}>Thermal-Bladed (+1 ablación)</span>
-                    </label>
-
-                    {calcLocation === 'shield' && (
-                      <label className="flex items-center gap-1.5 cursor-pointer select-none">
-                        <input
-                          type="checkbox"
-                          checked={calcPassExcess}
-                          onChange={(e) => setCalcPassExcess(e.target.checked)}
-                          className="rounded border-[#2e374f] text-amber-500 focus:ring-0"
-                        />
-                        <span className={calcPassExcess ? 'text-amber-400 font-bold' : 'text-slate-400'}>
-                          Pasar daño sobrante a Torso
-                        </span>
-                      </label>
-                    )}
-                  </div>
-
-                  {/* v5.27.0 [Claude Code · 2026-11-12]: ACPA del personaje, entrar y salir (IR5 pp.133-134) */}
-                  {activeChar?.acpaState && <AcpaPanel character={activeChar} compact />}
-
-                  {/* Live Real-time Preview Card */}
-                  <div className="bg-[#0b0e14] p-2.5 rounded border border-[#1f2638] space-y-1.5 font-mono-code text-xs">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-white border-b border-[#1b2132] pb-1">
-                      <span className="text-cyan-400 uppercase">Previsualización de Impacto:</span>
-                      <span className="text-amber-300">
-                        {calcLocation === 'shield'
-                          ? `SDP -${calcShieldLoss} | HP -${calcExcessHpLoss}`
-                          : `SP -${calcSpAblation} | HP -${calcHpLoss}`}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-2 text-[10px] text-slate-300">
-                      <div>
-                        <span className="text-slate-500 block">Blindaje/SDP:</span>
-                        {calcLocation === 'shield' ? (
-                          <span className="font-bold text-amber-400">{shieldCover.currentSdp} → {calcNewShieldSdp} SDP</span>
-                        ) : (
-                          <span className="font-bold text-cyan-300">SP Efec: {calcEffectiveSp} (-{calcSpAblation} SP)</span>
-                        )}
-                      </div>
-                      <div>
-                        <span className="text-slate-500 block">Penetrante:</span>
-                        <span className="font-bold text-white">
-                          {calcLocation === 'shield' ? (calcPassExcess ? `${calcExcessDamage} pts` : '0 (Escudo)') : `${calcPenetratingDamage} pts`}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-slate-500 block">Daño a HP:</span>
-                        <span className={`font-bold ${(calcLocation === 'shield' ? calcExcessHpLoss : calcHpLoss) > 0 ? 'text-red-400' : 'text-slate-400'}`}>
-                          -{calcLocation === 'shield' ? calcExcessHpLoss : calcHpLoss} HP
-                        </span>
-                      </div>
-                    </div>
-
-                    <p className="text-[10px] text-slate-400 leading-tight pt-1 border-t border-[#1b2132]">
-                      {calcExplanation}
-                    </p>
-                  </div>
-
-                  {/* 1-Click Execution Button */}
-                  <button
-                    type="button"
-                    onClick={handleApplyCalculatedDamage}
-                    className="w-full py-2 bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white font-tech font-bold text-xs uppercase tracking-wider rounded-xs shadow-md transition-all active:scale-98 cursor-pointer flex items-center justify-center gap-1.5"
-                  >
-                    <span>💥 APLICAR IMPACTO (BAJAR SDP / SP / HP)</span>
-                  </button>
-                </div>
+                </details>
 
                 {/* ACORDEÓN DE REGLAS OFICIALES CP RED */}
                 <div className="border border-[#262c3e] rounded-sm bg-[#131622] overflow-hidden">
@@ -4110,7 +3350,7 @@ export const CombatHudView: React.FC = () => {
                   >
                     <span className="font-tech text-[10px] font-bold text-cyan-300 flex items-center gap-1.5 uppercase">
                       <BookOpen className="w-3.5 h-3.5 text-cyan-400" />
-                      ¿CUÁNDO BAJA EL SP Y EL SDP? (REGLAS OFICIALES)
+                      ¿Cuándo bajan el SP y la cobertura?
                     </span>
                     <span className="text-slate-400 text-xs font-mono-code font-bold">
                       {showArmorRulesGuide ? '▲ Cerrar' : '▼ Leer Reglas'}
@@ -4146,81 +3386,17 @@ export const CombatHudView: React.FC = () => {
                   )}
                 </div>
 
-                {/* Barra Táctica de Reparación Rápida de Armaduras */}
-                <div className="bg-[#121622] p-2.5 rounded border border-[#21293e] space-y-2 mt-2">
-                  <div className="flex items-center justify-between text-[10px] font-mono-code">
-                    <span className="font-tech text-xs font-bold text-amber-300 uppercase flex items-center gap-1">
-                      <Shield className="w-3.5 h-3.5 text-amber-400" /> TALLER RÁPIDO DE REPARACIÓN DE BLINDAJE
-                    </span>
-                    <span className="text-slate-400">Core p. 140</span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-1.5 text-[10px] font-mono-code">
-                    <button
-                      type="button"
-                      disabled={!activeChar?.headArmor || activeChar.headArmor.currentSp >= activeChar.headArmor.maxSp}
-                      onClick={() => setArmorRepairTarget('head')}
-                      className="py-1 px-1.5 bg-[#1b2234] hover:bg-amber-500 hover:text-black disabled:opacity-40 disabled:cursor-not-allowed text-amber-300 border border-amber-500/30 rounded font-bold transition-all cursor-pointer truncate"
-                    >
-                      🛡️ Reparar Cabeza
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!activeChar?.bodyArmor || activeChar.bodyArmor.currentSp >= activeChar.bodyArmor.maxSp}
-                      onClick={() => setArmorRepairTarget('body')}
-                      className="py-1 px-1.5 bg-[#1b2234] hover:bg-amber-500 hover:text-black disabled:opacity-40 disabled:cursor-not-allowed text-amber-300 border border-amber-500/30 rounded font-bold transition-all cursor-pointer truncate"
-                    >
-                      🛡️ Reparar Torso
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setArmorRepairTarget('both')}
-                      className="py-1 px-1.5 bg-[#18261e] hover:bg-emerald-600 hover:text-white text-emerald-400 border border-emerald-500/40 rounded font-bold transition-all cursor-pointer truncate"
-                    >
-                      🛡️ Reparar Todo
-                    </button>
-                  </div>
-                  {combatRepairFeedback && (
-                    <div className="text-[10px] font-mono-code text-emerald-300 bg-emerald-950/60 p-1 rounded border border-emerald-500/40">
-                      ✓ {combatRepairFeedback}
-                    </div>
-                  )}
-                  {armorRepairTarget && (
-                    <ArmorRepairDialog
-                      target={armorRepairTarget}
-                      onClose={() => setArmorRepairTarget(null)}
-                      onDone={(msg) => {
-                        setCombatRepairFeedback(msg);
-                        setTimeout(() => setCombatRepairFeedback(null), 3000);
-                      }}
-                    />
-                  )}
-                </div>
               </div>
             </div>
-            {renderLeftPanelResizeHandle('armor')}
-
-          </CollapsibleHudCard>
+          </HudCard>
         );
 
       case 'luck':
         return (
-          <CollapsibleHudCard
+          <HudCard
             key="luck"
-            id="luck"
-            title="SUERTE (LUCK)"
-            icon={<Sparkles className="w-3.5 h-3.5 text-[#f59e0b]" />}
-            summary={`${activeChar?.currentLuck ?? 0} / ${activeChar?.stats?.LUCK ?? 0} pts (+${luckToSpendOnNextRoll})`}
-            isCollapsed={isCollapsed}
-            onToggleCollapse={() => toggleBoxCollapse('luck')}
-            canMoveUp={canMoveUp}
-            canMoveDown={canMoveDown}
-            onMoveUp={() => moveLeftPanel('luck', 'up')}
-            onMoveDown={() => moveLeftPanel('luck', 'down')}
-            onDragStart={() => handleDragStart('left', 'luck')}
-            onDragOver={(e) => handleDragOver(e, 'luck')}
-            onDrop={() => handleDrop('left', 'luck')}
-            {...leftTrayProps}
-            isDragOver={dragOverItem === 'luck'}
+            {...cardProps('luck')}
+            title="Suerte"
             headerRight={
               <button
                 type="button"
@@ -4231,9 +3407,8 @@ export const CombatHudView: React.FC = () => {
                 <RefreshCw className="w-2.5 h-2.5" /> Restaurar
               </button>
             }
-            subHeaderControls={renderLeftPanelHeaderControls('luck', false, 0)}
           >
-            <div className={getLeftPanelClass('luck')} style={getLeftPanelStyle('luck')}>
+            <div>
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-1.5 mb-2.5 bg-[#171923] p-2 rounded border border-[#222636]">
                   {Array.from({ length: activeChar?.stats?.LUCK ?? 6 }).map((_, i) => (
@@ -4284,34 +3459,17 @@ export const CombatHudView: React.FC = () => {
                 <FlashOfLuckPanel />
               </div>
             </div>
-            {renderLeftPanelResizeHandle('luck')}
 
-          </CollapsibleHudCard>
+          </HudCard>
         );
 
       case 'injuries': {
         const injuriesCount = activeChar?.activeInjuries?.length ?? 0;
-        // v5.9.1: el resumen del panel recuerda el negativo a todas las acciones. [Claude Code · 2026-10-30]
-        const injuryAllActions = summarizeInjuryPenalties(activeChar?.activeInjuries).allActions;
-        const isInjuriesAutoFull = injuriesCount > 3 && leftPanelSizeMode['injuries'] !== 'compact';
         return (
-          <CollapsibleHudCard
+          <HudCard
             key="injuries"
-            id="injuries"
-            title={`HERIDAS CRÍTICAS (${injuriesCount})`}
-            icon={<Skull className="w-3.5 h-3.5 text-[#dc2626]" />}
-            summary={`${injuriesCount} herida(s) activa(s)${injuryAllActions > 0 ? ` · −${injuryAllActions} a todo` : ''}`}
-            isCollapsed={isCollapsed}
-            onToggleCollapse={() => toggleBoxCollapse('injuries')}
-            canMoveUp={canMoveUp}
-            canMoveDown={canMoveDown}
-            onMoveUp={() => moveLeftPanel('injuries', 'up')}
-            onMoveDown={() => moveLeftPanel('injuries', 'down')}
-            onDragStart={() => handleDragStart('left', 'injuries')}
-            onDragOver={(e) => handleDragOver(e, 'injuries')}
-            onDrop={() => handleDrop('left', 'injuries')}
-            {...leftTrayProps}
-            isDragOver={dragOverItem === 'injuries'}
+            {...cardProps('injuries')}
+            title="Heridas críticas"
             headerRight={
               <div className="flex gap-1 mr-1" onClick={(e) => e.stopPropagation()}>
                 <button
@@ -4330,9 +3488,8 @@ export const CombatHudView: React.FC = () => {
                 </button>
               </div>
             }
-            subHeaderControls={renderLeftPanelHeaderControls('injuries', isInjuriesAutoFull, injuriesCount)}
           >
-            <div className={getLeftPanelClass('injuries', isInjuriesAutoFull)} style={getLeftPanelStyle('injuries', isInjuriesAutoFull)}>
+            <div>
               <InjuryPenaltyReminder injuries={activeChar?.activeInjuries} />
               {injuriesCount === 0 ? (
                 <div className="text-center py-3 text-[#64748b] font-mono-code text-[11px] bg-[#171923] rounded border border-[#222636]">
@@ -4407,15 +3564,13 @@ export const CombatHudView: React.FC = () => {
                 </details>
               </div>
             </div>
-            {renderLeftPanelResizeHandle('injuries')}
 
-          </CollapsibleHudCard>
+          </HudCard>
         );
       }
 
       case 'cyberware': {
         const cyberwareCount = installedCyberware.length;
-        const isCyberwareAutoFull = cyberwareCount > 3 && leftPanelSizeMode['cyberware'] !== 'compact';
         const empDisabledCount = (activeChar?.empDisabledCyberwareIds || []).length;
 
         const handleEmpResistanceRoll = () => {
@@ -4451,36 +3606,22 @@ export const CombatHudView: React.FC = () => {
         };
 
         return (
-          <CollapsibleHudCard
+          <HudCard
             key="cyberware"
-            id="cyberware"
-            title={`CIBERIMPLANTES (${cyberwareCount})`}
-            icon={<Zap className="w-3.5 h-3.5 text-[#a855f7]" />}
-            summary={`${cyberwareCount} implante(s) instalados${empDisabledCount > 0 ? ` | ⚡ ${empDisabledCount} OFF` : ''}`}
-            isCollapsed={isCollapsed}
-            onToggleCollapse={() => toggleBoxCollapse('cyberware')}
-            canMoveUp={canMoveUp}
-            canMoveDown={canMoveDown}
-            onMoveUp={() => moveLeftPanel('cyberware', 'up')}
-            onMoveDown={() => moveLeftPanel('cyberware', 'down')}
-            onDragStart={() => handleDragStart('left', 'cyberware')}
-            onDragOver={(e) => handleDragOver(e, 'cyberware')}
-            onDrop={() => handleDrop('left', 'cyberware')}
-            {...leftTrayProps}
-            isDragOver={dragOverItem === 'cyberware'}
-            subHeaderControls={renderLeftPanelHeaderControls('cyberware', isCyberwareAutoFull, cyberwareCount)}
+            {...cardProps('cyberware')}
+            title="Cyberware"
           >
-            <div className={getLeftPanelClass('cyberware', isCyberwareAutoFull)} style={getLeftPanelStyle('cyberware', isCyberwareAutoFull)}>
+            <div>
               {/* Barra de Gestión de EMP y Averías */}
               <div className="p-2 bg-[#10121c] rounded border border-[#21273c] space-y-2 mb-2">
                 <div className="flex items-center justify-between flex-wrap gap-1.5">
                   <div className="flex items-center gap-1.5">
                     <span className="font-tech text-xs font-bold text-purple-300 uppercase flex items-center gap-1">
-                      <Zap className="w-3.5 h-3.5 text-purple-400" /> RESISTENCIA A EMP (DV 15)
+                      Resistir un EMP (DV 15)
                     </span>
                     {empDisabledCount > 0 && (
                       <span className="text-[9px] font-mono-code px-1.5 py-0.2 rounded bg-red-950/80 text-red-400 border border-red-500/50 font-bold animate-pulse">
-                        ⚡ {empDisabledCount} APAGADOS
+                        {empDisabledCount} apagados
                       </span>
                     )}
                   </div>
@@ -4493,7 +3634,7 @@ export const CombatHudView: React.FC = () => {
                       title="Chequeo canónico de resistencia contra pulsos EMP (TECH + Cybertech + 1d10 vs DV 15)"
                     >
                       <Dices className="w-3 h-3" />
-                      <span>Tirada vs DV 15</span>
+                      <span>Tirar</span>
                     </button>
 
                     {empDisabledCount > 0 && (
@@ -4503,7 +3644,7 @@ export const CombatHudView: React.FC = () => {
                         className="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold bg-[#15241d] hover:bg-emerald-600 hover:text-white text-emerald-400 border border-emerald-500/40 transition-colors cursor-pointer"
                         title="Reiniciar todo el ciberware apagado y restaurar energía"
                       >
-                        🔄 Reiniciar Todo
+                        Encender todo
                       </button>
                     )}
                   </div>
@@ -4521,22 +3662,24 @@ export const CombatHudView: React.FC = () => {
                   Sin ciberimplantes registrados en este personaje.
                 </div>
               ) : (
-                <div className="space-y-1.5">
+                <div className="grid grid-cols-1 @lg:grid-cols-2 gap-2">
                   {installedCyberware.map((c: any) => {
                     const isEmpDisabled = (activeChar?.empDisabledCyberwareIds || []).includes(c.id);
 
                     return (
                       <div
                         key={c.id}
-                        className={`p-2 rounded-xs font-mono-code text-[11px] border transition-all ${
+                        className={`flex items-start gap-2.5 p-2 rounded-xs font-mono-code text-[11px] border transition-all ${
                           isEmpDisabled
                             ? 'bg-[#1b1014] border-red-500/70 shadow-xs'
                             : 'bg-[#171923] border-[#222636]'
                         }`}
                       >
-                        <div className="flex items-center justify-between font-bold text-white mb-0.5 gap-2">
+                        <CyberwareIcon item={c} className={`w-12 h-12 ${isEmpDisabled ? 'grayscale opacity-50' : ''}`} />
+                        <div className="flex-1 min-w-0">
+                        <div className="flex flex-wrap items-center justify-between font-bold text-white mb-0.5 gap-x-2 gap-y-1">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <span className={isEmpDisabled ? 'text-red-400 line-through truncate' : 'text-[#a855f7] truncate'}>
+                            <span className={isEmpDisabled ? 'text-sm text-red-400 line-through' : 'text-sm text-white'}>
                               {itemName(nicknameKey.cyberware(c.id), c.name)}
                             </span>
                             {isEmpDisabled && (
@@ -4563,51 +3706,36 @@ export const CombatHudView: React.FC = () => {
                               }`}
                               title={isEmpDisabled ? 'Ciberware apagado. Clic para reactivar.' : 'Simular apagado por EMP o Quickhack'}
                             >
-                              {isEmpDisabled ? '⚡ OFF' : '🟢 ON'}
+                              {isEmpDisabled ? 'Apagado' : 'Encendido'}
                             </button>
                           </div>
                         </div>
 
                         {c.description && (
-                          <p className="text-[10px] text-[#94a3b8] leading-tight line-clamp-2">
+                          <p className="text-xs text-[#94a3b8] leading-snug line-clamp-3" title={c.description}>
                             {c.description}
                           </p>
                         )}
+                        </div>
                       </div>
                     );
                   })}
                 </div>
               )}
             </div>
-            {renderLeftPanelResizeHandle('cyberware')}
-          </CollapsibleHudCard>
+          </HudCard>
         );
       }
 
       case 'consumables': {
         const drugsCount = (activeChar?.activeDrugs || []).length;
-        const isConsumablesAutoFull = drugsCount > 3 && leftPanelSizeMode['consumables'] !== 'compact';
         return (
-          <CollapsibleHudCard
+          <HudCard
             key="consumables"
-            id="consumables"
-            title={`DROGAS EN SANGRE (${drugsCount})`}
-            icon={<Pill className="w-3.5 h-3.5 text-[#ec4899]" />}
-            summary={`${drugsCount} droga(s) activa(s)`}
-            isCollapsed={isCollapsed}
-            onToggleCollapse={() => toggleBoxCollapse('consumables')}
-            canMoveUp={canMoveUp}
-            canMoveDown={canMoveDown}
-            onMoveUp={() => moveLeftPanel('consumables', 'up')}
-            onMoveDown={() => moveLeftPanel('consumables', 'down')}
-            onDragStart={() => handleDragStart('left', 'consumables')}
-            onDragOver={(e) => handleDragOver(e, 'consumables')}
-            onDrop={() => handleDrop('left', 'consumables')}
-            {...leftTrayProps}
-            isDragOver={dragOverItem === 'consumables'}
-            subHeaderControls={renderLeftPanelHeaderControls('consumables', isConsumablesAutoFull, drugsCount)}
+            {...cardProps('consumables')}
+            title="Drogas activas"
           >
-            <div className={getLeftPanelClass('consumables', isConsumablesAutoFull)} style={getLeftPanelStyle('consumables', isConsumablesAutoFull)}>
+            <div>
               {drugsCount === 0 ? (
                 <div className="text-center py-3 text-[#64748b] font-mono-code text-[11px] bg-[#171923] rounded border border-[#222636]">
                   Sin drogas ni fármacos activos en el organismo.
@@ -4637,47 +3765,22 @@ export const CombatHudView: React.FC = () => {
                 </div>
               )}
             </div>
-            {renderLeftPanelResizeHandle('consumables')}
 
-          </CollapsibleHudCard>
+          </HudCard>
         );
       }
 
-      default:
-        return null;
-    }
-  };
-
-  const renderRightPanel = (id: RightPanelId, index: number, isFloating = false, isPreview = false) => {
-    const isCollapsed = !!collapsedBoxes[id];
-    const canMoveUp = !isFloating && !isPreview && index > 0;
-    const canMoveDown = !isFloating && !isPreview && index < activeCenterModules.length - 1;
-    const onSendToTray = (!isFloating && !isPreview) ? () => sendModuleToTray(id) : undefined;
-
-    switch (id) {
       case 'telemetry':
         return (
-          <CollapsibleHudCard
+          <HudCard
             key="telemetry"
-            id="telemetry"
-            title="CONSOLA DE TELEMETRÍA (LOG DE TIRADAS)"
-            icon={<Terminal className="w-4 h-4 text-cyan-400" />}
-            summary={`${rollHistory.length} tiradas registradas`}
-            isCollapsed={isCollapsed}
-            onToggleCollapse={() => toggleBoxCollapse('telemetry')}
-            canMoveUp={canMoveUp}
-            canMoveDown={canMoveDown}
-            onMoveUp={() => moveRightPanel('telemetry', 'up')}
-            onMoveDown={() => moveRightPanel('telemetry', 'down')}
-            onDragStart={() => handleDragStart('right', 'telemetry')}
-            onDragOver={(e) => handleDragOver(e, 'telemetry')}
-            onDrop={() => handleDrop('right', 'telemetry')}
-            isDragOver={dragOverItem === 'telemetry'}
+            {...cardProps('telemetry')}
+            title="Tiradas"
             accentBorderClass="border-cyan-500/50 shadow-md shadow-cyan-950/30"
-            onSendToTray={onSendToTray}
             headerDragHandler={isFloating ? handleFloatingDragStart : undefined}
-            extraHeaderActions={
+            headerRight={
               <div className="flex flex-wrap items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                {editPanels && (<>
                 {/* Selectores de Modo */}
                 <div className="flex items-center gap-0.5 bg-[#161a26] p-0.5 rounded border border-[#2b334a]">
                   <button
@@ -4825,6 +3928,7 @@ export const CombatHudView: React.FC = () => {
                     ⟲ Reset Pos
                   </button>
                 )}
+                </>)}
 
                 {rollHistory.length > 0 && (
                   <button
@@ -4837,27 +3941,17 @@ export const CombatHudView: React.FC = () => {
                   </button>
                 )}
 
-                {onSendToTray && (
-                  <button
-                    type="button"
-                    onClick={onSendToTray}
-                    className="px-1.5 py-0.5 text-[9px] font-mono-code bg-[#161a26] hover:bg-amber-950/60 hover:text-amber-300 text-slate-400 border border-[#2b334a] hover:border-amber-600/40 rounded transition-colors cursor-pointer"
-                    title="Mandar a Bandeja Derecha para despejar el centro"
-                  >
-                    ➡️ A Bandeja
-                  </button>
-                )}
               </div>
             }
           >
             
         <div
-          style={{ height: isCollapsed ? undefined : `${telemetryHeight}px`, maxHeight: `${telemetryHeight}px` }}
-          className={`space-y-2 overflow-y-auto pr-1.5 ${isEffectiveCompact ? 'text-[11px]' : ''}`}
+          style={rollsAtSide ? undefined : { height: !editPanels ? undefined : `${telemetryHeight}px`, maxHeight: `${telemetryHeight}px` }}
+          className={`space-y-2 overflow-y-auto pr-1.5 ${rollsAtSide ? 'max-h-[60vh] lg:max-h-[calc(100vh-var(--hud-h,57px)-170px)] xl:max-h-[calc(100vh-var(--hud-h,57px)-110px)]' : ''} ${isEffectiveCompact ? 'text-[11px]' : ''}`}
         >
                       {rollHistory.length === 0 ? (
               <div className="text-center py-8 text-[#64748b] font-mono-code text-xs">
-                Sin tiradas registradas. Selecciona una distancia y pulsa Atacar o Tirar Daño.
+                Todavía no tiraste. Elegí la distancia y tocá Atacar.
               </div>
             ) : (
               rollHistory.map((entry) => (
@@ -5098,7 +4192,7 @@ export const CombatHudView: React.FC = () => {
         </div>
 
             {/* Tirador de Redimensionado Interactivo Libre con Mouse */}
-            <div
+            {editPanels && <div
               onMouseDown={handleResizeMouseDown}
               className="mt-2 pt-1 border-t border-[#1c2234] flex items-center justify-between text-[9px] font-mono-code text-slate-400 select-none cursor-ns-resize hover:text-cyan-300 hover:border-cyan-500/40 transition-colors py-0.5"
               title="Haz clic y arrastra con el ratón para achicar o agrandar la consola libremente"
@@ -5111,49 +4205,24 @@ export const CombatHudView: React.FC = () => {
               <div className="flex items-center gap-1 cursor-se-resize">
                 <span className="text-[10px] text-slate-500 hover:text-cyan-300">◢</span>
               </div>
-            </div>
+            </div>}
 
-          </CollapsibleHudCard>
+          </HudCard>
         );
 
       case 'inHand':
         return (
-          <CollapsibleHudCard
+          <HudCard
             key="inHand"
-            id="inHand"
-            title="ESTACIÓN DE ATAQUE // EN MANO"
-            icon={<Crosshair className="w-4 h-4 text-[#38bdf8]" />}
-            summary={`${inHandWeapons.length + (isBrawlingInHand ? 1 : 0) + (isMartialArtsInHand ? 1 : 0)} ataque(s) listo(s)`}
-            isCollapsed={isCollapsed}
-            onToggleCollapse={() => toggleBoxCollapse('inHand')}
-            canMoveUp={canMoveUp}
-            canMoveDown={canMoveDown}
-            onMoveUp={() => moveRightPanel('inHand', 'up')}
-            onMoveDown={() => moveRightPanel('inHand', 'down')}
-            onDragStart={() => handleDragStart('right', 'inHand')}
-            onDragOver={(e) => handleDragOver(e, 'inHand')}
-            onDrop={() => handleDrop('right', 'inHand')}
-            isDragOver={dragOverItem === 'inHand'}
-            onSendToTray={onSendToTray}
-            extraHeaderActions={
-              onSendToTray ? (
-                <button
-                  type="button"
-                  onClick={onSendToTray}
-                  className="px-1.5 py-0.5 rounded text-[9px] font-mono-code bg-[#161a26] hover:bg-amber-950/60 hover:text-amber-300 text-slate-400 border border-[#2b334a] hover:border-amber-600/40 transition-colors cursor-pointer"
-                  title="Mandar a la Bandeja Derecha para despejar el centro"
-                >
-                  ➡️ A Bandeja
-                </button>
-              ) : undefined
-            }
+            {...cardProps('inHand')}
+            title="Armas en mano"
           >
             
         <div className="space-y-4">
                         {!hasAnyInHandAttack && (
                 <div className="chamfer-card p-6 text-center text-[#64748b] font-mono-code text-xs bg-[#121319] border border-[#232736]">
                   No hay armas ni ataques seleccionados "En Mano".<br />
-                  Usa el <strong>Rack Táctico de la derecha</strong> para poner armas o puños en mano.
+                  Abrí <strong>Arsenal</strong> en la lista para poner armas o puños en mano.
                 </div>
               )}
 
@@ -5269,7 +4338,7 @@ export const CombatHudView: React.FC = () => {
                   });
                 }
 
-                const isExpanded = inHandExpanded[w.instanceId] !== undefined ? inHandExpanded[w.instanceId] : true;
+                const isExpanded = !!inHandExpanded[w.instanceId];
                 const currentSubTab = inHandSubTab[w.instanceId] || (isRanged && hasMag ? 'ammo' : 'dv');
 
                 return (
@@ -5280,9 +4349,9 @@ export const CombatHudView: React.FC = () => {
                     {/* Fila 1: Cabecera Clicable para Abrir / Cerrar Dropdown */}
                     <div 
                       onClick={() => toggleInHandExpanded(w.instanceId)}
-                      className="flex items-start justify-between gap-2 cursor-pointer group/header select-none"
+                      className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-2 cursor-pointer group/header select-none"
                     >
-                      <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                      <div className="flex items-start gap-2.5 min-w-0 grow basis-full sm:basis-0">
                         <div className="pt-0.5">
                           {isExpanded ? (
                             <ChevronDown className="w-4 h-4 text-[#38bdf8]" />
@@ -5290,7 +4359,7 @@ export const CombatHudView: React.FC = () => {
                             <ChevronRight className="w-4 h-4 text-[#64748b] group-hover/header:text-[#38bdf8]" />
                           )}
                         </div>
-                        <ItemVisualPlaceholder type={placeholderType} size="sm" />
+                        <WeaponImage id={w.id} className="w-24 h-14" fallback={<ItemVisualPlaceholder type={placeholderType} size="sm" />} />
                         
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
@@ -5305,13 +4374,6 @@ export const CombatHudView: React.FC = () => {
                                 {weaponInfo.weaponClass}
                               </span>
                             </WeaponClassTooltip>
-                            {weaponInfo.rebuildBadge && (
-                              <WeaponClassTooltip weaponInfo={weaponInfo} notes={w.notes}>
-                                <span className="text-[9px] font-mono-code px-1.5 py-0.5 rounded bg-amber-950/60 text-amber-300 border border-amber-500/40 font-bold hover:border-amber-400">
-                                  {weaponInfo.rebuildBadge}
-                                </span>
-                              </WeaponClassTooltip>
-                            )}
                           </div>
 
                           {/* Píldoras Rápidas */}
@@ -5397,8 +4459,13 @@ export const CombatHudView: React.FC = () => {
                           onClick={() => toggleInHandExpanded(w.instanceId)}
                           className="text-[10px] font-mono-code text-[#94a3b8] hover:text-white bg-[#1a1e2a] border border-[#293246] px-2 py-0.5 rounded-xs transition-colors"
                         >
-                          {isExpanded ? '▴ Cerrar' : '▾ Opciones'}
+                          {isExpanded ? 'Cerrar' : 'Opciones'}
                         </button>
+                        {!isExpanded && isOutOfAmmo && (
+                          <button type="button" onClick={() => reloadWeapon(w.instanceId)} className="text-sm font-bold text-black bg-[#f59e0b] px-3 py-1 rounded-xs">
+                            Recargar
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => toggleWeaponInHand(w.instanceId)}
@@ -6087,9 +5154,9 @@ export const CombatHudView: React.FC = () => {
                   {/* Fila 1: Cabecera Clicable */}
                   <div 
                     onClick={() => toggleUnarmedInHandExpanded('brawling')}
-                    className="flex items-start justify-between gap-2 cursor-pointer group/brawl select-none"
+                    className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-2 cursor-pointer group/brawl select-none"
                   >
-                    <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                    <div className="flex items-start gap-2.5 min-w-0 grow basis-full sm:basis-0">
                       <div className="pt-0.5">
                         {unarmedInHandExpanded.brawling ? (
                           <ChevronDown className="w-4 h-4 text-[#f59e0b]" />
@@ -6207,9 +5274,9 @@ export const CombatHudView: React.FC = () => {
                   {/* Fila 1: Cabecera Clicable */}
                   <div 
                     onClick={() => toggleUnarmedInHandExpanded('martialArts')}
-                    className="flex items-start justify-between gap-2 cursor-pointer group/ma select-none"
+                    className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-2 cursor-pointer group/ma select-none"
                   >
-                    <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                    <div className="flex items-start gap-2.5 min-w-0 grow basis-full sm:basis-0">
                       <div className="pt-0.5">
                         {unarmedInHandExpanded.martialArts ? (
                           <ChevronDown className="w-4 h-4 text-[#10b981]" />
@@ -6308,40 +5375,15 @@ export const CombatHudView: React.FC = () => {
               )}
         </div>
 
-          </CollapsibleHudCard>
+          </HudCard>
         );
 
       case 'rangefinder':
         return (
-          <CollapsibleHudCard
+          <HudCard
             key="rangefinder"
-            id="rangefinder"
-            title="TELÉMETRO DE DISTANCIA"
-            icon={<Target className="w-4 h-4 text-[#f59e0b]" />}
-            summary={`Distancia: ${selectedDistance}${activeBracket ? ` (${activeBracket.label.split('(')[1]?.replace(')', '') || activeBracket.label})` : ''}`}
-            isCollapsed={isCollapsed}
-            onToggleCollapse={() => toggleBoxCollapse('rangefinder')}
-            canMoveUp={canMoveUp}
-            canMoveDown={canMoveDown}
-            onMoveUp={() => moveRightPanel('rangefinder', 'up')}
-            onMoveDown={() => moveRightPanel('rangefinder', 'down')}
-            onDragStart={() => handleDragStart('right', 'rangefinder')}
-            onDragOver={(e) => handleDragOver(e, 'rangefinder')}
-            onDrop={() => handleDrop('right', 'rangefinder')}
-            isDragOver={dragOverItem === 'rangefinder'}
-            onSendToTray={onSendToTray}
-            extraHeaderActions={
-              onSendToTray ? (
-                <button
-                  type="button"
-                  onClick={onSendToTray}
-                  className="px-1.5 py-0.5 rounded text-[9px] font-mono-code bg-[#161a26] hover:bg-amber-950/60 hover:text-amber-300 text-slate-400 border border-[#2b334a] hover:border-amber-600/40 transition-colors cursor-pointer"
-                  title="Mandar a la Bandeja Derecha para despejar el centro"
-                >
-                  ➡️ A Bandeja
-                </button>
-              ) : undefined
-            }
+            {...cardProps('rangefinder')}
+            title="Distancia"
           >
             
                     <div className="grid grid-cols-4 sm:grid-cols-8 gap-1 pt-2">
@@ -6358,7 +5400,7 @@ export const CombatHudView: React.FC = () => {
                     }`}
                   >
                     <div className="font-tech text-[11px] font-bold leading-none">{b.range}</div>
-                    <div className="text-[8px] font-mono-code text-[#64748b] mt-0.5 leading-tight truncate">
+                    <div className="text-[8px] font-mono-code opacity-80 mt-0.5 leading-tight truncate">
                       {b.label.split('(')[1]?.replace(')', '') || ''}
                     </div>
                   </button>
@@ -6366,42 +5408,19 @@ export const CombatHudView: React.FC = () => {
               })}
             </div>
 
-          </CollapsibleHudCard>
+          </HudCard>
         );
 
       case 'arsenalBelt':
         return (
-          <CollapsibleHudCard
+          <HudCard
             key="arsenalBelt"
-            id="arsenalBelt"
-            title="RACK TÁCTICO & ARSENAL COMPLETO"
-            icon={<Swords className="w-4 h-4 text-[#38bdf8]" />}
-            summary={`${(activeChar?.equippedWeapons || []).length} armas | 💣 ${totalGrenadeCharges} | 💉 ${totalDrugCharges}`}
-            isCollapsed={isCollapsed}
-            onToggleCollapse={() => toggleBoxCollapse('arsenalBelt')}
-            canMoveUp={canMoveUp}
-            canMoveDown={canMoveDown}
-            onMoveUp={() => moveRightPanel('arsenalBelt', 'up')}
-            onMoveDown={() => moveRightPanel('arsenalBelt', 'down')}
-            onDragStart={() => handleDragStart('right', 'arsenalBelt')}
-            onDragOver={(e) => handleDragOver(e, 'arsenalBelt')}
-            onDrop={() => handleDrop('right', 'arsenalBelt')}
-            isDragOver={dragOverItem === 'arsenalBelt'}
-            onSendToTray={onSendToTray}
-            extraHeaderActions={
+            {...cardProps('arsenalBelt')}
+            title="Arsenal"
+            headerRight={
               <div className="flex items-center gap-2 text-[10px] font-mono-code text-[#64748b]" onClick={(e) => e.stopPropagation()}>
                 <span>💣 {totalGrenadeCharges}</span>
                 <span>💉 {totalDrugCharges}</span>
-                {onSendToTray && (
-                  <button
-                    type="button"
-                    onClick={onSendToTray}
-                    className="px-1.5 py-0.5 rounded text-[9px] font-mono-code bg-[#161a26] hover:bg-amber-950/60 hover:text-amber-300 text-slate-400 border border-[#2b334a] hover:border-amber-600/40 transition-colors cursor-pointer"
-                    title="Mandar a la Bandeja Derecha para despejar el centro"
-                  >
-                    ➡️ A Bandeja
-                  </button>
-                )}
               </div>
             }
           >
@@ -6484,6 +5503,7 @@ export const CombatHudView: React.FC = () => {
                                 ) : (
                                   <ChevronRight className="w-3.5 h-3.5 text-[#64748b] group-hover/wep:text-[#38bdf8] shrink-0" />
                                 )}
+                                <WeaponImage id={w.id} className="w-16 h-9" />
                                 <div className="min-w-0 flex-1">
                                   <div className="font-tech text-xs font-bold text-white truncate group-hover/wep:text-[#38bdf8] transition-colors flex items-center gap-1.5 flex-wrap">
                                     <span>{itemName(nicknameKey.weapon(w.instanceId), w.name)}</span>
@@ -7320,7 +6340,7 @@ export const CombatHudView: React.FC = () => {
 
           </div>
 
-          </CollapsibleHudCard>
+          </HudCard>
         );
 
             case 'martialArts': {
@@ -7339,30 +6359,13 @@ export const CombatHudView: React.FC = () => {
         const isChipEquipped = (activeChar?.equippedMartialArtChips || []).includes(activeForm.id);
         const activeRank = isChipEquipped ? Math.max(3, naturalRank) : naturalRank;
 
-        const summaryText =
-          combatReadyForms.length > 0
-            ? `Estilo: ${activeForm.name} (R${activeRank})${isChipEquipped ? ' [Chip N3]' : ''}`
-            : 'Sin estilos aprendidos ni chips';
 
         return (
-          <CollapsibleHudCard
+          <HudCard
             key="martialArts"
-            id="martialArts"
-            title="CYBERFISTS OF FURY // ARTES MARCIALES & COMBOS"
-            icon={<Flame className="w-4 h-4 text-amber-400" />}
-            summary={summaryText}
-            isCollapsed={isCollapsed}
-            onToggleCollapse={() => toggleBoxCollapse('martialArts')}
-            canMoveUp={canMoveUp}
-            canMoveDown={canMoveDown}
-            onMoveUp={() => moveRightPanel('martialArts', 'up')}
-            onMoveDown={() => moveRightPanel('martialArts', 'down')}
-            onDragStart={() => handleDragStart('right', 'martialArts')}
-            onDragOver={(e) => handleDragOver(e, 'martialArts')}
-            onDrop={() => handleDrop('right', 'martialArts')}
-            isDragOver={dragOverItem === 'martialArts'}
-            onSendToTray={onSendToTray}
-            extraHeaderActions={
+            {...cardProps('martialArts')}
+            title="Artes marciales"
+            headerRight={
               <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                 <button
                   type="button"
@@ -7377,16 +6380,6 @@ export const CombatHudView: React.FC = () => {
                   <span>🥋 DOJO</span>
                   <span className="text-[9px] opacity-80">{showDojoModal ? '▲' : '▼'}</span>
                 </button>
-                {onSendToTray && (
-                  <button
-                    type="button"
-                    onClick={onSendToTray}
-                    className="px-1.5 py-0.5 rounded text-[9px] font-mono-code bg-[#161a26] hover:bg-amber-950/60 hover:text-amber-300 text-slate-400 border border-[#2b334a] hover:border-amber-600/40 transition-colors cursor-pointer"
-                    title="Mandar a la Bandeja Derecha para despejar el centro"
-                  >
-                    ➡️ A Bandeja
-                  </button>
-                )}
               </div>
             }
           >
@@ -8018,243 +7011,28 @@ export const CombatHudView: React.FC = () => {
                 </div>
               )}
             </div>
-          </CollapsibleHudCard>
+          </HudCard>
         );
       }
 
       case 'roleAbility':
         return (
-          <CollapsibleHudCard
+          <HudCard
             key="roleAbility"
-            id="roleAbility"
-            title="ROL EN COMBATE // CAPACIDADES DE ROL"
-            icon={<Zap className="w-4 h-4 text-emerald-400" />}
-            summary={`${activeChar?.role?.toUpperCase() || 'SOLO'} R${activeChar?.roleRank || 4}`}
-            isCollapsed={isCollapsed}
-            onToggleCollapse={() => toggleBoxCollapse('roleAbility')}
-            canMoveUp={canMoveUp}
-            canMoveDown={canMoveDown}
-            onMoveUp={() => moveRightPanel('roleAbility', 'up')}
-            onMoveDown={() => moveRightPanel('roleAbility', 'down')}
-            onDragStart={() => handleDragStart('right', 'roleAbility')}
-            onDragOver={(e) => handleDragOver(e, 'roleAbility')}
-            onDrop={() => handleDrop('right', 'roleAbility')}
-            isDragOver={dragOverItem === 'roleAbility'}
-            onSendToTray={onSendToTray}
-            extraHeaderActions={
-              <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                <span className="text-[10px] font-mono-code text-[#38bdf8] bg-[#38bdf8]/10 px-2 py-0.5 rounded border border-[#38bdf8]/30">
-                  {activeChar?.role?.toUpperCase() || 'SOLO'} R{activeChar?.roleRank || 4}
-                </span>
-                {onSendToTray && (
-                  <button
-                    type="button"
-                    onClick={onSendToTray}
-                    className="px-1.5 py-0.5 rounded text-[9px] font-mono-code bg-[#161a26] hover:bg-amber-950/60 hover:text-amber-300 text-slate-400 border border-[#2b334a] hover:border-amber-600/40 transition-colors cursor-pointer"
-                    title="Mandar a la Bandeja Derecha para despejar el centro"
-                  >
-                    ➡️ A Bandeja
-                  </button>
-                )}
-              </div>
-            }
+            {...cardProps('roleAbility')}
+            title="Rol"
           >
-            <div className="space-y-4">
-              {/* SUBSECCIÓN 1: SOLO COMBAT AWARENESS */}
-              <div className="bg-[#0e1017] p-3 rounded border border-[#22283a] space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#1c2233]">
-                  <div className="flex items-center gap-2">
-                    <Crosshair className="w-4 h-4 text-[#dc2626]" />
-                    <span className="font-tech text-xs font-bold text-white uppercase">
-                      SOLO // COMBAT AWARENESS (Puntos de Rol: {activeChar?.roleRank || 4})
-                    </span>
-                  </div>
-                  {activeChar?.soloAllocation?.precisionAttack ? (
-                    <span className="text-[10px] font-mono-code bg-[#10b981]/20 text-[#10b981] px-2 py-0.5 rounded border border-[#10b981]/40 font-bold animate-pulse">
-                      ¡Precision Attack Activo: +{activeChar.soloAllocation.precisionAttack} a Ataques!
-                    </span>
-                  ) : null}
-                </div>
-
-                {/* Controles de puntos de Solo */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono-code">
-                  {/* Precision Attack */}
-                  <div className="bg-[#141622] p-2 rounded border border-[#22283c] flex items-center justify-between">
-                    <div>
-                      <div className="text-white font-bold">Precision Attack (+1 Atk)</div>
-                      <div className="text-[9px] text-[#64748b]">Cuesta 3 pts por +1</div>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => handleUpdateSoloField('precisionAttack', -1)}
-                        className="w-5 h-5 flex items-center justify-center bg-[#1f2434] hover:bg-[#dc2626] text-white rounded font-bold"
-                      >
-                        -
-                      </button>
-                      <span className="font-bold text-[#10b981] w-4 text-center">
-                        {activeChar?.soloAllocation?.precisionAttack || 0}
-                      </span>
-                      <button
-                        onClick={() => handleUpdateSoloField('precisionAttack', 1)}
-                        className="w-5 h-5 flex items-center justify-center bg-[#1f2434] hover:bg-[#10b981] text-white rounded font-bold"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Spot Weakness */}
-                  <div className="bg-[#141622] p-2 rounded border border-[#22283c] flex items-center justify-between">
-                    <div>
-                      <div className="text-white font-bold">Spot Weakness (+1 Dmg)</div>
-                      <div className="text-[9px] text-[#64748b]">Cuesta 1 pt por +1</div>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => handleUpdateSoloField('spotWeakness', -1)}
-                        className="w-5 h-5 flex items-center justify-center bg-[#1f2434] hover:bg-[#dc2626] text-white rounded font-bold"
-                      >
-                        -
-                      </button>
-                      <span className="font-bold text-[#10b981] w-4 text-center">
-                        {activeChar?.soloAllocation?.spotWeakness || 0}
-                      </span>
-                      <button
-                        onClick={() => handleUpdateSoloField('spotWeakness', 1)}
-                        className="w-5 h-5 flex items-center justify-center bg-[#1f2434] hover:bg-[#10b981] text-white rounded font-bold"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Damage Deflection */}
-                  <div className="bg-[#141622] p-2 rounded border border-[#22283c] flex items-center justify-between">
-                    <div>
-                      <div className="text-white font-bold">Damage Deflection (-1 Dmg)</div>
-                      <div className="text-[9px] text-[#64748b]">Cuesta 2 pts por -1</div>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => handleUpdateSoloField('damageDeflection', -1)}
-                        className="w-5 h-5 flex items-center justify-center bg-[#1f2434] hover:bg-[#dc2626] text-white rounded font-bold"
-                      >
-                        -
-                      </button>
-                      <span className="font-bold text-[#10b981] w-4 text-center">
-                        {activeChar?.soloAllocation?.damageDeflection || 0}
-                      </span>
-                      <button
-                        onClick={() => handleUpdateSoloField('damageDeflection', 1)}
-                        className="w-5 h-5 flex items-center justify-center bg-[#1f2434] hover:bg-[#10b981] text-white rounded font-bold"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Initiative Reaction */}
-                  <div className="bg-[#141622] p-2 rounded border border-[#22283c] flex items-center justify-between">
-                    <div>
-                      <div className="text-white font-bold">Initiative Reaction (+1 Init)</div>
-                      <div className="text-[9px] text-[#64748b]">Cuesta 1 pt por +1</div>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => handleUpdateSoloField('initiativeReaction', -1)}
-                        className="w-5 h-5 flex items-center justify-center bg-[#1f2434] hover:bg-[#dc2626] text-white rounded font-bold"
-                      >
-                        -
-                      </button>
-                      <span className="font-bold text-[#10b981] w-4 text-center">
-                        {activeChar?.soloAllocation?.initiativeReaction || 0}
-                      </span>
-                      <button
-                        onClick={() => handleUpdateSoloField('initiativeReaction', 1)}
-                        className="w-5 h-5 flex items-center justify-center bg-[#1f2434] hover:bg-[#10b981] text-white rounded font-bold"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Threat Detection */}
-                  <div className="bg-[#141622] p-2 rounded border border-[#22283c] flex items-center justify-between">
-                    <div>
-                      <div className="text-white font-bold">Threat Detection (+1 Perc)</div>
-                      <div className="text-[9px] text-[#64748b]">Cuesta 1 pt por +1</div>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => handleUpdateSoloField('threatDetection', -1)}
-                        className="w-5 h-5 flex items-center justify-center bg-[#1f2434] hover:bg-[#dc2626] text-white rounded font-bold"
-                      >
-                        -
-                      </button>
-                      <span className="font-bold text-[#10b981] w-4 text-center">
-                        {activeChar?.soloAllocation?.threatDetection || 0}
-                      </span>
-                      <button
-                        onClick={() => handleUpdateSoloField('threatDetection', 1)}
-                        className="w-5 h-5 flex items-center justify-center bg-[#1f2434] hover:bg-[#10b981] text-white rounded font-bold"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Fumble Recovery */}
-                  <div className="bg-[#141622] p-2 rounded border border-[#22283c] flex items-center justify-between">
-                    <div>
-                      <div className="text-white font-bold">Fumble Recovery (Ignora Pifia)</div>
-                      <div className="text-[9px] text-[#64748b]">Cuesta 4 pts (Core p. 146)</div>
-                    </div>
-                    <button
-                      onClick={() => handleUpdateSoloField('fumbleRecovery', !activeChar?.soloAllocation?.fumbleRecovery)}
-                      className={`px-2 py-0.5 rounded font-bold ${
-                        activeChar?.soloAllocation?.fumbleRecovery
-                          ? 'bg-[#10b981] text-black'
-                          : 'bg-[#1f2434] text-[#94a3b8]'
-                      }`}
-                    >
-                      {activeChar?.soloAllocation?.fumbleRecovery ? 'ACTIVO' : 'INACTIVO'}
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {(activeChar?.role === 'Lawman' || gmFreeEditHud) && (
-                <details className="bg-[#0e1017] p-3 rounded border border-[#22283a]">
-                  <summary className="cursor-pointer font-tech text-xs font-bold text-white uppercase">Backup (Lawman)</summary>
-                  <div className="mt-2">
-                    <LawmanPanel />
-                  </div>
-                </details>
-              )}
-            </div>
-          </CollapsibleHudCard>
+            <RoleModule />
+          </HudCard>
         );
 
       case 'quickhacks2077':
         return (
-          <CollapsibleHudCard
+          <HudCard
             key="quickhacks2077"
-            id="quickhacks2077"
-            title="QUICKHACKS 2077 // CEMK NEUROPORT"
-            icon={<Cpu className="w-4 h-4 text-cyan-400" />}
-            summary={`Interface R${activeInterfaceRank} | 11 Hacks CEMK`}
-            isCollapsed={isCollapsed}
-            onToggleCollapse={() => toggleBoxCollapse('quickhacks2077')}
-            canMoveUp={canMoveUp}
-            canMoveDown={canMoveDown}
-            onMoveUp={() => moveRightPanel('quickhacks2077', 'up')}
-            onMoveDown={() => moveRightPanel('quickhacks2077', 'down')}
-            onDragStart={() => handleDragStart('right', 'quickhacks2077')}
-            onDragOver={(e) => handleDragOver(e, 'quickhacks2077')}
-            onDrop={() => handleDrop('right', 'quickhacks2077')}
-            isDragOver={dragOverItem === 'quickhacks2077'}
-            onSendToTray={onSendToTray}
-            extraHeaderActions={
+            {...cardProps('quickhacks2077')}
+            title="Quickhacks (CEMK)"
+            headerRight={
               <div className="flex items-center gap-1 bg-[#141722] border border-[#222738] p-1 rounded-xs" onClick={(e) => e.stopPropagation()}>
                 <span className="text-[10px] font-mono-code text-[#94a3b8] px-1">Interface:</span>
                 <button
@@ -8284,16 +7062,6 @@ export const CombatHudView: React.FC = () => {
                     title="Restablecer al Rango canónico del personaje"
                   >
                     Reset
-                  </button>
-                )}
-                {onSendToTray && (
-                  <button
-                    type="button"
-                    onClick={onSendToTray}
-                    className="px-1.5 py-0.5 rounded text-[9px] font-mono-code bg-[#161a26] hover:bg-amber-950/60 hover:text-amber-300 text-slate-400 border border-[#2b334a] hover:border-amber-600/40 transition-colors cursor-pointer ml-1"
-                    title="Mandar a la Bandeja Derecha para despejar el centro"
-                  >
-                    ➡️ A Bandeja
                   </button>
                 )}
               </div>
@@ -8708,7 +7476,7 @@ export const CombatHudView: React.FC = () => {
                 })}
               </div>
             </div>
-          </CollapsibleHudCard>
+          </HudCard>
         );
 
       default:
@@ -8716,101 +7484,41 @@ export const CombatHudView: React.FC = () => {
     }
   };
 
-  // v5.9.0 (plan 23): tarjetas de la bandeja izquierda. [Claude Code · 2026-10-30]
-  const LEFT_MODULES_METADATA: Array<{ id: LeftPanelId; shortTitle: string; icon: string; getSummary: () => string }> = [
-    { id: 'vitals', shortTitle: 'Biomonitor & Vitales', icon: '🩺', getSummary: () => `${activeChar?.currentHp ?? 0}/${maxHp} HP` },
-    { id: 'armor', shortTitle: 'Matriz de Blindaje', icon: '🛡️', getSummary: () => `Cabeza SP ${activeChar?.headArmor?.currentSp ?? 0} · Torso SP ${activeChar?.bodyArmor?.currentSp ?? 0}` },
-    { id: 'luck', shortTitle: 'Suerte', icon: '🍀', getSummary: () => `LUCK ${activeChar?.currentLuck ?? 0}/${activeChar?.stats?.LUCK ?? 0}` },
-    { id: 'injuries', shortTitle: 'Heridas Críticas', icon: '🩹', getSummary: () => `${activeChar?.activeInjuries?.length ?? 0} herida(s) activa(s)` },
-    { id: 'cyberware', shortTitle: 'Ciberware', icon: '🦾', getSummary: () => `${installedCyberware.length} implante(s)` },
-    { id: 'consumables', shortTitle: 'Consumibles', icon: '💊', getSummary: () => `💣 ${totalGrenadeCharges} · 💉 ${totalDrugCharges}` }
-  ];
-
-  const RIGHT_MODULES_METADATA: Array<{
-    id: RightPanelId;
-    title: string;
-    shortTitle: string;
-    icon: React.ReactNode;
-    color: string;
-    getSummary: () => string;
-    getDetails: () => string;
-  }> = [
-    {
-      id: 'telemetry',
-      title: 'Consola de Telemetría (Log de Tiradas)',
-      shortTitle: 'Telemetría',
-      icon: <Terminal className="w-4 h-4 text-cyan-400" />,
-      color: 'text-cyan-400',
-      getSummary: () => `${rollHistory.length} tiradas registradas`,
-      getDetails: () => 'Log de tiradas en vivo, D10 y cálculos'
+  const firstGun = inHandWeapons.length === 1 ? inHandWeapons[0] : null;
+  const injuriesNow = activeChar?.activeInjuries?.length ?? 0;
+  const injuryPenalty = summarizeInjuryPenalties(activeChar?.activeInjuries).allActions;
+  const empOff = (activeChar?.empDisabledCyberwareIds || []).length;
+  const knownForms = MARTIAL_ARTS_FORMS.filter((f) => (activeChar?.knownMartialArts?.[f.id] ?? 0) > 0 || (activeChar?.equippedMartialArtChips || []).includes(f.id));
+  const lastRoll = rollHistory[0];
+  const lastTotal = lastRoll?.totalAttack ?? lastRoll?.finalDamageTotal;
+  const headSp = activeChar?.headArmor, bodySp = activeChar?.bodyArmor;
+  const armorDamaged = (headSp?.currentSp ?? 0) < (headSp?.maxSp ?? 0) || (bodySp?.currentSp ?? 0) < (bodySp?.maxSp ?? 0);
+  const moduleValues: Record<HudModuleId, ModuleValue> = {
+    inHand: firstGun?.standardMag
+      ? { text: `${firstGun.currentMag}/${firstGun.standardMag}`, title: `${firstGun.name}: balas`, tone: firstGun.currentMag === 0 ? 'bad' : undefined }
+      : { text: String(inHandWeapons.length + (isBrawlingInHand ? 1 : 0) + (isMartialArtsInHand ? 1 : 0)), title: 'Ataques listos' },
+    rangefinder: { text: selectedDistance },
+    martialArts: { text: knownForms.length === 0 ? '' : knownForms.length === 1 ? knownForms[0].name : String(knownForms.length), title: 'Formas que conocés' },
+    telemetry: { text: lastTotal === undefined ? '' : String(lastTotal), title: 'Última tirada' },
+    vitals: { text: `${activeChar?.currentHp ?? 0}/${maxHp}`, title: 'HP', tone: isSeriouslyWounded ? 'bad' : undefined },
+    armor: {
+      text: `${headSp?.currentSp ?? 0} y ${bodySp?.currentSp ?? 0}`,
+      title: `SP de cabeza ${headSp?.currentSp ?? 0}/${headSp?.maxSp ?? 0}, de torso ${bodySp?.currentSp ?? 0}/${bodySp?.maxSp ?? 0}`,
+      tone: armorDamaged ? 'warn' : undefined
     },
-    {
-      id: 'inHand',
-      title: 'Estación de Ataque // En Mano',
-      shortTitle: 'En Mano',
-      icon: <Crosshair className="w-4 h-4 text-[#38bdf8]" />,
-      color: 'text-[#38bdf8]',
-      getSummary: () => `${inHandWeapons.length + (isBrawlingInHand ? 1 : 0) + (isMartialArtsInHand ? 1 : 0)} ataque(s) listo(s)`,
-      getDetails: () => 'Ataques directos de armas empuñadas, autofuego, tiro apuntado y recargas'
-    },
-    {
-      id: 'rangefinder',
-      title: 'Telémetro de Distancia & DV',
-      shortTitle: 'Telémetro',
-      icon: <Target className="w-4 h-4 text-[#f59e0b]" />,
-      color: 'text-[#f59e0b]',
-      getSummary: () => `Distancia: ${selectedDistance}m`,
-      getDetails: () => 'Tabla oficial de DVs según metro y arma'
-    },
-    {
-      id: 'arsenalBelt',
-      title: 'Rack Táctico & Arsenal Completo',
-      shortTitle: 'Arsenal & Rack',
-      icon: <Swords className="w-4 h-4 text-[#38bdf8]" />,
-      color: 'text-[#38bdf8]',
-      getSummary: () => `${(activeChar?.equippedWeapons || []).length} armas | 💣 ${totalGrenadeCharges} | 💉 ${totalDrugCharges}`,
-      getDetails: () => 'Inventario listo, granadas, drogas y munición'
-    },
-    {
-      id: 'martialArts',
-      title: 'Cyberfists & Artes Marciales',
-      shortTitle: 'Artes Marciales',
-      icon: <Flame className="w-4 h-4 text-amber-400" />,
-      color: 'text-amber-400',
-      getSummary: () => {
-        const combatReady = MARTIAL_ARTS_FORMS.filter((f) => {
-          const nat = activeChar?.knownMartialArts?.[f.id] ?? 0;
-          const chip = (activeChar?.equippedMartialArtChips || []).includes(f.id);
-          return nat > 0 || chip;
-        });
-        const currentForm = combatReady.find((f) => f.id === selectedMartialFormId) || combatReady[0] || MARTIAL_ARTS_FORMS[0];
-        const rank = activeChar?.knownMartialArts?.[currentForm?.id] ?? 0;
-        return currentForm ? `${currentForm.name} (R${rank})` : 'Dojo';
-      },
-      getDetails: () => 'Kárate, Taekwondo, Judo, Aikido y ataques especiales'
-    },
-    {
-      id: 'roleAbility',
-      title: 'Rol en Combate // Habilidad Canónica',
-      shortTitle: 'Rol Canónico',
-      icon: <Zap className="w-4 h-4 text-emerald-400" />,
-      color: 'text-emerald-400',
-      getSummary: () => `${activeChar?.role?.toUpperCase() || 'SOLO'} R${activeChar?.roleRank || 4}`,
-      getDetails: () => 'Especialización de clase canónica (Combat Awareness, etc.)'
-    },
-    {
-      id: 'quickhacks2077',
-      title: 'Quickhacks 2077 // CEMK Neuroport',
-      shortTitle: 'Quickhacks 2077',
-      icon: <Cpu className="w-4 h-4 text-cyan-400" />,
-      color: 'text-cyan-400',
-      getSummary: () => `Interface R${activeInterfaceRank} | 15 Hacks CEMK`,
-      getDetails: () => 'Hacks del Cyberpunk 2077 adaptados al combate TTRPG'
-    }
-  ];
+    injuries: { text: `${injuriesNow}${injuryPenalty > 0 ? ` (−${injuryPenalty})` : ''}`, title: injuryPenalty > 0 ? `−${injuryPenalty} a todas las acciones` : undefined, tone: injuriesNow > 0 ? 'bad' : undefined },
+    cyberware: empOff > 0 ? { text: `${empOff} sin energía`, tone: 'bad' } : { text: String(installedCyberware.length) },
+    luck: { text: `${activeChar?.currentLuck ?? 0}/${activeChar?.stats?.LUCK ?? 0}` },
+    arsenalBelt: { text: String((activeChar?.equippedWeapons || []).length), title: `Armas. Granadas: ${totalGrenadeCharges}. Drogas: ${totalDrugCharges}` },
+    consumables: { text: String((activeChar?.activeDrugs || []).length) },
+    roleAbility: { text: `${activeChar?.role ?? 'Solo'} ${activeChar?.roleRank ?? 4}` },
+    quickhacks2077: { text: String(activeInterfaceRank), title: 'Interface' }
+  };
+  const centerModules = [...(hudLayout.open ? [hudLayout.open] : []), ...hudLayout.pinned].filter((id) => id !== 'telemetry' || telemetryDockMode === 'inline');
+  const rollsAtSide = telemetryDockMode === 'split_sticky' && hudLayout.pinned.includes('telemetry');
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-16 lg:pb-0">
       {/* Barra de Round, Iniciativa y Perception (plan 10, v4.9.2) */}
       <div className="chamfer-card p-2 bg-[#12141f] border border-[#242b3d] flex flex-wrap items-center gap-2 min-w-0">
         <span className="font-tech text-xs font-bold text-white uppercase tracking-wider">Round {round}</span>
@@ -8821,36 +7529,6 @@ export const CombatHudView: React.FC = () => {
           title="Reinicia primer daño recibido, primer Ataque exitoso, Quickhack por objetivo y NET Actions"
         >
           Siguiente Round
-        </button>
-        {/* v4.9.6 [Claude Code · 2026-10-23] Barra de turno (decisión 48). */}
-        <label className="flex items-center gap-1 text-[10px] font-mono-code text-slate-400">
-          Metros movidos este turno
-          <CommittedInput
-            type="number"
-            min={0}
-            value={String(turnLog.movedMeters)}
-            onCommit={(v) => setMovedMeters(Number(v) || 0)}
-            className="w-14 px-1 py-0.5 rounded-xs bg-[#0e111a] border border-[#2b334a] text-white"
-          />
-        </label>
-        <button
-          type="button"
-          onClick={handleEndTurn}
-          className="px-2.5 py-1 rounded-xs font-tech font-bold text-[11px] uppercase tracking-wider bg-[#1b253b] hover:bg-[#10b981] hover:text-black text-[#10b981] border border-[#1f3b2d] cursor-pointer"
-          title="Reinicia el registro de tu turno (golpes, movimientos usados y metros movidos)"
-        >
-          Fin de turno
-        </button>
-        <span className="text-[10px] font-mono-code text-slate-500">
-          Golpes: Brawling {turnLog.hitsByType.brawling ?? 0}, Martial Arts {turnLog.hitsByType.martial_arts ?? 0}, Melee {turnLog.hitsByType.melee ?? 0} · Movimientos usados {turnLog.movesUsed.length}
-        </span>
-        <button
-          type="button"
-          onClick={handleResetCombat}
-          className="px-2 py-1 rounded-xs font-mono-code text-[10px] bg-[#171924] hover:bg-red-900/60 text-slate-400 hover:text-white border border-[#2b334a] cursor-pointer"
-          title="Vuelve al Round 1 y reinicia los contadores del Round"
-        >
-          Reiniciar combate
         </button>
         <button
           type="button"
@@ -8868,7 +7546,46 @@ export const CombatHudView: React.FC = () => {
         >
           Perception
         </button>
-        <GameClockBar compact />
+        <button
+          type="button"
+          onClick={handleEndTurn}
+          className="px-2.5 py-1 rounded-xs font-tech font-bold text-[11px] uppercase tracking-wider bg-[#1b253b] hover:bg-[#10b981] hover:text-black text-[#10b981] border border-[#2b334a] cursor-pointer"
+          title="Reinicia el registro de tu turno (golpes, movimientos usados y metros movidos)"
+        >
+          Fin de turno
+        </button>
+        <Popover
+          label="Turno y reloj"
+          title="Metros movidos, golpes del turno, día y Beat"
+          buttonClass="px-2.5 py-1 rounded-xs font-tech font-bold text-[11px] uppercase tracking-wider bg-[#171924] text-slate-300 hover:text-white border border-[#2b334a] cursor-pointer"
+          panelClass="w-80 max-w-[calc(100vw-2rem)] left-0 right-auto flex flex-wrap items-center gap-3"
+        >
+          {() => (<>
+            {/* v4.9.6 [Claude Code · 2026-10-23] Barra de turno (decisión 48). */}
+        <label className="flex items-center gap-1 text-[10px] font-mono-code text-slate-400">
+          Metros movidos este turno
+          <CommittedInput
+            type="number"
+            min={0}
+            value={String(turnLog.movedMeters)}
+            onCommit={(v) => setMovedMeters(Number(v) || 0)}
+            className="w-14 px-1 py-0.5 rounded-xs bg-[#0e111a] border border-[#2b334a] text-white"
+          />
+        </label>
+        <span className="text-[10px] font-mono-code text-slate-500">
+          Golpes: Brawling {turnLog.hitsByType.brawling ?? 0}, Martial Arts {turnLog.hitsByType.martial_arts ?? 0}, Melee {turnLog.hitsByType.melee ?? 0} · Movimientos usados {turnLog.movesUsed.length}
+        </span>
+        <button
+          type="button"
+          onClick={handleResetCombat}
+          className="px-2 py-1 rounded-xs font-mono-code text-[10px] bg-[#171924] hover:bg-red-900/60 text-slate-400 hover:text-white border border-[#2b334a] cursor-pointer"
+          title="Vuelve al Round 1 y reinicia los contadores del Round"
+        >
+          Reiniciar combate
+        </button>
+            <GameClockBar compact />
+          </>)}
+        </Popover>
         <EncounterOrderStrip />
         {/* v5.3.0 (plan 20): último handout del GM que no viste. [Claude Code · 2026-10-28] */}
         <HandoutNotice />
@@ -8880,81 +7597,19 @@ export const CombatHudView: React.FC = () => {
 
       <BackupCard />
 
-      {/* Barra Superior Táctica de Combate: Bestiario GM */}
-      <div className="chamfer-card p-2.5 bg-[#12141f] border border-[#242b3d] flex flex-wrap items-center justify-between gap-3 shadow-md">
-        <div className="flex items-center gap-2">
-          <Crosshair className="w-4 h-4 text-[#ef4444]" />
-          <span className="font-tech text-xs font-bold text-white uppercase tracking-wider">
-            SISTEMA DE COMBATE ACTIVO & ENCUENTROS
-          </span>
-          <span className="text-[10px] font-mono-code text-slate-400 hidden sm:inline">
-            • {activeChar?.handle || 'Sin Personaje Activo'}
-          </span>
+      {editPanels && (
+        <div className="chamfer-card p-2.5 bg-[#12141f] border border-[#242b3d] flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-[#cbd5e1] mr-1">Dejar fijos:</span>
+          {([
+            ['Tiro', ['rangefinder', 'inHand', 'telemetry']],
+            ['Cuerpo a cuerpo', ['inHand', 'martialArts', 'telemetry']],
+            ['Netrunner', ['quickhacks2077', 'inHand', 'telemetry']]
+          ] as Array<[string, HudModuleId[]]>).map(([label, pinned]) => (
+            <button key={label} type="button" onClick={() => setHudLayout((l) => ({ pinned, open: null, hidden: l.hidden.filter((id) => !pinned.includes(id)) }))} className="px-3 py-1.5 rounded-xs border border-[#262c3e] text-[#cbd5e1] hover:text-white cursor-pointer">{label}</button>
+          ))}
+          <button type="button" onClick={() => setHudLayout(DEFAULT_HUD_LAYOUT)} className="px-3 py-1.5 rounded-xs border border-[#262c3e] text-[#94a3b8] hover:text-white cursor-pointer ml-auto">Volver a como venía</button>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {/* v5.7.1 [Claude Code · 2026-10-30]: el atajo a Red Chrome Cargo solo para el GM. */}
-          {rccVisible && <button
-            type="button"
-            onClick={() => {
-              const oneshotTabBtn = document.querySelector('button:has(svg.lucide-train)') as HTMLButtonElement | null;
-              if (oneshotTabBtn) oneshotTabBtn.click();
-            }}
-            className="px-3 py-1.5 rounded-xs font-tech font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2 shadow-sm cursor-pointer bg-red-950/80 hover:bg-red-600 text-red-200 hover:text-white border border-red-700/80 shadow-md shadow-red-950/50"
-            title="Abrir Centro de Comando interactivo de Red Chrome Cargo"
-          >
-            <Train className="w-3.5 h-3.5 text-red-400" />
-            <span>🚆 RED CHROME CARGO // THE HAMMERHEAD</span>
-          </button>}
-
-          {/* BOTONES GLOBALES DE COLAPSO Y REORDENAMIENTO */}
-          <button
-            type="button"
-            onClick={handleCollapseSecondary}
-            className="px-2.5 py-1.5 rounded-xs font-tech font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 bg-[#171924] hover:bg-[#252a3b] text-slate-300 hover:text-white border border-[#2b334a] shadow-sm cursor-pointer"
-            title="Contraer paneles secundarios para vista táctica despejada"
-          >
-            <Minimize2 className="w-3.5 h-3.5 text-cyan-400" />
-            <span>🔼 Contraer Secundarias</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleExpandAll}
-            className="px-2.5 py-1.5 rounded-xs font-tech font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 bg-[#171924] hover:bg-[#252a3b] text-slate-300 hover:text-white border border-[#2b334a] shadow-sm cursor-pointer"
-            title="Expandir todos los paneles del HUD de combate"
-          >
-            <Maximize2 className="w-3.5 h-3.5 text-emerald-400" />
-            <span>🔽 Expandir Todo</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleResetBoxOrder}
-            className="px-2.5 py-1.5 rounded-xs font-tech font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 bg-[#171924] hover:bg-[#252a3b] text-slate-300 hover:text-white border border-[#2b334a] shadow-sm cursor-pointer"
-            title="Restablecer el orden por defecto de los paneles"
-          >
-            <RefreshCw className="w-3.5 h-3.5 text-amber-400" />
-            <span>🔄 Restaurar Orden</span>
-          </button>
-          {/* v5.35.1 [Claude Code · 2026-11-13]: el bestiario (PNJ y facciones) es solo del GM, para que los jugadores no se spoileen. */}
-          {rccVisible && <button
-            type="button"
-            onClick={() => setIsBestiaryDrawerOpen((p) => !p)}
-            className={`px-3 py-1.5 rounded-xs font-tech font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2 shadow-sm cursor-pointer ${
-              isBestiaryDrawerOpen
-                ? 'bg-[#ef4444] text-white shadow-md shadow-[#ef4444]/30'
-                : 'bg-[#1e1728] hover:bg-[#c084fc] text-[#c084fc] hover:text-black border border-[#482d5e]'
-            }`}
-          >
-            <Skull className="w-3.5 h-3.5 text-amber-400" />
-            <span>👹 BESTIARIO & ENCUENTRO GM</span>
-            <span className="text-[10px] font-mono-code opacity-80">
-              {isBestiaryDrawerOpen ? '[ Plegar ]' : '[ Desplegar ]'}
-            </span>
-          </button>}
-        </div>
-      </div>
+      )}
 
       {/* Sección Desplegable del Bestiario */}
       {isBestiaryDrawerOpen && rccVisible && (
@@ -8980,605 +7635,39 @@ export const CombatHudView: React.FC = () => {
       )}
 
 
-      {/* GRID PRINCIPAL MODULAR Y REORDENABLE (3 ZONAS: BIO/DEFENSAS + CONFIGURADOR CENTRAL + BANDEJA TÁCTICA) */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-        {/* COLUMNA IZQUIERDA: BIO & DEFENSAS */}
-        <div className={`${getLeftColumnClass()} space-y-4`}>
-          {/* Workspace Controls Header: Column Width Selector */}
-          <div className="chamfer-card bg-[#0e1017] border border-[#22283a] p-2 flex items-center justify-between text-xs font-mono-code select-none">
-            <span className="text-slate-400 font-bold uppercase text-[10px] flex items-center gap-1.5">
-              <span>📐 Ancho Columna:</span>
-            </span>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setLeftColumnSpan(3)}
-                className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${
-                  leftColumnSpan === 3
-                    ? 'bg-cyan-500 text-black shadow-xs font-bold'
-                    : 'bg-[#181d2c] text-slate-400 hover:text-white border border-[#28324a]'
-                }`}
-                title="Columna izquierda de 3 columnas (Espacio Estándar)"
-              >
-                3 Cols
-              </button>
-              <button
-                type="button"
-                onClick={() => setLeftColumnSpan(4)}
-                className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${
-                  leftColumnSpan === 4
-                    ? 'bg-cyan-500 text-black shadow-xs font-bold'
-                    : 'bg-[#181d2c] text-slate-400 hover:text-white border border-[#28324a]'
-                }`}
-                title="Columna izquierda de 4 columnas (Medio)"
-              >
-                4 Cols
-              </button>
-              <button
-                type="button"
-                onClick={() => setLeftColumnSpan(5)}
-                className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${
-                  leftColumnSpan === 5
-                    ? 'bg-cyan-500 text-black shadow-xs font-bold'
-                    : 'bg-[#181d2c] text-slate-400 hover:text-white border border-[#28324a]'
-                }`}
-                title="Columna izquierda de 5 columnas (Ancho Máximo)"
-              >
-                5 Cols
-              </button>
-            </div>
-          </div>
-
-          {/* v5.9.0 (plan 23): bandeja de la columna izquierda, igual que la derecha. [Claude Code · 2026-10-30] */}
-          <div className="chamfer-card p-2.5 bg-[#0e1017] border border-[#22283a] space-y-2">
-            <button type="button" onClick={toggleLeftTrayOpen} className="w-full flex items-center justify-between gap-2 cursor-pointer" aria-expanded={isLeftTrayOpen}>
-              <span className="flex items-center gap-1.5 min-w-0">
-                {isLeftTrayOpen ? <ChevronDown className="w-3.5 h-3.5 text-cyan-400 shrink-0" /> : <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />}
-                <span className="font-tech text-xs font-bold text-white uppercase tracking-wider truncate">🩺 Biomonitor & Vitales</span>
-              </span>
-              <span className="text-[10px] font-mono-code font-bold px-1.5 py-0.2 rounded bg-cyan-950 text-cyan-300 border border-cyan-600/40 shrink-0" title="Paneles en la columna / en total">
-                {leftSplit.column.length}/{DEFAULT_LEFT_ORDER.length}
-              </span>
+      {/* [Claude Code · 2026-12-03] Lista de módulos al costado, módulos abiertos en el medio y tiradas a la derecha. */}
+      <div className="grid grid-cols-1 xl:grid-cols-[236px_minmax(0,1fr)] gap-5 items-start">
+        <ModuleList layout={hudLayout} values={moduleValues} editing={editPanels} onPress={handlePressModule} onToggleHidden={(id) => setHudLayout((l) => toggleHidden(l, id))}>
+          <div className="flex xl:flex-col gap-2 xl:gap-1 shrink-0 xl:pt-2 xl:border-t border-[#232736]">
+            <button type="button" aria-pressed={editPanels} onClick={toggleEditPanels} title="Ordenar los módulos fijados y elegir cuáles salen en la lista" className={`px-3 py-1.5 text-left text-sm whitespace-nowrap rounded-xs border xl:border-transparent border-[#262c3e] cursor-pointer ${editPanels ? 'text-white font-bold' : 'text-[#94a3b8] hover:text-white'}`}>
+              {editPanels ? 'Listo' : 'Editar paneles'}
             </button>
-            {isLeftTrayOpen && (
-              <>
-                <div
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    if (draggedItem && (draggedItem.column === 'left' || draggedItem.column === 'leftTray')) {
-                      setLeftPanelPlace(draggedItem.id as LeftPanelId, 'tray');
-                    }
-                    setDraggedItem(null);
-                    setDragOverItem(null);
-                  }}
-                  className="p-1.5 rounded border-2 border-dashed border-[#22283a] text-center text-[9px] font-tech uppercase tracking-wider text-slate-500 select-none"
-                >
-                  📥 Arrastrá un panel acá para mandarlo a la bandeja
-                </div>
-                <div className="space-y-1.5">
-                  {LEFT_MODULES_METADATA.map((mod) => {
-                    const place = placeOf(mod.id, leftCenterModules, leftTrayModules);
-                    const isPreviewing = leftPreviewModule === mod.id;
-                    return (
-                      <div
-                        key={mod.id}
-                        draggable
-                        onDragStart={() => handleDragStart('leftTray', mod.id)}
-                        className={`p-2 rounded border transition-all ${
-                          place === 'center'
-                            ? 'bg-[#121522] border-cyan-500/40'
-                            : place === 'tray'
-                              ? 'bg-[#0d0f16] border-[#1f2434] opacity-85 hover:opacity-100'
-                              : 'bg-[#10121a] border-[#1f2434]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-1.5">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span title="Arrastrá este panel al centro" className="cursor-grab active:cursor-grabbing text-slate-500 hover:text-cyan-400 shrink-0">
-                              <GripVertical className="w-3.5 h-3.5" />
-                            </span>
-                            <span className="shrink-0">{mod.icon}</span>
-                            <span className="font-tech text-[11px] font-bold text-white truncate uppercase">{mod.shortTitle}</span>
-                          </div>
-                          <span
-                            className={`text-[9px] font-mono-code font-bold px-1.5 py-0.2 rounded shrink-0 border ${
-                              place === 'center'
-                                ? 'bg-cyan-950 text-cyan-300 border-cyan-600/50'
-                                : place === 'tray'
-                                  ? 'bg-[#161a24] text-slate-500 border-[#232838]'
-                                  : 'bg-emerald-950/60 text-emerald-300 border-emerald-600/40'
-                            }`}
-                          >
-                            {place === 'center' ? '✅ CENTRO' : place === 'tray' ? '💤 BANDEJA' : '📍 COLUMNA'}
-                          </span>
-                        </div>
-                        <div className="text-[10px] font-mono-code text-slate-400 my-1 truncate">{mod.getSummary()}</div>
-                        <div className="flex flex-wrap items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => setLeftPanelPlace(mod.id, place === 'center' ? 'column' : 'center')}
-                            className={`flex-1 min-w-[90px] py-1 px-1.5 rounded text-[10px] font-tech font-bold uppercase border transition-all cursor-pointer ${
-                              place === 'center'
-                                ? 'bg-[#181d2a] hover:bg-emerald-950/80 text-cyan-300 border-cyan-500/30'
-                                : 'bg-[#182030] hover:bg-cyan-500 hover:text-black text-slate-300 border-[#2b354d]'
-                            }`}
-                          >
-                            {place === 'center' ? '⬅️ A COLUMNA' : '➕ AL CENTRO'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setLeftPanelPlace(mod.id, place === 'tray' ? 'column' : 'tray')}
-                            className="py-1 px-1.5 rounded text-[10px] font-tech font-bold uppercase border bg-[#141724] hover:bg-amber-950/80 hover:text-amber-300 text-slate-400 border-[#242b3e] transition-all cursor-pointer"
-                          >
-                            {place === 'tray' ? '⬅️ A COLUMNA' : '➡️ A BANDEJA'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setLeftPreviewModule(isPreviewing ? null : mod.id)}
-                            className={`py-1 px-1.5 rounded text-[10px] font-mono-code border transition-all cursor-pointer ${
-                              isPreviewing ? 'bg-amber-500 text-black font-bold border-amber-400' : 'bg-[#141724] text-slate-400 hover:text-white border-[#242b3e]'
-                            }`}
-                            title="Ver este panel acá sin moverlo"
-                          >
-                            {isPreviewing ? '✖ VISTA' : '👁️ VISTA'}
-                          </button>
-                        </div>
-                        {isPreviewing && <div className="mt-2 pt-2 border-t border-[#20273a]">{renderLeftPanel(mod.id, 0, 'preview')}</div>}
-                      </div>
-                    );
-                  })}
-                </div>
-              </>
+            {/* v5.35.1 [Claude Code · 2026-11-13]: el bestiario (PNJ y facciones) es solo del GM, para que los jugadores no se spoileen. */}
+            {rccVisible && (
+              <button type="button" aria-expanded={isBestiaryDrawerOpen} onClick={() => setIsBestiaryDrawerOpen((v) => !v)} className={`px-3 py-1.5 text-left text-sm whitespace-nowrap rounded-xs border xl:border-transparent border-[#262c3e] cursor-pointer ${isBestiaryDrawerOpen ? 'text-white font-bold' : 'text-[#94a3b8] hover:text-white'}`}>
+                Bestiario (GM)
+              </button>
             )}
           </div>
+        </ModuleList>
 
-          {leftSplit.column.map((panelId, idx) => renderLeftPanel(panelId, idx))}
-        </div>
-
-        {/* COLUMNA CENTRAL (CONFIGURABLE Y ADAPTABLE AL ANCHO IZQUIERDO Y BANDEJA) */}
-        <div
-          className={`${getCenterColumnClass()} space-y-4`}
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={() => {
-            // v5.9.0 (plan 23): también recibe paneles de la columna izquierda o de su bandeja. [Claude Code · 2026-10-30]
-            if (draggedItem && (draggedItem.column === 'left' || draggedItem.column === 'leftTray')) {
-              const id = draggedItem.id as LeftPanelId;
-              if (!leftCenterModules.includes(id)) setLeftPanelPlace(id, 'center');
-              setDraggedItem(null);
-              setDragOverItem(null);
-              return;
-            }
-            if (draggedItem && draggedItem.column === 'tray') {
-              const draggedPanelId = draggedItem.id as RightPanelId;
-              if (!activeCenterModules.includes(draggedPanelId)) {
-                setActiveCenterModules((prev) => {
-                  const next = [...prev, draggedPanelId];
-                  localStorage.setItem(STORAGE_KEY_ACTIVE_CENTER, JSON.stringify(next));
-                  return next;
-                });
-              }
-              setDraggedItem(null);
-              setDragOverItem(null);
-            }
-          }}
-        >
-          {leftSplit.center.map((panelId, idx) => renderLeftPanel(panelId, idx, 'center'))}
-          {activeCenterModules.length === 0 ||
-          (telemetryDockMode === 'floating_pip' && activeCenterModules.length === 1 && activeCenterModules[0] === 'telemetry') ? (leftSplit.center.length > 0 ? null : (
-            <div className="p-8 text-center bg-[#10121a] border-2 border-dashed border-[#242b3d] rounded-md space-y-3">
-              <div className="text-3xl">🗂️</div>
-              <h4 className="font-tech text-sm font-bold text-slate-300 uppercase">Centro de Combate Despejado</h4>
-              <p className="text-xs text-slate-500 max-w-md mx-auto">
-                No hay módulos tácticos activos en el centro. Elige un preset táctico o trae módulos desde la Bandeja Táctica a la derecha.
-              </p>
-              <div className="flex flex-wrap justify-center gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => applyCenterPreset('shooting')}
-                  className="px-3 py-1.5 bg-[#182030] hover:bg-cyan-600 hover:text-black text-cyan-300 border border-cyan-500/40 rounded text-xs font-tech font-bold transition-all cursor-pointer"
-                >
-                  🎯 Esencial Tiro
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyCenterPreset('melee')}
-                  className="px-3 py-1.5 bg-[#182030] hover:bg-emerald-600 hover:text-black text-emerald-300 border border-emerald-500/40 rounded text-xs font-tech font-bold transition-all cursor-pointer"
-                >
-                  🥋 Peleador
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyCenterPreset('netrunner')}
-                  className="px-3 py-1.5 bg-[#182030] hover:bg-purple-600 hover:text-white text-purple-300 border border-purple-500/40 rounded text-xs font-tech font-bold transition-all cursor-pointer"
-                >
-                  ⚡ Netrunner
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyCenterPreset('all')}
-                  className="px-3 py-1.5 bg-[#182030] hover:bg-white hover:text-black text-white border border-[#3b435c] rounded text-xs font-tech font-bold transition-all cursor-pointer"
-                >
-                  🌌 Todo en Centro
-                </button>
-              </div>
-            </div>
-          )) : telemetryDockMode === 'split_sticky' && activeCenterModules.includes('telemetry') ? (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-              <div className="lg:col-span-5 sticky top-3 space-y-4">
-                {renderRightPanel('telemetry', activeCenterModules.indexOf('telemetry'))}
-              </div>
-              <div className="lg:col-span-7 space-y-4">
-                {activeCenterModules
-                  .filter((id) => id !== 'telemetry')
-                  .map((panelId) => renderRightPanel(panelId, activeCenterModules.indexOf(panelId)))}
-              </div>
-            </div>
-          ) : telemetryDockMode === 'floating_pip' ? (
-            <div className="space-y-4">
-              {activeCenterModules
-                .filter((id) => id !== 'telemetry')
-                .map((panelId) => renderRightPanel(panelId, activeCenterModules.indexOf(panelId)))}
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {activeCenterModules.map((panelId) => renderRightPanel(panelId, activeCenterModules.indexOf(panelId)))}
-            </div>
+        <div className={`grid grid-cols-1 gap-4 items-start min-w-0 ${rollsAtSide ? 'lg:grid-cols-[minmax(0,1fr)_290px]' : ''}`}>
+          <div className="space-y-4 min-w-0">
+            {centerModules.map((id) => renderModule(id))}
+            {centerModules.length === 0 && (
+              <p className="m-0 p-8 text-center text-sm text-[#94a3b8] border border-dashed border-[#242b3d]">Elegí un módulo de la lista. Con el alfiler queda siempre abierto.</p>
+            )}
+          </div>
+          {rollsAtSide && (
+            <div className="lg:sticky lg:top-[calc(var(--hud-h,57px)+70px)] xl:top-[calc(var(--hud-h,57px)+12px)] min-w-0">{renderModule('telemetry')}</div>
           )}
         </div>
-
-        {/* COLUMNA DERECHA: BANDEJA DE MÓDULOS TÁCTICOS */}
-        {isRightTrayCollapsed ? (
-          <div className="xl:col-span-1 sticky top-3">
-            <div className="chamfer-card bg-[#0e1017] border border-[#22283a] p-2 flex flex-col items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setIsRightTrayCollapsed(false)}
-                className="p-1.5 rounded bg-[#171a26] hover:bg-cyan-500 hover:text-black text-cyan-400 border border-[#2b334a] transition-all cursor-pointer"
-                title="Expandir Bandeja de Módulos Tácticos"
-              >
-                <ChevronRight className="w-4 h-4 rotate-180" />
-              </button>
-              <div className="[writing-mode:vertical-lr] text-xs font-tech font-bold uppercase tracking-wider text-slate-400 py-2 select-none">
-                🗂️ MÓDULOS ({activeCenterModules.length}/7)
-              </div>
-              <div className="flex flex-col gap-1.5 w-full pt-2 border-t border-[#1d2334]">
-                {RIGHT_MODULES_METADATA.map((mod) => {
-                  const isActive = activeCenterModules.includes(mod.id);
-                  return (
-                    <button
-                      key={mod.id}
-                      type="button"
-                      onClick={() => toggleCenterModule(mod.id)}
-                      className={`w-8 h-8 mx-auto rounded flex items-center justify-center text-xs transition-all cursor-pointer border ${
-                        isActive
-                          ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-300'
-                          : 'bg-[#141724] border-[#22283a] text-slate-500 hover:text-white'
-                      }`}
-                      title={`${mod.title} (${isActive ? 'En Centro' : 'En Bandeja'})`}
-                    >
-                      {mod.icon}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="xl:col-span-3 sticky top-3 space-y-3">
-            {/* Header de la Bandeja */}
-            <div className="chamfer-card p-3 bg-[#0e1017] border border-[#22283a] space-y-2.5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="font-tech text-xs font-bold text-white uppercase tracking-wider truncate">
-                    🗂️ MÓDULOS TÁCTICOS
-                  </span>
-                  <span className="text-[10px] font-mono-code font-bold px-1.5 py-0.2 rounded bg-cyan-950 text-cyan-300 border border-cyan-600/40 shrink-0">
-                    {activeCenterModules.length}/7
-                  </span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setShowRightModulesFilter(!showRightModulesFilter)}
-                    className={`px-1.5 py-0.5 rounded text-[9px] font-mono-code transition-colors cursor-pointer border ${
-                      disabledRightModules.length > 0
-                        ? 'bg-red-950/80 text-red-300 border-red-500/60 font-bold'
-                        : 'bg-[#161a26] hover:bg-[#252c3e] text-slate-400 hover:text-white border-[#2b334a]'
-                    }`}
-                    title="Filtro de decluttering: Ocultar o mostrar módulos de la bandeja derecha"
-                  >
-                    ⚙️ Filtro {disabledRightModules.length > 0 ? `(${disabledRightModules.length} OFF)` : ''}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsRightTrayCollapsed(true)}
-                    className="p-1 rounded bg-[#161a26] hover:bg-[#252c3e] text-slate-400 hover:text-white transition-colors cursor-pointer"
-                    title="Plegar a barra delgada"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Panel de Filtro de Decluttering */}
-              {showRightModulesFilter && (
-                <div className="p-2.5 bg-[#0a0c13] border border-cyan-500/40 rounded space-y-1.5 text-[10px] font-mono-code animate-fade-in">
-                  <div className="flex items-center justify-between text-slate-300 font-bold pb-1 border-b border-[#1f2538]">
-                    <span>👁️ VISIBILIDAD DE MÓDULOS</span>
-                    {disabledRightModules.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDisabledRightModules([]);
-                          localStorage.setItem(STORAGE_KEY_DISABLED_RIGHT_MODULES, JSON.stringify([]));
-                        }}
-                        className="text-[9px] text-cyan-400 hover:underline cursor-pointer"
-                      >
-                        Mostrar Todos
-                      </button>
-                    )}
-                  </div>
-                  <div className="space-y-1">
-                    {RIGHT_MODULES_METADATA.map((m) => {
-                      const isHidden = disabledRightModules.includes(m.id);
-                      return (
-                        <div key={m.id} className="flex items-center justify-between py-0.5">
-                          <span className={isHidden ? 'text-slate-500 line-through' : 'text-white'}>
-                            {m.shortTitle}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => toggleDisableRightModule(m.id)}
-                            className={`px-1.5 py-0.2 rounded text-[9px] font-bold border transition-colors cursor-pointer ${
-                              isHidden
-                                ? 'bg-red-950/60 text-red-400 border-red-500/50'
-                                : 'bg-emerald-950/60 text-emerald-400 border-emerald-500/50'
-                            }`}
-                          >
-                            {isHidden ? 'Oculto' : 'Visible'}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Botones de Preset 1-Click */}
-              <div className="space-y-1">
-                <div className="text-[9px] font-mono-code text-slate-400 font-bold uppercase">
-                  Presets Rápidos:
-                </div>
-                <div className="grid grid-cols-2 gap-1 text-[10px] font-tech font-bold">
-                  <button
-                    type="button"
-                    onClick={() => applyCenterPreset('shooting')}
-                    className="py-1 px-1.5 bg-[#141926] hover:bg-cyan-500 hover:text-black text-cyan-300 border border-cyan-500/30 rounded transition-colors cursor-pointer truncate text-left"
-                    title="Activa: Telemetría, Armas en Mano, Telémetro"
-                  >
-                    🎯 ESENCIAL TIRO
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => applyCenterPreset('melee')}
-                    className="py-1 px-1.5 bg-[#141926] hover:bg-emerald-500 hover:text-black text-emerald-300 border border-emerald-500/30 rounded transition-colors cursor-pointer truncate text-left"
-                    title="Activa: Telemetría, En Mano, Dojo de Artes Marciales"
-                  >
-                    🥋 PELEADOR
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => applyCenterPreset('netrunner')}
-                    className="py-1 px-1.5 bg-[#141926] hover:bg-purple-500 hover:text-white text-purple-300 border border-purple-500/30 rounded transition-colors cursor-pointer truncate text-left"
-                    title="Activa: Telemetría, Quickhacks 2077, En Mano"
-                  >
-                    ⚡ NETRUNNER
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => applyCenterPreset('all')}
-                    className="py-1 px-1.5 bg-[#141926] hover:bg-white hover:text-black text-slate-300 border border-[#2b334a] rounded transition-colors cursor-pointer truncate text-left"
-                    title="Activa todos los 7 módulos en el centro"
-                  >
-                    🌌 TODO EN CENTRO
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => applyCenterPreset('clean')}
-                  className="w-full py-0.5 px-2 bg-[#12141c] hover:bg-red-950/60 hover:text-red-300 text-slate-400 border border-[#242838] hover:border-red-600/40 rounded text-[9px] font-mono-code transition-colors cursor-pointer"
-                  title="Despeja el centro dejando solo armas en mano"
-                >
-                  🧹 Limpiar Centro
-                </button>
-              </div>
-
-              {/* Zona de Drop para Desactivar Módulos Arrastrados */}
-              <div
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setIsTrayDragOver(true);
-                }}
-                onDragLeave={() => setIsTrayDragOver(false)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  if (draggedItem && (draggedItem.column === 'right' || draggedItem.column === 'tray')) {
-                    sendModuleToTray(draggedItem.id as RightPanelId);
-                  }
-                  setDraggedItem(null);
-                  setDragOverItem(null);
-                  setIsTrayDragOver(false);
-                }}
-                className={`p-2 rounded border-2 border-dashed text-center text-[10px] font-tech uppercase tracking-wider transition-all select-none ${
-                  isTrayDragOver
-                    ? 'bg-amber-950/60 border-amber-500 text-amber-300 scale-[1.02]'
-                    : 'bg-[#0a0c13] border-[#22283a] text-slate-500 hover:border-slate-500 hover:text-slate-400'
-                }`}
-              >
-                <span>{isTrayDragOver ? '📥 SOLTAR AQUÍ PARA BANDEJA' : '📥 ARRASTRA AQUÍ PARA DESACTIVAR'}</span>
-              </div>
-            </div>
-
-            {/* Lista de las 7 Tarjetas de Módulo */}
-            <div className="space-y-2 max-h-[calc(100vh-280px)] overflow-y-auto pr-1">
-              {RIGHT_MODULES_METADATA.map((mod) => {
-                const isActive = activeCenterModules.includes(mod.id);
-                const isPreviewing = sidePreviewModule === mod.id;
-                const isModuleDisabled = disabledRightModules.includes(mod.id);
-
-                return (
-                  <div
-                    key={mod.id}
-                    draggable
-                    onDragStart={() => handleDragStart('tray', mod.id)}
-                    className={`chamfer-card p-2.5 rounded transition-all ${
-                      isModuleDisabled
-                        ? 'opacity-40 bg-[#0a0b10] border border-red-950 hover:opacity-75'
-                        : isActive
-                        ? 'bg-[#121522] border border-cyan-500/40 shadow-sm'
-                        : 'bg-[#0d0f16] border border-[#1f2434] hover:border-[#2f374e] opacity-85 hover:opacity-100'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-1.5 mb-1">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <span
-                          title="Arrastra este módulo al Centro"
-                          className="cursor-grab active:cursor-grabbing text-slate-500 hover:text-cyan-400 shrink-0"
-                        >
-                          <GripVertical className="w-3.5 h-3.5" />
-                        </span>
-                        <span className="shrink-0">{mod.icon}</span>
-                        <span className="font-tech text-xs font-bold text-white truncate uppercase">
-                          {mod.shortTitle}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => toggleDisableRightModule(mod.id)}
-                          className={`p-0.5 rounded transition-colors cursor-pointer border ${
-                            isModuleDisabled
-                              ? 'bg-red-950/80 text-red-400 border-red-500/50'
-                              : 'bg-[#141724] text-slate-400 hover:text-white border-[#242b3e]'
-                          }`}
-                          title={isModuleDisabled ? 'Módulo silenciado / oculto. Clic para reactivar.' : 'Silenciar módulo (clutter filter)'}
-                        >
-                          {isModuleDisabled ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-                        </button>
-                        <span
-                          className={`text-[9px] font-mono-code font-bold px-1.5 py-0.2 rounded shrink-0 ${
-                            isModuleDisabled
-                              ? 'bg-red-950/60 text-red-400 border border-red-500/40'
-                              : isActive
-                              ? 'bg-cyan-950 text-cyan-300 border border-cyan-600/50'
-                              : 'bg-[#161a24] text-slate-500 border border-[#232838]'
-                          }`}
-                        >
-                          {isModuleDisabled ? '🚫 SILENCIADO' : isActive ? '✅ CENTRO' : '💤 BANDEJA'}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="text-[10px] font-mono-code text-slate-400 mb-1.5 truncate">
-                      {mod.getSummary()}
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => toggleCenterModule(mod.id)}
-                        className={`flex-1 py-1 px-2 rounded text-[10px] font-tech font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1 border ${
-                          isActive
-                            ? 'bg-[#181d2a] hover:bg-amber-950/80 hover:text-amber-300 hover:border-amber-600/50 text-cyan-300 border-cyan-500/30'
-                            : 'bg-[#182030] hover:bg-cyan-500 hover:text-black text-slate-300 border-[#2b354d]'
-                        }`}
-                      >
-                        {isActive ? '➡️ A BANDEJA' : '➕ AL CENTRO'}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setSidePreviewModule(isPreviewing ? null : mod.id)}
-                        className={`py-1 px-2 rounded text-[10px] font-mono-code transition-all cursor-pointer border ${
-                          isPreviewing
-                            ? 'bg-amber-500 text-black font-bold border-amber-400'
-                            : 'bg-[#141724] text-slate-400 hover:text-white border-[#242b3e]'
-                        }`}
-                        title="Abrir vista previa lateral interactiva en este panel sin mandarlo al centro"
-                      >
-                        {isPreviewing ? '✖ VISTA' : '👁️ VISTA'}
-                      </button>
-                    </div>
-
-                    {/* Vista previa lateral interactiva */}
-                    {isPreviewing && (
-                      <div className="mt-2.5 pt-2 border-t border-[#20273a] animate-fade-in">
-                        <div className="flex items-center justify-between text-[10px] font-mono-code text-amber-400 font-bold mb-1.5">
-                          <span>👁️ VISTA PREVIA LATERAL:</span>
-                          <button
-                            type="button"
-                            onClick={() => setSidePreviewModule(null)}
-                            className="text-slate-400 hover:text-white text-[9px] hover:underline cursor-pointer"
-                          >
-                            Cerrar [✕]
-                          </button>
-                        </div>
-                        {renderRightPanel(mod.id, 0, false, true)}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Sub-sección de Resumen de Soporte & Vitales */}
-            <div className="chamfer-card bg-[#0b0d14] border border-[#1f2536] p-2.5 rounded space-y-1.5">
-              <div className="text-[10px] font-tech font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between border-b border-[#1b2130] pb-1">
-                <span>VITALES & DEFENSAS</span>
-                <span className="text-[9px] font-mono-code text-emerald-400">EN VIVO</span>
-              </div>
-              <div className="grid grid-cols-2 gap-1.5 text-[10px] font-mono-code">
-                <div className="bg-[#121520] p-1.5 rounded border border-[#1e2538] flex items-center justify-between">
-                  <span className="text-red-400 font-bold flex items-center gap-1">
-                    <Heart className="w-3 h-3 text-red-400" /> HP
-                  </span>
-                  <span className="font-bold text-white">
-                    {activeChar?.currentHp ?? 0}/{maxHp}
-                  </span>
-                </div>
-                <div className="bg-[#121520] p-1.5 rounded border border-[#1e2538] flex items-center justify-between">
-                  <span className="text-amber-400 font-bold flex items-center gap-1">
-                    <Shield className="w-3 h-3 text-amber-400" /> SP
-                  </span>
-                  <span className="font-bold text-white">
-                    C:{activeChar?.headArmor?.currentSp ?? 0} | T:{activeChar?.bodyArmor?.currentSp ?? 0}
-                  </span>
-                </div>
-                <div className="bg-[#121520] p-1.5 rounded border border-[#1e2538] flex items-center justify-between">
-                  <span className="text-cyan-400 font-bold flex items-center gap-1">
-                    <Dices className="w-3 h-3 text-cyan-400" /> LUCK
-                  </span>
-                  <span className="font-bold text-white">
-                    {activeChar?.currentLuck ?? activeChar?.stats?.LUCK ?? 0}/{activeChar?.stats?.LUCK ?? 0}
-                  </span>
-                </div>
-                <div className="bg-[#121520] p-1.5 rounded border border-[#1e2538] flex items-center justify-between">
-                  <span className="text-rose-400 font-bold flex items-center gap-1">
-                    <AlertOctagon className="w-3 h-3 text-rose-400" /> HERIDAS
-                  </span>
-                  <span className={`font-bold ${activeChar?.activeInjuries?.length ? 'text-red-400' : 'text-slate-400'}`}>
-                    {activeChar?.activeInjuries?.length ?? 0}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
 
+      <LastRollBar entry={rollHistory[0]} onOpen={() => handlePressModule('telemetry')} />
+
       {/* MODAL / PIP FLOTANTE PARA TELEMETRÍA SI ESTÁ EN MODO FLOATING_PIP */}
-      {telemetryDockMode === 'floating_pip' && (
+      {telemetryDockMode === 'floating_pip' && hudLayout.pinned.includes('telemetry') && (
         <div
           style={{
             left: floatingPos?.x !== undefined ? `${floatingPos.x}px` : undefined,
@@ -9589,7 +7678,7 @@ export const CombatHudView: React.FC = () => {
           }}
           className="fixed max-w-[calc(100vw-2rem)] z-50 shadow-2xl border-2 border-cyan-400/80 bg-[#0e1017]/95 backdrop-blur-md rounded-md overflow-hidden animate-fade-in"
         >
-          {renderRightPanel('telemetry', 0, true)}
+          {renderModule('telemetry', true)}
         </div>
       )}
     </div>

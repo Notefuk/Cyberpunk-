@@ -1094,7 +1094,7 @@ export const RedChromeCargoView: React.FC = () => {
                   </div>
 
                   {/* Selector de Ficha */}
-                  <div className="flex gap-1">
+                  <div className="flex flex-wrap gap-1">
                     <button
                       onClick={() => setSelectedEnemyTab('rcl_shotgun_guard')}
                       className={`px-2.5 py-1 text-xs font-tech font-bold rounded transition-all cursor-pointer ${
@@ -1749,7 +1749,7 @@ export const RedChromeCargoView: React.FC = () => {
                     </h3>
                   </div>
 
-                  <div className="flex gap-1">
+                  <div className="flex flex-wrap gap-1">
                     <button
                       onClick={() => setScreamsheetLang('es')}
                       className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${

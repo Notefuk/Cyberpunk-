@@ -1,0 +1,13 @@
+
+/* ---------- Colores de CEMK en A y B: negro, amarillo para actuar, verde para el cuerpo y lo elegido. Rojo solo para daño y fallos. ---------- */
+.A,.B{--bg:#000;--pn:#0c0d0a;--rs:#191b15;--ln:#33372a;--ink:#f4f5ee;--mu:#abaf9e;--red:#f5e400;--redt:#ff6f61;--tap:#82d236;--ok:#82d236;--gold:#f5e400}
+.A .go,.B .go,.A .home .opt.go,.B .home .opt.go,.B .btn.go{color:#141500}
+.A .rng [aria-pressed=true],.A .hs [aria-pressed=true]{color:#0b1400}
+.B .slab,.B .arm [aria-pressed=true],.B .arm [aria-pressed=true] .mu,.B .zc[aria-pressed=true],.B .zc[aria-pressed=true] .mu{color:#0b1400}.B .slab:hover{background:#a4e860}
+.B .slab{background:var(--gold);color:#141500}.B .slab:hover{background:#fff35c}
+.B .skl h3{color:var(--gold)}.low .cells i.f,.B.ph .low .cells i.f{background:var(--redt)}
+.A .home .art{background:#000}.B .home .art{background:#000}.B .home .art::after{content:"";position:absolute;inset:0;background:var(--gold);pointer-events:none}
+.B.desk .home .art::after{clip-path:polygon(16% 0,calc(16% + 12px) 0,12px 100%,0 100%)}.B.ph .home .art::after{clip-path:polygon(0 calc(100% - 7px),100% calc(88% - 7px),100% 88%,0 100%)}
+.A.ph,.B.ph{border-color:#26291f}.A .shade,.B .shade{background:rgba(0,0,0,.7)}body{background:#000}
+.B .home .art{--tap:#82d236}.B .home .art .holo{--bh:var(--tap);--bt:var(--tap);--bl:var(--tap)}
+.A .ringp{background:radial-gradient(closest-side,var(--pn) 80%,transparent 81%),conic-gradient(var(--c) calc(var(--p)*1%),var(--ln) 0)}

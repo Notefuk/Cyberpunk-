@@ -4,6 +4,7 @@ import {
   type AnatomicalZoneKey,
   type CyberwareItemData
 } from './ripperdocZones';
+import { CyberwareIcon } from './CyberwareIcon';
 import { getCyberwareArt } from './cyberwareCardArt';
 
 export interface ZoneDetailPanelProps {
@@ -59,9 +60,10 @@ export function ZoneDetailPanel({ selectedZone, installed, onInspect, onInstall 
                 <button
                   type="button"
                   onClick={() => onInspect(item)}
-                  className="w-full text-left p-2 bg-[#12141c] hover:bg-[#1a1e2a] border border-[#1e2230] hover:border-[#fcee0a] transition-colors cursor-pointer"
+                  className="w-full text-left p-2 bg-[#12141c] hover:bg-[#1a1e2a] border border-[#1e2230] hover:border-[#fcee0a] transition-colors cursor-pointer flex items-start gap-2.5"
                 >
-                  <div>
+                  <CyberwareIcon item={item} className="w-12 h-12" />
+                  <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-tech text-xs font-bold text-white truncate">
                       {item.name}

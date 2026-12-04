@@ -15,7 +15,6 @@ import {
   Trash2, 
   Sparkles, 
   Layers, 
-  Crosshair,
   BookOpen,
   ChevronDown,
   ChevronRight,
@@ -35,7 +34,7 @@ import { useCombatStore } from '../../store/useCombatStore';
 import { beatsDv, rollCheckD10 } from '../../engine/combatEngine';
 import { NetStealthPanel } from './NetStealthPanel';
 import { InventedTechUpgradesPanel } from '../roles/InventedTechUpgradesPanel';
-import { getEffectiveBody, isValidSoloAllocation, soloAwarenessPointCost } from '../../engine/characterEngine';
+import { getEffectiveBody } from '../../engine/characterEngine';
 import { 
   NET_ARCHITECTURE_PRESETS, 
   NET_ACTIONS_CATALOG, 
@@ -53,7 +52,7 @@ import {
   MARTIAL_ARTS_OFFICIAL_MANUAL_TEXT
 } from '../../data/cyberfistsMartialArtsData';
 import { MartialCommonRules, MartialMoveBoxes } from '../martial/MartialMoveBoxes';
-import type { SoloCombatAwarenessAllocation, OwnedVehicle, TechWeaponUpgradeType } from '../../types/cyberpunk';
+import type { OwnedVehicle, TechWeaponUpgradeType } from '../../types/cyberpunk';
 import {
   WEAPON_ATTACHMENTS_CATALOG,
   calculateWeaponSlotCapacity,
@@ -62,6 +61,8 @@ import {
   TECH_LIFEPATH_TABLES
 } from '../../data/weaponAttachmentsAndTechData';
 
+import { ROLE_RANK_ROLE_ORDER } from '../../data/roleProgression';
+import { RoleAbilities, SoloPoints } from '../roles/RoleModule';
 import { getInterfaceRank, netActionsForInterface, canUseQuickhacks, medicalTechLevel, getRoleRankInfo } from '../../engine/roleRules';
 import { SYNTHESIS_DV, SYNTHESIS_MATERIALS_EB, synthesisDoses, canSynthesize, rollMedicalCheck } from '../../engine/medicalRules';
 import { CORE_VEHICLES } from '../../data/creation';
@@ -121,7 +122,6 @@ export const NetAndRolesDeckView: React.FC = () => {
   const { 
     characters, 
     activeCharacterId, 
-    updateSoloAllocation, 
     addVehicleToCharacter, 
     updateVehicleSdp, 
     updateVehicleArmorSp, 
@@ -415,28 +415,7 @@ export const NetAndRolesDeckView: React.FC = () => {
   // ==========================================================================
   const [selectedRoleView, setSelectedRoleView] = useState<string>(character.role.toLowerCase());
 
-  // Solo Combat Awareness state
-  const currentSolo: SoloCombatAwarenessAllocation = character.soloAllocation || {
-    damageDeflection: 0,
-    fumbleRecovery: false,
-    initiativeReaction: 0,
-    precisionAttack: 0,
-    spotWeakness: 0,
-    threatDetection: 0
-  };
-
-  const handleSoloPointChange = (key: keyof SoloCombatAwarenessAllocation, delta: number) => {
-    let next: SoloCombatAwarenessAllocation;
-    if (key === 'fumbleRecovery') {
-      next = { ...currentSolo, fumbleRecovery: !currentSolo.fumbleRecovery };
-    } else {
-      const currentVal = typeof currentSolo[key] === 'number' ? (currentSolo[key] as number) : 0;
-      next = { ...currentSolo, [key]: Math.max(0, currentVal + delta) };
-    }
-    // Core p. 146: el total gastado no puede superar el rango de Combat Awareness.
-    if (!isValidSoloAllocation(next, character.roleRank || 0)) return;
-    updateSoloAllocation(next);
-  };
+  const shownRole = ROLE_RANK_ROLE_ORDER.find((r) => r.toLowerCase() === selectedRoleView);
 
   // Medtech Pharmaceuticals state
   const medtechData = character.medtechLab || {
@@ -2183,75 +2162,10 @@ export const NetAndRolesDeckView: React.FC = () => {
             ))}
           </div>
 
-          {/* ESTACIÓN ESPECIALIZADA: SOLO */}
-          {selectedRoleView === 'solo' && (
-            <div className="bg-[#090b10] border border-[#1b2234] p-4 rounded-xs space-y-4 shadow-xl">
-              <div className="flex items-center justify-between border-b border-[#1b2234] pb-3">
-                <div>
-                  <h3 className="font-tech text-base font-bold text-red-400 uppercase flex items-center gap-2">
-                    <Crosshair className="w-5 h-5 text-red-500" />
-                    <span>SOLO WORKBENCH // COMBAT AWARENESS</span>
-                  </h3>
-                  <p className="text-xs font-mono-code text-[#64748b]">
-                    Puntos usados: <strong className="text-white">{soloAwarenessPointCost(currentSolo)} / {character.roleRank || 0}</strong> (Rango de Combat Awareness, Core p. 146).
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {[
-                  { key: 'threatDetection' as const, label: 'Threat Detection', costDesc: '1 pt = +1 a Perception' },
-                  { key: 'initiativeReaction' as const, label: 'Initiative Reaction', costDesc: '1 pt = +1 Iniciativa en combate' },
-                  { key: 'spotWeakness' as const, label: 'Spot Weakness', costDesc: '1 pt = +1 al daño (antes de armadura) del primer ataque exitoso del Round' },
-                  { key: 'precisionAttack' as const, label: 'Precision Attack', costDesc: '3/6/9 pts = +1/+2/+3 a todos los Ataques' },
-                  { key: 'damageDeflection' as const, label: 'Damage Deflection', costDesc: '2 pts por -1 al primer daño recibido en el Round (máx. -5)' },
-                  { key: 'fumbleRecovery' as const, label: 'Fumble Recovery', costDesc: '4 pts = ignora los 1 al atacar (siguen contando como 1)' }
-                ].map(item => (
-                  <div key={item.key} className="bg-[#10141f] border border-[#1b2336] p-3 rounded-xs space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-tech text-xs font-bold text-white uppercase">{item.label}</span>
-                      <span className="font-mono-code text-sm font-black text-red-400">
-                        {item.key === 'fumbleRecovery'
-                          ? (currentSolo.fumbleRecovery ? 'ACTIVO (4 pts)' : '0 pts')
-                          : `+${(currentSolo[item.key] as number) || 0}`}
-                      </span>
-                    </div>
-                    <p className="text-[10px] font-mono-code text-[#64748b]">{item.costDesc}</p>
-                    <div className="flex items-center gap-2 pt-1">
-                      {item.key === 'fumbleRecovery' ? (
-                        <button
-                          type="button"
-                          onClick={() => handleSoloPointChange('fumbleRecovery', 0)}
-                          className={`flex-1 py-1 text-xs font-mono-code font-bold rounded-xs transition-colors cursor-pointer ${
-                            currentSolo.fumbleRecovery
-                              ? 'bg-red-500/30 border border-red-500 text-red-300 hover:bg-red-500/50'
-                              : 'bg-[#1a2030] hover:bg-emerald-500 hover:text-white text-slate-300'
-                          }`}
-                        >
-                          {currentSolo.fumbleRecovery ? 'Desactivar' : 'Activar'}
-                        </button>
-                      ) : (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => handleSoloPointChange(item.key, -1)}
-                            className="flex-1 py-1 bg-[#1a2030] hover:bg-red-500 hover:text-white text-xs font-mono-code font-bold rounded-xs transition-colors cursor-pointer"
-                          >
-                            -1
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleSoloPointChange(item.key, 1)}
-                            className="flex-1 py-1 bg-[#1a2030] hover:bg-emerald-500 hover:text-white text-xs font-mono-code font-bold rounded-xs transition-colors cursor-pointer"
-                          >
-                            +1
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
+          {/* Qué hace cada habilidad y cuándo se usa, para el rol elegido. [Claude Code · 2026-12-03] */}
+          {shownRole && (
+            <div className="bg-[#090b10] border border-[#1b2234] p-4 rounded-xs space-y-4">
+              {shownRole === 'Solo' ? <SoloPoints /> : <RoleAbilities role={shownRole} rank={character.role === shownRole ? character.roleRank : undefined} />}
             </div>
           )}
 
@@ -2820,7 +2734,8 @@ export const NetAndRolesDeckView: React.FC = () => {
 
           {/* GUÍA GENERAL DE LOS DEMÁS ROLES */}
           {selectedRoleView !== 'solo' && selectedRoleView !== 'medtech' && selectedRoleView !== 'tech' && (
-            <div className="bg-[#090b10] border border-[#1b2234] p-4 rounded-xs space-y-4 shadow-xl">
+            <details className="bg-[#090b10] border border-[#1b2234] p-4 rounded-xs space-y-4">
+              <summary className="text-sm font-bold text-white cursor-pointer">Reglas completas y progresión por rango</summary>
               {ROLES_INTERACTIVE_GUIDES.filter(r => r.id === selectedRoleView).map(r => (
                 <div key={r.id} className="space-y-3">
                   <div className="border-b border-[#1b2234] pb-2">
@@ -2845,7 +2760,7 @@ export const NetAndRolesDeckView: React.FC = () => {
                   </div>
                 </div>
               ))}
-            </div>
+            </details>
           )}
         </div>
       )}

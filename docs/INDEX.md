@@ -13,6 +13,7 @@ Regla general: **cada dato vive en un solo lugar**. Los demás documentos enlaza
 | `CHECKPOINT.md` | Trabajo abierto, traspaso entre herramientas, pendientes chicos, contexto permanente | Cada paso terminado |
 | `docs/plans/README.md` | **Estado de cada plan** (fuente única) | Al aprobar, avanzar o cerrar un plan |
 | `docs/plans/planN-*.md` | El plan aprobado. Inmutable | Solo al aprobarlo |
+| `docs/ideas/` | Ideas en pausa, sin plan aprobado, con sus maquetas [Claude Code · 2026-12-03]. `imagenes-locales.md`: qué ciberware, armas, armaduras y equipo tienen imagen y cuáles faltan [Claude Code · 2026-12-04] | Al pausar o retomar una idea |
 | `PROJECT_STATUS_AND_ROADMAP.md` | Pendientes de planes aprobados, temas sin plan, arreglos chicos, contratos técnicos | Al cerrar un plan o anotar un tema nuevo |
 
 ## 2. Qué se hizo y cómo está armado

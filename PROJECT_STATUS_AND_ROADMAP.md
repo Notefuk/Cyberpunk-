@@ -1,8 +1,8 @@
 # CPR OMNI-DECK // Project Status & Master Development Roadmap
 
-> **ESTADO DEL PROYECTO**: Versión Activa **`v5.47.1`** (la extensión de Owlbear pasa a ser un proyecto aparte) en `main` (PR #102), en la beta y en prod [Claude Code · 2026-11-21]
-> **FECHA DE CORTE**: [Claude Code · 2026-10-28]  
-> **PLAN ACTIVO**: plan 29 terminado en código (v5.46.0 y v5.47.0), falta publicarlo [Claude Code · 2026-11-21]. Estado de todos los planes en `docs/plans/README.md`.  
+> **ESTADO DEL PROYECTO**: Versión **`v5.49.0`** (toda la app al estilo Night City) en PR, sin publicar. En `main`, en la beta y en prod sigue la v5.48.0 [Claude Code · 2026-12-04]
+> **FECHA DE CORTE**: [Claude Code · 2026-12-04]  
+> **PLAN ACTIVO**: ninguno [Claude Code · 2026-12-04]. Estado de todos los planes en `docs/plans/README.md`.  
 > **ARQUITECTURA**: React 19 + TypeScript 5.8 + Vite + Tailwind CSS v4 + Zustand 5  
 > **ALINEACIÓN**: Reglas oficiales Cyberpunk RED Core Rulebook + CEMK 2077 + Interface RED Vol. 1-4 + Danger Gal Dossier.
 
@@ -19,6 +19,7 @@
 **Sin plan todavía (unos 4 planes):**
 - **Combate**: discrepancias 16-19 y 21-23 (Evasion contra disparos, Aimed Shot, umbral de Seriously Wounded, Mortally Wounded, Voice Stress Analyzer, costo y HL del ciberware que está en los dos libros, y si las armas del Core usan Power/Smart/Tech).
 - ~~**Fichas entre dispositivos**~~: ahora es el plan 16 (Firebase). [Claude Code · 2026-10-24]
+- **Vista simple para jugadores**: en pausa, en `docs/ideas/vista-simple.md`. Antes se retoca la interfaz actual. [Claude Code · 2026-12-03]
 - **Modo Settings y GM Master Screen** (`FixerDeckView.tsx`).
 - **Libros nuevos**: ~~Interface RED Vol. 1-3~~ (hecho en el plan 27, sin Elflines) [Claude Code · 2026-11-14], Gang Guide, Woodchipper, Must-Have Cyberware y Midnight with the Upload. Probablemente un plan por libro.
 - **Módulos premium** (ideas viejas de v4.0): Night City 2045 como atlas interactivo y ~~Solo of Fortune (armaduras ACPA)~~ (hecho en el plan 30) [Claude Code · 2026-11-14]. Detalle en `docs/archive/handoff-roadmap-y-premium.md`. [Claude Code · 2026-10-24]

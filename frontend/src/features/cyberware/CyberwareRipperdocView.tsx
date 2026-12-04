@@ -41,6 +41,8 @@ import {
   type AnatomicalZoneKey,
   type CyberwareItemData
 } from './ripperdocZones';
+import { useUiLayoutStore } from '../../store/uiLayoutStore';
+import { NightCityCyber } from '../nightcity/NightCityCyber';
 import { HoloBody } from './HoloBody';
 import { ZoneCard } from './ZoneCard';
 import { SlotBox } from './SlotBox';
@@ -49,6 +51,7 @@ import { ZoneDetailPanel } from './ZoneDetailPanel';
 import { GoingMetalBanner } from './GoingMetalBanner';
 import { DurabilityPanel } from '../sheet/DurabilityPanel';
 import { CyberwareEnhancementsPanel } from './CyberwareEnhancementsPanel';
+import { CyberwareIcon } from './CyberwareIcon';
 import { getCyberwareArt } from './cyberwareCardArt';
 
 export type { CyberwareItemData };
@@ -63,6 +66,7 @@ export function CyberwareRipperdocView() {
   const activateFullBodyConversion = useCharacterStore((state) => state.activateFullBodyConversion);
   const deactivateFullBodyConversion = useCharacterStore((state) => state.deactivateFullBodyConversion);
 
+  const nightCity = useUiLayoutStore((state) => state.sheetStyle) === 'nightcity';
   const [hoveredZone, setHoveredZone] = useState<AnatomicalZoneKey | null>(null);
   const [selectedZone, setSelectedZone] = useState<AnatomicalZoneKey | null>(null);
   const workstationRef = useRef<HTMLDivElement>(null);
@@ -276,6 +280,18 @@ export function CyberwareRipperdocView() {
         </div>
       )}
 
+      {nightCity ? (
+        <NightCityCyber
+          char={activeChar}
+          therapyMax={maxHum}
+          effectiveEmp={effectiveEmp}
+          installedIn={getInstalledInZone}
+          onInspect={setSelectedInstalledCyber}
+          onInstall={openInstallModal}
+          onHumanity={adjustHumanity}
+          onTherapy={handleTherapy}
+        />
+      ) : (<>
       {/* Top Banner Header */}
       <div className="bg-[#0f1118] border border-[#1f2334] p-4 rounded-xs flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -316,6 +332,8 @@ export function CyberwareRipperdocView() {
           </div>
         </div>
       </div>
+
+      </>)}
 
       {/* ========================================================================= */}
       {/* GOING METAL // FULL BODY CONVERSION (13 CUERPOS FBC & 20 IMPLANTES) BANNER */}
@@ -377,10 +395,10 @@ export function CyberwareRipperdocView() {
                   onClick={() => {
                     if (cat.key === 'fbc') {
                       setIsGoingMetalOpen(true);
-                    } else if (cat.key === 'cyberlimbs') {
-                      setSelectedZone('cyberarms');
                     } else {
-                      setSelectedZone(cat.key as AnatomicalZoneKey);
+                      const zone = cat.key === 'cyberlimbs' ? 'cyberarms' : (cat.key as AnatomicalZoneKey);
+                      if (nightCity) openInstallModal(zone); // ahí no hay panel de zona: va directo al catálogo
+                      else setSelectedZone(zone);
                     }
                   }}
                   className={`px-2.5 py-1 rounded-2xs text-[11px] font-mono-code font-bold uppercase border bg-[#121520] hover:bg-[#1a2030] transition-all flex items-center gap-1.5 cursor-pointer ${
@@ -397,6 +415,7 @@ export function CyberwareRipperdocView() {
         </div>
       </div>
 
+      {!nightCity && (<>
       {/* 5-COLUMN MAIN RIPPERDOC WORKSTATION GRID */}
       <div ref={workstationRef} className="relative grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-4 items-start">
         <ZoneConnectors
@@ -515,10 +534,7 @@ export function CyberwareRipperdocView() {
           {/* Hologram Header Watermark */}
           <div className="absolute top-3 left-3 text-left pointer-events-none z-10">
             <span className="text-[10px] font-tech text-[#00f5d4] uppercase tracking-widest block font-bold">
-              BIOMETRIC HOLO-PROJECTION
-            </span>
-            <span className="text-[8px] font-mono-code text-[#475569] block">
-              STATUS: {activeChar.handle.toUpperCase()} // SCAN v4.2
+              Cuerpo
             </span>
             {activeChar.fbcState?.isFullBodyConversion && (
               <div className="mt-1 flex items-center gap-1.5 bg-[#e11d48]/25 border border-[#e11d48] px-2 py-0.5 rounded text-[9px] font-mono-code text-[#ff0055] font-black">
@@ -532,10 +548,10 @@ export function CyberwareRipperdocView() {
 
           <div className="absolute top-3 right-3 text-right pointer-events-none z-10">
             <span className="text-[9px] font-mono-code text-[#f59e0b] font-bold block">
-              {hoveredZone ? ZONE_CONFIGS[hoveredZone].title : 'SELECCIONA ZONA'}
+              {hoveredZone ? ZONE_CONFIGS[hoveredZone].title : 'Elegí una zona'}
             </span>
             <span className="text-[8px] font-mono-code text-[#64748b] block">
-              {hoveredZone ? `${getInstalledInZone(hoveredZone).length} IMPLANTES` : 'CLICK EN PARTE'}
+              {hoveredZone ? `${getInstalledInZone(hoveredZone).length} IMPLANTES` : 'Tocá una parte'}
             </span>
           </div>
 
@@ -709,13 +725,14 @@ export function CyberwareRipperdocView() {
                   zoneKey="fashionware"
                   onInspect={setSelectedInstalledCyber}
                   onInstall={openInstallModal}
-                  artUrl={item ? getCyberwareArt(item.id) : undefined}
                 />
               );
             });
           })()}
         </div>
       </div>
+
+      </>)}
 
       {/* --- MODAL 1: INSPECTION & UNINSTALL IMPLANT DRAWER --- */}
       {selectedInstalledCyber && (
@@ -743,9 +760,7 @@ export function CyberwareRipperdocView() {
             {/* Header */}
             <div className="flex items-start justify-between border-b border-[#202538] pb-4 mb-4">
               <div className="flex items-center gap-3">
-                <div className="p-3 bg-[#f59e0b]/20 border border-[#f59e0b] rounded-xs text-[#f59e0b]">
-                  <Cpu className="w-6 h-6" />
-                </div>
+                <CyberwareIcon item={selectedInstalledCyber} className="w-16 h-16" />
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] font-mono-code uppercase px-2 py-0.5 bg-[#f59e0b]/20 text-[#f59e0b] rounded font-bold">
@@ -958,6 +973,7 @@ export function CyberwareRipperdocView() {
                     >
                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         {/* Item Details */}
+                        <CyberwareIcon item={item} className="w-14 h-14" />
                         <div className="flex-1">
                           <div className="flex flex-wrap items-center gap-2 mb-1">
                             <span className="font-tech text-base font-bold text-white">
