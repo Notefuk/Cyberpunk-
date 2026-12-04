@@ -7,6 +7,7 @@ import { summarizeInjuryPenalties } from '../../engine/injuryPenalties';
 import { nicknameKey } from '../../engine/itemNames';
 import { closeModule, isVisible, loadLayout, movePinned, pressModule, saveLayout, toggleHidden, togglePin, DEFAULT_HUD_LAYOUT, type HudLayout, type HudModuleId } from './hudModules';
 import { CyberwareIcon } from '../cyberware/CyberwareIcon';
+import { WeaponImage } from './WeaponImage';
 import { ModuleIcon } from './moduleIcons';
 import { RoleModule } from '../roles/RoleModule';
 import { ModuleList, type ModuleValue } from './ModuleList';
@@ -4356,7 +4357,7 @@ export const CombatHudView: React.FC = () => {
                             <ChevronRight className="w-4 h-4 text-[#64748b] group-hover/header:text-[#38bdf8]" />
                           )}
                         </div>
-                        <ItemVisualPlaceholder type={placeholderType} size="sm" />
+                        <WeaponImage id={w.id} className="w-24 h-14" fallback={<ItemVisualPlaceholder type={placeholderType} size="sm" />} />
                         
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
@@ -5500,6 +5501,7 @@ export const CombatHudView: React.FC = () => {
                                 ) : (
                                   <ChevronRight className="w-3.5 h-3.5 text-[#64748b] group-hover/wep:text-[#38bdf8] shrink-0" />
                                 )}
+                                <WeaponImage id={w.id} className="w-16 h-9" />
                                 <div className="min-w-0 flex-1">
                                   <div className="font-tech text-xs font-bold text-white truncate group-hover/wep:text-[#38bdf8] transition-colors flex items-center gap-1.5 flex-wrap">
                                     <span>{itemName(nicknameKey.weapon(w.instanceId), w.name)}</span>

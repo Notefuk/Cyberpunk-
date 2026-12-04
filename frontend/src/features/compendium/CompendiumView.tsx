@@ -2,6 +2,7 @@ import React, { useState, useMemo, useCallback } from 'react';
 import coreData from '../../data/core-rules.cprpack.json';
 import { useCharacterStore } from '../../store/useCharacterStore';
 import { CyberwareIcon } from '../cyberware/CyberwareIcon';
+import { WeaponImage } from '../combat/WeaponImage';
 import { ItemVisualPlaceholder } from '../../components/ItemVisualPlaceholder';
 import type { WeaponItem, ArmorItem } from '../../types/cyberpunk';
 import { RANGE_BRACKETS, getWeaponRangeProfile } from '../../data/rangeTables';
@@ -1525,7 +1526,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                       {/* Header (~26px) */}
                       <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
                         <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                          <ItemVisualPlaceholder type={visualType} size="sm" className="w-6 h-6 shrink-0" />
+                          <WeaponImage id={weapon.id} className="w-12 h-9 sm:w-20 sm:h-12" fallback={<ItemVisualPlaceholder type={visualType} size="sm" className="w-6 h-6 shrink-0" />} />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={weapon.name}>
@@ -2341,6 +2342,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                         <td className="py-1.5 px-3">
                           <div className="flex items-center gap-1.5">
                             <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
+                            <WeaponImage id={w.id} className="w-14 h-7" />
                             <div className="font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]" title={w.name}>
                               {w.name}
                             </div>
