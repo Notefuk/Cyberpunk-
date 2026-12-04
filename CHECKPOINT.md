@@ -41,6 +41,8 @@
   - Ver: dev server `omni-deck-dev`, http://localhost:5173.
   - Siguiente: lo que Giuliano quiera ajustar. Si lo aprueba: versión, changelog in-app, PR, beta y prod, con un OK cada uno. Sin simplificar por dentro todavía: Cyber, Tienda y Net y rol (solo letra y colores).
 
+- [Claude Code · 2026-12-04] **Ficha al estilo del módulo Night City UI (Foundry)**: idea de Giuliano, sin empezar en la app. Pidió usar cómo tiene la ficha y cambiar solo lo visual. Módulo descomprimido en `D:/Documentos/CP RED TEST ANTIGRAVITY/night-city-ui-foundry/`, con `maqueta-ficha.html` y `.png` (sus estilos, datos de Hardpoint). El código no trae licencia y depende de Foundry: se rehace en React, no se copia. Íconos y cuerpo son arte de 2077: solo en local. Falta su OK para armar el plan.
+
 ## Último trabajo terminado
 - [Claude Code · 2026-11-25] v5.48.0, plan 35 (drones y robots de Corgo's 77, homebrew con sello): PR #104, beta y prod. Las dudas de transcripción están en `notes` y `doubts` de `corgo77.json`.
 - Versiones anteriores: `CHANGELOG_AND_ARCHITECTURE.md`. Planes cerrados: `docs/plans/README.md`.
