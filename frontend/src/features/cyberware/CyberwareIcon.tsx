@@ -273,7 +273,7 @@ export function CyberwareIcon({ item, className = 'w-10 h-10', bare }: { item: C
       style={bare ? { color } : { color, background: `${color}24`, borderColor: `${color}59` }}
     >
       {game && !missing.has(game)
-        ? <img src={`/local-cyberware-icons/${game}.png`} alt="" className={`w-full h-full ${game.startsWith('RED-') ? 'object-cover rounded-sm' : 'p-0.5 object-contain brightness-150 contrast-110'}`} onError={() => { missing.add(game); setFailed(game); }} />
+        ? <img src={`/local-cyberware-icons/${game}.png`} alt="" className={`w-full h-full ${game.startsWith('RED-') ? 'object-cover rounded-sm' : 'p-0.5 object-contain brightness-125'}`} onError={() => { missing.add(game); setFailed(game); }} />
         : <Icon className="w-[62%] h-[62%]" />}
     </span>
   );
