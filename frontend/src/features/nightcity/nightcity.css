@@ -130,7 +130,7 @@ body[data-nc] #root > div { background: radial-gradient(ellipse at 50% 0, #21090
 .nc-meter i { display: block; height: 100%; background: rgb(var(--cyan)); }
 
 /* Cyberware */
-.nc-body-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 320px) minmax(0, 1fr); gap: 12px; padding: 16px 0; }
+.nc-body-grid { display: grid; grid-template-columns: 136px minmax(0, 1fr) minmax(200px, 300px) minmax(0, 1fr) 136px; gap: 12px; padding: 16px 0; }
 .nc-side { display: flex; flex-direction: column; justify-content: space-around; gap: 14px; }
 .nc-zone header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
 .nc-zone h3 { color: rgb(var(--red)); font-size: 18px; }
@@ -143,6 +143,32 @@ body[data-nc] #root > div { background: radial-gradient(ellipse at 50% 0, #21090
 .nc-slot.empty { color: rgb(var(--cyan)); border: 1px dashed rgb(var(--red) / 0.5); background: repeating-linear-gradient(135deg, rgb(var(--red) / 0.1) 0 1px, transparent 1px 6px); }
 .nc-body { display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 55%, transparent 42%, rgb(var(--red) / 0.22) 42.5%, transparent 43.5%, transparent 48%, rgb(var(--red) / 0.14) 48.5%, transparent 49.5%), radial-gradient(ellipse at center, rgb(var(--red) / 0.2), transparent 70%); }
 .nc-body img { max-width: 100%; max-height: 600px; object-fit: contain; }
+/* Barras de los costados: Humanidad en amarillo, armadura en celeste y lo perdido en rojo. */
+.nc-gauge { --tone: var(--cyan); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.nc-gauge.hum { --tone: 255 211 77; }
+.nc-gauge-ico { width: 34px; height: 34px; color: rgb(var(--tone)); filter: drop-shadow(0 0 6px rgb(var(--tone) / 0.7)); }
+.nc-gauge-track { position: relative; display: flex; flex: 1; gap: 4px; width: 48px; min-height: 180px; max-height: 480px; border-block: 1px solid rgb(var(--tone) / 0.35); }
+.nc-gauge-col { --seg: calc(var(--step) / var(--n)); position: relative; flex: 1; background: rgb(var(--tone) / 0.14); -webkit-mask: repeating-linear-gradient(to top, #000 0 calc(var(--seg) * 0.6), transparent calc(var(--seg) * 0.6) var(--seg)), repeating-linear-gradient(to top, transparent 0 var(--seg), #000 var(--seg) var(--step)); -webkit-mask-composite: source-in; mask: repeating-linear-gradient(to top, #000 0 calc(var(--seg) * 0.6), transparent calc(var(--seg) * 0.6) var(--seg)), repeating-linear-gradient(to top, transparent 0 var(--seg), #000 var(--seg) var(--step)); mask-composite: intersect; }
+.nc-gauge-col i { position: absolute; inset-inline: 0; }
+.nc-gauge-col .lost { background: rgb(var(--red) / 0.5); }
+.nc-gauge-col .on { bottom: 0; background: rgb(var(--tone)); transition: height 0.3s ease-out; }
+/* Línea escalonada en el valor, con el número afuera. */
+.nc-gauge-mark { position: absolute; width: 38px; height: 0; border-top: 2px solid rgb(var(--tone)); filter: drop-shadow(0 0 5px rgb(var(--tone) / 0.8)); transition: bottom 0.3s ease-out; }
+.nc-gauge-mark::before, .nc-gauge-mark::after { content: ''; position: absolute; height: 2px; background: rgb(var(--tone)); }
+.nc-gauge-mark::before { top: 3px; width: 28px; }
+.nc-gauge-mark::after { top: 8px; width: 18px; }
+.nc-gauge-mark.left { right: 26px; }
+.nc-gauge-mark.right { left: 26px; }
+.nc-gauge-mark.left::before, .nc-gauge-mark.left::after { right: 0; }
+.nc-gauge-mark.right::before, .nc-gauge-mark.right::after { left: 0; }
+.nc-gauge-mark b { position: absolute; top: -13px; min-width: 30px; padding: 0 4px; text-align: center; font-size: 17px; line-height: 24px; color: #14070c; background: rgb(var(--tone)); }
+.nc-gauge-mark.left b { right: 100%; }
+.nc-gauge-mark.right b { left: 100%; }
+.nc-gauge-mark.cap { --tone: var(--red); }
+.nc-gauge-mark.cap b { color: var(--soft); background: #16070d; box-shadow: inset 0 0 0 1px rgb(var(--red)); }
+.nc-gauge dl { margin: 0; text-align: center; font-size: 15px; }
+.nc-gauge dl div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 6px; }
+.nc-gauge dd { margin: 0; color: var(--ink); font-weight: 700; }
 .nc-hum { align-items: center; padding-top: 10px; border-top: 1px solid rgb(var(--red) / 0.35); }
 
 /* Pedazos de la ficha clásica dentro de la nueva. Los colores los da plugins/themeColors.ts; acá van la letra, las formas y los tamaños. */
@@ -203,6 +229,15 @@ body[data-nc] :is(
 .nc-guide > summary::before { content: '▸'; margin-right: 6px; }
 .nc-guide[open] > summary::before { content: '▾'; }
 
+@media (max-width: 1100px) {
+  .nc-body-grid { grid-template-columns: 136px minmax(0, 1fr) 136px; }
+  .nc-body { order: -2; }
+  .nc-gauge.hum { order: -3; }
+  .nc-gauge.sp { order: -1; }
+  .nc-body img, .nc-body svg { max-height: 340px; }
+  .nc-side { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .nc-side.left .nc-zone header, .nc-side.left .nc-slots { justify-content: flex-start; }
+}
 @media (max-width: 900px) {
   .nc { padding: 8px; }
   .nc-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -212,13 +247,17 @@ body[data-nc] :is(
   .nc-card-art { height: 110px; }
   .nc-skill-row { min-height: 44px; }
   .nc-btn, .nc-tools input, .nc-seg button { min-height: 44px; }
-  .nc-body-grid { grid-template-columns: minmax(0, 1fr); }
-  .nc-body { order: -1; }
-  .nc-body img { max-height: 260px; }
-  .nc-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-  .nc-side.left .nc-zone header, .nc-side.left .nc-slots { justify-content: flex-start; }
 }
 @media (max-width: 480px) {
+  .nc-body-grid { grid-template-columns: 98px minmax(0, 1fr) 98px; gap: 12px 6px; }
+  .nc-gauge-track { width: 32px; }
+  .nc-gauge-col { --seg: calc(var(--step) / var(--n) * 2); }
+  .nc-gauge-mark { width: 22px; }
+  .nc-gauge-mark::before { width: 17px; }
+  .nc-gauge-mark::after { width: 12px; }
+  .nc-gauge-mark.left { right: 16px; }
+  .nc-gauge-mark.right { left: 16px; }
+  .nc-gauge-mark b { min-width: 24px; padding: 0 2px; font-size: 15px; }
   .nc.nc-view { padding: 4px 0; border-inline: 0; }
   .nc-view .flex:not(.flex-col):has(> button + button + button) { flex-wrap: wrap; }
   .nc-skill-row { gap: 7px; padding: 1px 6px; }

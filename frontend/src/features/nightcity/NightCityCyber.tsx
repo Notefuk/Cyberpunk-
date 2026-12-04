@@ -1,10 +1,11 @@
-import { Plus } from 'lucide-react';
+import { PersonStanding, Plus, Shield } from 'lucide-react';
 import type { CharacterSheet } from '../../types/cyberpunk';
 import { calculateMaxHumanity } from '../../engine/characterEngine';
 import { CyberwareIcon } from '../cyberware/CyberwareIcon';
 import { HoloBody } from '../cyberware/HoloBody';
 import { ZONE_CONFIGS, parseHumanityLoss, type AnatomicalZoneKey, type CyberwareItemData } from '../cyberware/ripperdocZones';
 import { Fact, TopBar } from './ncParts';
+import { NightCityGauge } from './NightCityGauge';
 
 const LEFT: AnatomicalZoneKey[] = ['neuralware', 'cyberoptics', 'cyberaudio', 'internal', 'external'];
 const RIGHT: AnatomicalZoneKey[] = ['borgware', 'cyberarms', 'cyberlegs', 'fashionware'];
@@ -56,17 +57,23 @@ export function NightCityCyber({ char, therapyMax, effectiveEmp, installedIn, on
   };
   const count = Object.fromEntries([...LEFT, ...RIGHT].map((k) => [k, installedIn(k).length])) as Record<AnatomicalZoneKey, number>;
   const maxHumanity = calculateMaxHumanity(char.stats.EMP);
+  const humanity = char.currentHumanity ?? maxHumanity;
+  const head = { value: char.headArmor?.currentSp ?? 0, cap: char.headArmor?.maxSp ?? 0 };
+  const torso = { value: char.bodyArmor?.currentSp ?? 0, cap: char.bodyArmor?.maxSp ?? 0 };
   return (
     <div className="nc-cyber">
       <TopBar title="Cyberware">
-        <Fact label="Humanidad">{char.currentHumanity ?? maxHumanity}<small>/{maxHumanity}</small></Fact>
-        <Fact label="Tope con terapia">{therapyMax}</Fact>
         <Fact label="EMP efectiva">{effectiveEmp}<small>/{char.stats.EMP}</small></Fact>
         <Fact label="Instalados">{char.installedCyberwareIds.length}</Fact>
-        <Fact label="SP cabeza / torso">{char.headArmor?.currentSp ?? 0} / {char.bodyArmor?.currentSp ?? 0}</Fact>
         <Fact label="€$">{(char.eurodollars ?? 0).toLocaleString('es-AR')}</Fact>
       </TopBar>
       <div className="nc-body-grid">
+        <NightCityGauge
+          tone="hum" icon={PersonStanding} max={maxHumanity} step={10} segments={10}
+          bars={[{ value: humanity, cap: therapyMax }]}
+          leftMark={therapyMax}
+          lines={[['Humanidad', `${humanity}/${maxHumanity}`], ['Tope con terapia', `${therapyMax}`]]}
+        />
         <div className="nc-side left">{LEFT.map(zone)}</div>
         <div className="nc-body">
           {import.meta.env.DEV
@@ -74,6 +81,12 @@ export function NightCityCyber({ char, therapyMax, effectiveEmp, installedIn, on
             : <HoloBody hoveredZone={null} selectedZone={null} installedCountByZone={count} setHoveredZone={() => {}} setSelectedZone={(z) => z && onInstall(z)} />}
         </div>
         <div className="nc-side right">{RIGHT.map(zone)}</div>
+        {/* 18 SP es la armadura más pesada del Core (Metalgear); con más, la escala crece. */}
+        <NightCityGauge
+          tone="sp" icon={Shield} max={Math.max(18, head.cap, torso.cap, head.value, torso.value)} step={6} segments={18}
+          bars={[head, torso]}
+          lines={[['SP cabeza', `${head.value}/${head.cap}`], ['SP torso', `${torso.value}/${torso.cap}`]]}
+        />
       </div>
       <div className="nc-btns nc-hum">
         <span>Humanidad</span>

@@ -52,6 +52,7 @@
   - Toda la app: el botón "Versión" está arriba de todas las secciones. `App.tsx` marca `body[data-nc]` (colores, letra y encabezado) y envuelve las secciones que no son Ficha en `.nc.nc-view > .sheet-root`; son las mismas pantallas, sin cambios por dentro. Cyber sumó EMP efectiva y la guía de categorías.
   - Antes y después: http://localhost:5173/comparar (`plugins/comparar.ts` y `comparar.html`, solo con el dev server; `/comparar#cyberware` abre esa sección). Los paneles leen las fichas pero guardan en memoria y no entran a la nube.
   - Verificado en las 13 secciones a 1280 y 390 px: mismo texto y controles que la clásica (salvo Ficha y Cyber, que son pantallas nuevas), sin desborde de página, contraste. Sin mirar: Mesa con sesión de Google iniciada y cada diálogo por separado.
+  - Cyber: barras a los costados como las del juego (`NightCityGauge.tsx`). Humanidad a la izquierda (tope con terapia en rojo) y SP de cabeza y torso a la derecha (lo ablacionado en rojo; escala 18 SP o más). Reemplazan esos datos del renglón de arriba.
   - **Decisión de Giuliano (2026-12-04): Night City.** Es la versión por defecto (`uiLayoutStore.sheetStyle`); la clásica sigue en el botón "Versión". El build sin imágenes de 2077 se probó en Ficha, Inventario, Cyber y Tienda: usa los íconos de lucide y `HoloBody`, sin errores.
   - Siguiente, con un OK cada uno: registrar versión y changelog, push de `claude/retoque-visual` y PR, beta y prod.
 
