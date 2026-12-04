@@ -707,7 +707,6 @@ export function CyberwareRipperdocView() {
                   zoneKey="fashionware"
                   onInspect={setSelectedInstalledCyber}
                   onInstall={openInstallModal}
-                  artUrl={item ? getCyberwareArt(item.id) : undefined}
                 />
               );
             });
