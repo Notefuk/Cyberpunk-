@@ -222,7 +222,35 @@ const GAME_ICONS: Record<string, string> = {
   'ir5-ebm-pir2': 'RED-Agent',
   'ir5-mediaware-braingen': 'RED-Agent',
   'ir5-raven-microcybernetics-drake': 'RED-Agent',
-  'ir5-rocklin-augmentics-neuron': 'RED-Agent'
+  'ir5-rocklin-augmentics-neuron': 'RED-Agent',
+  // Danger Gal Dossier pp.18, 58, 135 y 143: la pieza misma, señalada en la lámina o en la ficha del personaje. [Claude Code · 2026-12-04]
+  'leads-turn-on-show-off-nails': 'RED-Nails',
+  'perfectfit-cyberfoot': 'RED-PerfectFit',
+  'skate-foot': 'RED-SkateFoot',
+  chemskin: 'RED-Chemskin',
+  'mr-studd': 'RED-MrStudd',
+  // Aproximados, de otras ilustraciones de los libros. [Claude Code · 2026-12-04]
+  'standard-foot': 'RED-StandardFoot',
+  'superchrome-covering': 'RED-Superchrome',
+  'sensor-array': 'RED-SensorArray',
+  'cyberaudio-suite': 'RED-CyberaudioSuite',
+  'quick-change-mount': 'RED-QuickChangeMount',
+  'holo-projector-palm': 'RED-HoloPalm',
+  'targeting-scope': 'RED-TargetingScope',
+  'color-shift': 'RED-ColorShift',
+  'shift-tacts': 'RED-ShiftTacts',
+  'virtuality-optics': 'RED-Virtuality',
+  'multioptic-mount': 'RED-MultiOptic',
+  'chemical-analyzer-chip': 'RED-Sniffer',
+  'micro-optics': 'RED-MagViewer',
+  'popup-shield': 'RED-PackShield',
+  'techscanner-arm': 'RED-ScannerWand',
+  'shoulder-cam': 'RED-Cybercam',
+  'elvish-fantaform': 'RED-Elvish',
+  'braindance-recorder': 'RED-Braindance',
+  audiovox: 'RED-Banshee',
+  'cw-cemk-audiovox': 'RED-Banshee',
+  gills: 'RED-Aqualung'
 };
 /** Los que no se pudieron leer: no se vuelven a pedir. */
 const missing = new Set<string>();
