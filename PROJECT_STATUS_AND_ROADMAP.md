@@ -1,6 +1,6 @@
 # CPR OMNI-DECK // Project Status & Master Development Roadmap
 
-> **ESTADO DEL PROYECTO**: Versión **`v5.49.0`** (toda la app al estilo Night City) en PR, sin publicar. En `main`, en la beta y en prod sigue la v5.48.0 [Claude Code · 2026-12-04]
+> **ESTADO DEL PROYECTO**: Versión **`v5.49.0`** (toda la app al estilo Night City) en `main` (PR #107), sin publicar. En la beta y en prod sigue la v5.48.0 [Claude Code · 2026-12-04]
 > **FECHA DE CORTE**: [Claude Code · 2026-12-04]  
 > **PLAN ACTIVO**: ninguno [Claude Code · 2026-12-04]. Estado de todos los planes en `docs/plans/README.md`.  
 > **ARQUITECTURA**: React 19 + TypeScript 5.8 + Vite + Tailwind CSS v4 + Zustand 5  
