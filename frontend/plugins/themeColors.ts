@@ -1,7 +1,8 @@
 // Colores de la app por tema. [Claude Code · 2026-12-03]
 // Las vistas escriben los colores a mano (bg-[#121319], text-[#38bdf8], text-cyan-400…). En vez de tocar cada una,
 // este plugin cambia cada hex del CSS por una variable y define acá cuánto vale en cada tema:
-//   - En todos los temas: los fondos, bordes y grises azulados pasan a negro y gris neutro.
+//   - Neo-Red: los colores originales, sin cambios.
+//   - En CEMK y Danger Gal: los fondos, bordes y grises azulados pasan a negro y gris neutro.
 //   - En CEMK (edgerunners_2077): amarillo y verde de los libros, rojo solo para daño y fallos.
 // Sacando el plugin de vite.config.ts, la app vuelve a los colores de antes.
 import type { Plugin } from 'vite';
@@ -10,6 +11,7 @@ type Kind = 'text' | 'bg' | 'line';
 type Rgb = [number, number, number];
 
 const CEMK = '[data-app-theme="edgerunners_2077"]';
+const NOT_NEO_RED = ':not([data-app-theme="neo_red"])';
 
 const NEUTRAL = { 50: '#fafaf5', 100: '#f3f4ec', 200: '#e6e8dc', 300: '#cfd2c2', 400: '#b0b4a1', 500: '#989c88', 600: '#75796a', 700: '#3d4033', 800: '#26281f', 900: '#161812', 950: '#0b0c09' };
 const GREEN = { 50: '#f4fde8', 100: '#e8fad2', 200: '#d2f3ab', 300: '#b3e87a', 400: '#97dc4e', 500: '#82d236', 600: '#4c8619', 700: '#3d6b14', 800: '#2b4c10', 900: '#1f370c', 950: '#121f07' };
@@ -17,7 +19,7 @@ const YELLOW = { 50: '#fffde6', 100: '#fffac2', 200: '#fcf48f', 300: '#f9ee60', 
 
 /** Paletas de Tailwind que se reemplazan. Violeta queda como está: es el sello de los homebrew. Rojo y rosa avisan daño. */
 const NAMED: Array<[string[], Record<number, string>, string]> = [
-  [['slate', 'gray', 'zinc'], NEUTRAL, ':root'],
+  [['slate', 'gray', 'zinc'], NEUTRAL, NOT_NEO_RED],
   [['purple', 'fuchsia', 'indigo', 'pink'], NEUTRAL, CEMK],
   [['cyan', 'sky', 'blue', 'teal', 'emerald', 'green', 'lime'], GREEN, CEMK],
   [['amber', 'yellow', 'orange'], YELLOW, CEMK]
@@ -95,9 +97,9 @@ export function applyThemeColors(css: string): string {
     else cemk.push(`${name}:${cemkFor(hex, kind)}`);
   }
   for (const [families, scale, where] of NAMED) {
-    for (const f of families) for (const [step, value] of Object.entries(scale)) (where === ':root' ? base : cemk).push(`--color-${f}-${step}:${value}`);
+    for (const f of families) for (const [step, value] of Object.entries(scale)) (where === NOT_NEO_RED ? base : cemk).push(`--color-${f}-${step}:${value}`);
   }
-  return `${out}\nhtml:root{${base.join(';')}}\nhtml:root${CEMK}{${cemk.join(';')}}\n`;
+  return `${out}\nhtml:root${NOT_NEO_RED}{${base.join(';')}}\nhtml:root${CEMK}{${cemk.join(';')}}\n`;
 }
 
 export function themeColors(): Plugin {

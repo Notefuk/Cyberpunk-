@@ -78,7 +78,7 @@ export default function App() {
 
   const themeConfig = {
     neo_red: {
-      activeTab: 'border-[#dc2626] text-white font-bold',
+      activeTab: 'border-[#dc2626] text-white bg-[#dc2626]/10 font-bold',
       activeIcon: 'text-[#dc2626]',
       selection: 'selection:bg-[#dc2626] selection:text-white'
     },

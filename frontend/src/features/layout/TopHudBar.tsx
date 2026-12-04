@@ -4,7 +4,7 @@ import { useCombatStore } from '../../store/useCombatStore';
 import { useCloudState } from '../../sync/cloudState';
 import { useActiveTable, chooseEra, chooseFlashOfLuck } from '../../sync/tableSync';
 import { calculateMaxHp, calculateSeriouslyWoundedThreshold, getEffectiveBody } from '../../engine/characterEngine';
-import { Settings } from 'lucide-react';
+import { Brain, Coins, Heart, Settings, Shield, Skull, Sparkles, type LucideIcon } from 'lucide-react';
 import { Popover } from '../../components/Popover';
 import type { AppThemeId } from '../../types/cyberpunk';
 
@@ -56,12 +56,13 @@ export const TopHudBar: React.FC<TopHudBarProps> = ({ onOpenStreetLab, children 
   }, []);
 
   const injuries = activeChar?.activeInjuries?.length ?? 0;
-  const stats: Array<{ label: string; title: string; value: string; alert?: boolean; phone?: boolean }> = [
-    { label: 'HP', title: isSeriouslyWounded ? 'Puntos de Vida: herida grave, −2 a todo' : 'Puntos de Vida', value: `${activeChar?.currentHp ?? 0}/${maxHp}`, alert: isSeriouslyWounded, phone: true },
-    { label: 'SP', title: 'Blindaje: cabeza / torso', value: `${activeChar?.headArmor?.currentSp ?? 0}/${activeChar?.bodyArmor?.currentSp ?? 0}`, phone: true },
-    { label: 'LUCK', title: 'Suerte disponible', value: `${activeChar?.currentLuck ?? 0}/${activeChar?.stats?.LUCK ?? 0}` },
-    { label: 'HUM', title: 'Humanidad actual', value: `${activeChar?.currentHumanity ?? 0}` },
-    { label: '€$', title: 'Eurodólares disponibles', value: (activeChar?.eurodollars ?? 0).toLocaleString('es-AR') }
+  // Cada dato con su dibujo y color de siempre. En style, así plugins/themeColors.ts no los cambia. [Claude Code · 2026-12-03]
+  const stats: Array<{ icon: LucideIcon; iconColor: string; color: string; label: string; title: string; value: string; alert?: boolean; phone?: boolean }> = [
+    { icon: Heart, iconColor: '#ef4444', color: '#ffffff', label: 'HP', title: isSeriouslyWounded ? 'Puntos de Vida: herida grave, −2 a todo' : 'Puntos de Vida', value: `${activeChar?.currentHp ?? 0}/${maxHp}`, alert: isSeriouslyWounded, phone: true },
+    { icon: Shield, iconColor: '#38bdf8', color: '#38bdf8', label: 'SP', title: 'Blindaje: cabeza / torso', value: `${activeChar?.headArmor?.currentSp ?? 0}/${activeChar?.bodyArmor?.currentSp ?? 0}`, phone: true },
+    { icon: Sparkles, iconColor: '#f59e0b', color: '#f59e0b', label: 'LUCK', title: 'Suerte disponible', value: `${activeChar?.currentLuck ?? 0}/${activeChar?.stats?.LUCK ?? 0}` },
+    { icon: Brain, iconColor: '#a855f7', color: '#c084fc', label: 'HUM', title: 'Humanidad actual', value: `${activeChar?.currentHumanity ?? 0}` },
+    { icon: Coins, iconColor: '#10b981', color: '#10b981', label: '€$', title: 'Eurodólares disponibles', value: (activeChar?.eurodollars ?? 0).toLocaleString('es-AR') }
   ];
   const themes: Array<{ id: AppThemeId; label: string; color: string }> = [
     { id: 'edgerunners_2077', label: 'CEMK', color: '#f5e400' },
@@ -95,13 +96,13 @@ export const TopHudBar: React.FC<TopHudBarProps> = ({ onOpenStreetLab, children 
           <dl className="flex items-center gap-3 m-0" data-testid="hud-stats">
             {stats.map((s) => (
               <div key={s.label} title={s.title} className={s.phone ? '' : 'hidden lg:block'}>
-                <dt className="text-[11px] text-[#94a3b8] leading-none">{s.label}</dt>
-                <dd className={`m-0 font-tech font-bold text-base leading-tight whitespace-nowrap ${s.alert ? 'text-[#ef4444]' : 'text-white'}`}>{s.value}</dd>
+                <dt className="flex items-center gap-1 text-[11px] text-[#94a3b8] leading-none"><s.icon aria-hidden className="w-3 h-3" style={{ color: s.iconColor }} />{s.label}</dt>
+                <dd className={`m-0 font-tech font-bold text-base leading-tight whitespace-nowrap ${s.alert ? 'animate-pulse' : ''}`} style={{ color: s.alert ? '#ef4444' : s.color }}>{s.value}</dd>
               </div>
             ))}
             {injuries > 0 && (
               <div title="Heridas críticas activas">
-                <dt className="text-[11px] text-[#ef4444] leading-none">Heridas</dt>
+                <dt className="flex items-center gap-1 text-[11px] text-[#ef4444] leading-none"><Skull aria-hidden className="w-3 h-3" />Heridas</dt>
                 <dd className="m-0 font-tech font-bold text-base leading-tight text-[#ef4444]">{injuries}</dd>
               </div>
             )}

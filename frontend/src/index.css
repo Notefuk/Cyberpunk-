@@ -195,6 +195,16 @@
   outline-offset: 2px;
 }
 
+/* Neo-Red conserva el fondo original: grilla tenue, brillo rojo y línea roja arriba. */
+[data-app-theme="neo_red"] body {
+  border-top: 2px solid #dc2626;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(220, 38, 38, 0.04) 0%, transparent 60%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px;
+}
+
 /* En CEMK, los botones llenos de amarillo o verde llevan letra negra. */
 [data-app-theme="edgerunners_2077"] :is(
   [class~="bg-[#dc2626]"], [class~="bg-[#f59e0b]"], [class~="bg-[#38bdf8]"], [class~="bg-[#10b981]"], [class~="bg-[#00f5d4]"], [class~="bg-[#0ea5e9]"], [class~="bg-[#0284c7]"], [class~="bg-[#06b6d4]"], [class~="bg-[#22d3ee]"],

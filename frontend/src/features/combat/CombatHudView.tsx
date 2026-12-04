@@ -6,6 +6,7 @@ import { InjuryPenaltyReminder } from '../sheet/InjuryPenaltyReminder';
 import { summarizeInjuryPenalties } from '../../engine/injuryPenalties';
 import { nicknameKey } from '../../engine/itemNames';
 import { closeModule, isVisible, loadLayout, movePinned, pressModule, saveLayout, toggleHidden, togglePin, DEFAULT_HUD_LAYOUT, type HudLayout, type HudModuleId } from './hudModules';
+import { ModuleIcon } from './moduleIcons';
 import { ModuleList, type ModuleValue } from './ModuleList';
 import { useCombatStore } from '../../store/useCombatStore';
 import { useEncounterStore } from '../../store/encounterStore';
@@ -89,7 +90,6 @@ import { COVER_MATERIALS, BULLETPROOF_SHIELD_HP, getCoverMaterial, type CoverMat
 import { coverMaxHp } from '../../engine/cover';
 import {
   Heart, 
-  Shield, 
   Crosshair, 
   Target, 
   Dices, 
@@ -111,7 +111,6 @@ import {
   Plus,
   Pill,
   Bomb,
-  Swords,
   ChevronDown,
   ChevronRight,
   X,
@@ -638,7 +637,6 @@ export interface ShieldCoverState {
 interface HudCardProps {
   id: HudModuleId;
   title: string;
-  icon: React.ReactNode;
   children: React.ReactNode;
   headerRight?: React.ReactNode;
   accentBorderClass?: string;
@@ -655,7 +653,7 @@ interface HudCardProps {
 
 // [Claude Code · 2026-12-03] Tarjeta de un módulo: se fija o se cierra. Antes se plegaba y se mandaba a una bandeja.
 const HudCard: React.FC<HudCardProps> = ({
-  id, title, icon, children, headerRight, accentBorderClass = 'border-[#232736]',
+  id, title, children, headerRight, accentBorderClass = 'border-[#232736]',
   pinned, onTogglePin, onClose, onMoveUp, onMoveDown, onDragStart, onDropHere, headerDragHandler
 }) => {
   const editPanels = useUiLayoutStore((st) => st.editPanels);
@@ -674,7 +672,7 @@ const HudCard: React.FC<HudCardProps> = ({
         onMouseDown={headerDragHandler}
         className={`flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 border-b border-[#1f2230] ${headerDragHandler ? 'cursor-move' : ''}`}
       >
-        <span className="shrink-0">{icon}</span>
+        <ModuleIcon id={id} />
         <h3 className="m-0 font-tech text-base font-bold text-white">{title}</h3>
         <div className="flex flex-wrap items-center gap-1.5 ml-auto" onMouseDown={(e) => e.stopPropagation()}>
           {headerRight}
@@ -2529,7 +2527,6 @@ export const CombatHudView: React.FC = () => {
             key="vitals"
             {...cardProps('vitals')}
             title="Vida"
-            icon={<Activity className="w-4 h-4 text-[#dc2626]" />}
             accentBorderClass={isSeriouslyWounded ? 'border-red-600/60 shadow-md shadow-red-950/40' : 'border-[#232736]'}
             headerRight={
               isSeriouslyWounded ? (
@@ -2895,7 +2892,6 @@ export const CombatHudView: React.FC = () => {
             key="armor"
             {...cardProps('armor')}
             title="Armadura"
-            icon={<Shield className="w-4 h-4 text-[#38bdf8]" />}
           >
             <div>
               <div className="space-y-3">
@@ -3421,7 +3417,6 @@ export const CombatHudView: React.FC = () => {
             key="luck"
             {...cardProps('luck')}
             title="Suerte"
-            icon={<Sparkles className="w-3.5 h-3.5 text-[#f59e0b]" />}
             headerRight={
               <button
                 type="button"
@@ -3495,7 +3490,6 @@ export const CombatHudView: React.FC = () => {
             key="injuries"
             {...cardProps('injuries')}
             title="Heridas críticas"
-            icon={<Skull className="w-3.5 h-3.5 text-[#dc2626]" />}
             headerRight={
               <div className="flex gap-1 mr-1" onClick={(e) => e.stopPropagation()}>
                 <button
@@ -3636,7 +3630,6 @@ export const CombatHudView: React.FC = () => {
             key="cyberware"
             {...cardProps('cyberware')}
             title="Cyberware"
-            icon={<Zap className="w-3.5 h-3.5 text-[#a855f7]" />}
           >
             <div>
               {/* Barra de Gestión de EMP y Averías */}
@@ -3758,7 +3751,6 @@ export const CombatHudView: React.FC = () => {
             key="consumables"
             {...cardProps('consumables')}
             title="Drogas activas"
-            icon={<Pill className="w-3.5 h-3.5 text-[#ec4899]" />}
           >
             <div>
               {drugsCount === 0 ? (
@@ -3801,7 +3793,6 @@ export const CombatHudView: React.FC = () => {
             key="telemetry"
             {...cardProps('telemetry')}
             title="Tiradas"
-            icon={<Terminal className="w-4 h-4 text-cyan-400" />}
             accentBorderClass="border-cyan-500/50 shadow-md shadow-cyan-950/30"
             headerDragHandler={isFloating ? handleFloatingDragStart : undefined}
             headerRight={
@@ -4242,7 +4233,6 @@ export const CombatHudView: React.FC = () => {
             key="inHand"
             {...cardProps('inHand')}
             title="Armas en mano"
-            icon={<Crosshair className="w-4 h-4 text-[#38bdf8]" />}
           >
             
         <div className="space-y-4">
@@ -5411,7 +5401,6 @@ export const CombatHudView: React.FC = () => {
             key="rangefinder"
             {...cardProps('rangefinder')}
             title="Distancia"
-            icon={<Target className="w-4 h-4 text-[#f59e0b]" />}
           >
             
                     <div className="grid grid-cols-4 sm:grid-cols-8 gap-1 pt-2">
@@ -5428,7 +5417,7 @@ export const CombatHudView: React.FC = () => {
                     }`}
                   >
                     <div className="font-tech text-[11px] font-bold leading-none">{b.range}</div>
-                    <div className="text-[8px] font-mono-code text-[#64748b] mt-0.5 leading-tight truncate">
+                    <div className="text-[8px] font-mono-code opacity-80 mt-0.5 leading-tight truncate">
                       {b.label.split('(')[1]?.replace(')', '') || ''}
                     </div>
                   </button>
@@ -5445,7 +5434,6 @@ export const CombatHudView: React.FC = () => {
             key="arsenalBelt"
             {...cardProps('arsenalBelt')}
             title="Arsenal"
-            icon={<Swords className="w-4 h-4 text-[#38bdf8]" />}
             headerRight={
               <div className="flex items-center gap-2 text-[10px] font-mono-code text-[#64748b]" onClick={(e) => e.stopPropagation()}>
                 <span>💣 {totalGrenadeCharges}</span>
@@ -6393,7 +6381,6 @@ export const CombatHudView: React.FC = () => {
             key="martialArts"
             {...cardProps('martialArts')}
             title="Artes marciales"
-            icon={<Flame className="w-4 h-4 text-amber-400" />}
             headerRight={
               <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                 <button
@@ -7050,7 +7037,6 @@ export const CombatHudView: React.FC = () => {
             key="roleAbility"
             {...cardProps('roleAbility')}
             title="Rol"
-            icon={<Zap className="w-4 h-4 text-emerald-400" />}
             headerRight={
               <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                 <span className="text-[10px] font-mono-code text-[#38bdf8] bg-[#38bdf8]/10 px-2 py-0.5 rounded border border-[#38bdf8]/30">
@@ -7241,7 +7227,6 @@ export const CombatHudView: React.FC = () => {
             key="quickhacks2077"
             {...cardProps('quickhacks2077')}
             title="Quickhacks (CEMK)"
-            icon={<Cpu className="w-4 h-4 text-cyan-400" />}
             headerRight={
               <div className="flex items-center gap-1 bg-[#141722] border border-[#222738] p-1 rounded-xs" onClick={(e) => e.stopPropagation()}>
                 <span className="text-[10px] font-mono-code text-[#94a3b8] px-1">Interface:</span>
@@ -7846,7 +7831,7 @@ export const CombatHudView: React.FC = () => {
 
 
       {/* [Claude Code · 2026-12-03] Lista de módulos al costado, módulos abiertos en el medio y tiradas a la derecha. */}
-      <div className="grid grid-cols-1 xl:grid-cols-[210px_minmax(0,1fr)] gap-5 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-[236px_minmax(0,1fr)] gap-5 items-start">
         <ModuleList layout={hudLayout} values={moduleValues} editing={editPanels} onPress={handlePressModule} onToggleHidden={(id) => setHudLayout((l) => toggleHidden(l, id))}>
           <div className="flex xl:flex-col gap-2 xl:gap-1 shrink-0 xl:pt-2 xl:border-t border-[#232736]">
             <button type="button" aria-pressed={editPanels} onClick={toggleEditPanels} title="Ordenar los módulos fijados y elegir cuáles salen en la lista" className={`px-3 py-1.5 text-left text-sm whitespace-nowrap rounded-xs border xl:border-transparent border-[#262c3e] cursor-pointer ${editPanels ? 'text-white font-bold' : 'text-[#94a3b8] hover:text-white'}`}>
