@@ -7,7 +7,7 @@ export type SheetStyle = 'classic' | 'nightcity';
 export const useUiLayoutStore = create<{
   editPanels: boolean;
   toggleEditPanels: () => void;
-  /** Prueba: la app como siempre, o al estilo del módulo Night City UI. [Claude Code · 2026-12-04] */
+  /** La app al estilo Night City (la que eligió Giuliano) o como era antes. [Claude Code · 2026-12-04] */
   sheetStyle: SheetStyle;
   setSheetStyle: (sheetStyle: SheetStyle) => void;
 }>()(
@@ -15,7 +15,7 @@ export const useUiLayoutStore = create<{
     (set) => ({
       editPanels: false,
       toggleEditPanels: () => set((s) => ({ editPanels: !s.editPanels })),
-      sheetStyle: 'classic',
+      sheetStyle: 'nightcity',
       setSheetStyle: (sheetStyle) => set({ sheetStyle })
     }),
     { name: 'cpr_ui_layout_v1' }
