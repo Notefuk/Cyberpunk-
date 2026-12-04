@@ -5,7 +5,6 @@ import { CyberwareIcon } from '../cyberware/CyberwareIcon';
 import { HoloBody } from '../cyberware/HoloBody';
 import { ZONE_CONFIGS, parseHumanityLoss, type AnatomicalZoneKey, type CyberwareItemData } from '../cyberware/ripperdocZones';
 import { Fact, TopBar } from './ncParts';
-import './nightcity.css';
 
 const LEFT: AnatomicalZoneKey[] = ['neuralware', 'cyberoptics', 'cyberaudio', 'internal', 'external'];
 const RIGHT: AnatomicalZoneKey[] = ['borgware', 'cyberarms', 'cyberlegs', 'fashionware'];
@@ -18,6 +17,7 @@ interface Props {
   char: CharacterSheet;
   /** Hasta dónde puede volver la Humanidad con terapia. */
   therapyMax: number;
+  effectiveEmp: number;
   installedIn: (zone: AnatomicalZoneKey) => CyberwareItemData[];
   onInspect: (item: CyberwareItemData) => void;
   onInstall: (zone: AnatomicalZoneKey) => void;
@@ -26,7 +26,7 @@ interface Props {
 }
 
 /** Cyberware con el cuerpo en el medio, para la versión Night City. Los carteles de ver e instalar son los de siempre. [Claude Code · 2026-12-04] */
-export function NightCityCyber({ char, therapyMax, installedIn, onInspect, onInstall, onHumanity, onTherapy }: Props) {
+export function NightCityCyber({ char, therapyMax, effectiveEmp, installedIn, onInspect, onInstall, onHumanity, onTherapy }: Props) {
   const zone = (key: AnatomicalZoneKey) => {
     const items = installedIn(key);
     const max = ZONE_CONFIGS[key].maxSlots;
@@ -57,10 +57,11 @@ export function NightCityCyber({ char, therapyMax, installedIn, onInspect, onIns
   const count = Object.fromEntries([...LEFT, ...RIGHT].map((k) => [k, installedIn(k).length])) as Record<AnatomicalZoneKey, number>;
   const maxHumanity = calculateMaxHumanity(char.stats.EMP);
   return (
-    <div className="nc">
+    <div className="nc-cyber">
       <TopBar title="Cyberware">
         <Fact label="Humanidad">{char.currentHumanity ?? maxHumanity}<small>/{maxHumanity}</small></Fact>
         <Fact label="Tope con terapia">{therapyMax}</Fact>
+        <Fact label="EMP efectiva">{effectiveEmp}<small>/{char.stats.EMP}</small></Fact>
         <Fact label="Instalados">{char.installedCyberwareIds.length}</Fact>
         <Fact label="SP cabeza / torso">{char.headArmor?.currentSp ?? 0} / {char.bodyArmor?.currentSp ?? 0}</Fact>
         <Fact label="€$">{(char.eurodollars ?? 0).toLocaleString('es-AR')}</Fact>

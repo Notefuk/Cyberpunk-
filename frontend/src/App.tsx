@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { 
   Crosshair, 
   User, 
@@ -22,6 +22,7 @@ import { PersistenceBanner } from './components/PersistenceBanner';
 import { Popover } from './components/Popover';
 import { GO_TAB_EVENT, useUiLayoutStore } from './store/uiLayoutStore';
 import { SheetStyleSwitch } from './features/nightcity/SheetStyleSwitch';
+import './features/nightcity/nightcity.css';
 import { CloudStatusChip } from './components/CloudStatusChip';
 import { useAuthStore } from './sync/authStore';
 import { useRollRequests } from './sync/rollRequests';
@@ -59,6 +60,9 @@ export default function App() {
   // [Claude Code · 2026-10-24] Plan 18: con un link ?unirse=… se abre directo la pestaña MESA.
   const sheetStyle = useUiLayoutStore((s) => s.sheetStyle);
   const [activeTab, setActiveTab] = useState<TabKey>(() => (captureInviteFromUrl() ? 'mesa' : 'combat'));
+  const nightCity = sheetStyle === 'nightcity';
+  // La marca va en body, así también llega a los carteles, que se dibujan fuera de #root. [Claude Code · 2026-12-04]
+  useLayoutEffect(() => { document.body.toggleAttribute('data-nc', nightCity); }, [nightCity]);
   const appTheme = useCharacterStore((state) => state.appTheme);
   // v5.7.1 [Claude Code · 2026-10-30]: Red Chrome Cargo es una misión: solo la ve el GM (pedido de Giuliano).
   const gmOnlyVisible = canSeeGmOnly(useGmAccess().mode);
@@ -79,7 +83,11 @@ export default function App() {
     return () => window.removeEventListener(GO_TAB_EVENT, onGo);
   }, []);
 
-  const themeConfig = {
+  const themeConfig = nightCity ? {
+    activeTab: 'border-[#38bdf8] text-[#38bdf8] font-bold',
+    activeIcon: 'text-[#38bdf8]',
+    selection: 'selection:bg-[#38bdf8] selection:text-black'
+  } : {
     neo_red: {
       activeTab: 'border-[#dc2626] text-white bg-[#dc2626]/10 font-bold',
       activeIcon: 'text-[#dc2626]',
@@ -187,9 +195,11 @@ export default function App() {
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6">
         {hasRollRequest && <Suspense fallback={null}><RollRequestPrompt /></Suspense>}
         <Suspense fallback={<div className="font-mono-code text-xs text-[#64748b] p-4">Cargando módulo...</div>}>
+        <SheetStyleSwitch />
+        {activeTab === 'sheet' && (nightCity ? <NightCitySheet /> : <StreetLabView />)}
+        {/* Las demás secciones son las mismas en las dos versiones: en Night City, este marco les cambia letra y formas. */}
+        {activeTab !== 'sheet' && <div className={nightCity ? 'nc nc-view' : undefined}><div className={nightCity ? 'sheet-root' : undefined}>
         {activeTab === 'combat' && <CombatHudView />}
-        {(activeTab === 'sheet' || activeTab === 'cyberware') && <SheetStyleSwitch />}
-        {activeTab === 'sheet' && (sheetStyle === 'nightcity' ? <NightCitySheet /> : <StreetLabView />)}
         {activeTab === 'gmtables' && gmOnlyVisible && <GmTablesView />}
         {activeTab === 'gmmode' && gmOnlyVisible && <GmModeView />}
         {activeTab === 'creator' && (
@@ -206,6 +216,7 @@ export default function App() {
         {activeTab === 'mesa' && <CloudTableView />}
         {activeTab === 'oneshot' && gmOnlyVisible && <RedChromeCargoView />}
         {activeTab === 'docs' && <SystemChangelogAndDocsView />}
+        </div></div>}
         </Suspense>
       </main>
 

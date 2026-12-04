@@ -9,7 +9,7 @@
 
 **Mudanza a D** [Claude Code · 2026-12-03]: la carpeta de PDFs pasó de `C:\Users\TeseoHeracles\Documents\` a `D:\Documentos\CP RED TEST ANTIGRAVITY\`. Están los 79 PDFs de `docs/BIBLIOTECA.md`. El repo sigue en `C:\Users\TeseoHeracles\cpr-omni-deck`. Rutas corregidas en scripts, skills y docs (en `main`, PR #106, 9aa7922); los planes aprobados no se tocan y conservan la ruta vieja.
 
-**Última actualización**: [Claude Code · 2026-12-04] las nueve pestañas de la ficha Night City ya tienen el estilo nuevo. Guardado en commits, sin pushear.
+**Última actualización**: [Claude Code · 2026-12-04] toda la app tiene la versión Night City, con página de antes y después. Guardado en commits, sin pushear.
 
 **Versión de la app**: v5.48.0 en `main` (9aa7922 suma solo docs), en la beta (gh-pages ad676e3) y en Firebase prod. El retoque visual todavía no tiene versión.
 
@@ -49,7 +49,9 @@
   - Los STATs de la ficha salieron a `features/sheet/sheetStats.ts` y las skills generales a `generalSkillRows`, para que las dos versiones den el mismo número.
   - Arte de 2077 (íconos de STAT y cuerpo): solo en local, en `D:/Documentos/CP RED TEST ANTIGRAVITY/night-city-ui-foundry/local`. El código del módulo no trae licencia: no se copió, se rehízo en React. Publicada usaría íconos de lucide y `HoloBody` (sin probar).
   - Verificado: tsc, 859 tests y build; textos y controles de cada pestaña contra la clásica con Hardpoint, Maven e Insurance, sin faltantes (Archivo, solo a la vista); 1280 y 375 px sin desborde; contraste.
-  - Sin pasar: los paneles de abajo de Cyber (Going Metal, mantenimiento, Enhancements) y sus carteles siguen con los colores del tema.
+  - Toda la app: el botón "Versión" está arriba de todas las secciones. `App.tsx` marca `body[data-nc]` (colores, letra y encabezado) y envuelve las secciones que no son Ficha en `.nc.nc-view > .sheet-root`; son las mismas pantallas, sin cambios por dentro. Cyber sumó EMP efectiva y la guía de categorías.
+  - Antes y después: http://localhost:5173/comparar (`plugins/comparar.ts` y `comparar.html`, solo con el dev server; `/comparar#cyberware` abre esa sección). Los paneles leen las fichas pero guardan en memoria y no entran a la nube.
+  - Verificado en las 13 secciones a 1280 y 390 px: mismo texto y controles que la clásica (salvo Ficha y Cyber, que son pantallas nuevas), sin desborde de página, contraste. Sin mirar: Mesa con sesión de Google iniciada y cada diálogo por separado.
   - Siguiente: que Giuliano elija una, o qué partes de cada una.
 
 ## Último trabajo terminado

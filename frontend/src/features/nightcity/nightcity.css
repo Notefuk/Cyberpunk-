@@ -1,10 +1,15 @@
-/* Versión Night City de Ficha y Cyber: rojo y celeste, como los menús de 2077. Colores propios, iguales en los tres temas. [Claude Code · 2026-12-04] */
-.nc {
+/* Versión Night City de toda la app: rojo y celeste, como los menús de 2077. Colores propios, iguales en los tres temas. [Claude Code · 2026-12-04] */
+body[data-nc] {
   --red: 255 93 82;
   --cyan: 94 246 255;
   --ink: #ffe3df;
   --soft: #ff9d95;
   --cut: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+  color: var(--ink);
+  font-family: 'Rajdhani', sans-serif;
+}
+body[data-nc] #root > div { background: radial-gradient(ellipse at 50% 0, #21090f, #0d060d 70%) fixed; }
+.nc {
   max-width: 80rem;
   margin: 0 auto;
   padding: 12px;
@@ -147,7 +152,7 @@
 .sheet-root[data-part='panel'] :is([data-sheet='tabs'], [data-sheet='skills']) { display: none; }
 .sheet-root[data-part='panel'] > [data-sheet='grid'] { display: flex; flex-direction: column; gap: 12px; }
 
-:is(.nc, body[data-nc] > :not(#root)) :is(.font-mono-code, .font-sans, .font-tech, p, li, input, select, textarea, button) { font-family: 'Rajdhani', sans-serif; letter-spacing: 0; }
+body[data-nc] :is(.font-mono-code, .font-sans, .font-tech, p, li, input, select, textarea, button) { font-family: 'Rajdhani', sans-serif; letter-spacing: 0; }
 .nc .sheet-root { max-width: none; padding-bottom: 0; color: var(--ink); line-height: 1.35; }
 .nc .sheet-root :is([class~="text-[7px]"], [class~="text-[8px]"], [class~="text-[8.5px]"], [class~="text-[9px]"], [class~="text-[9.5px]"], [class~="text-[10px]"]) { font-size: 15px; }
 .nc .sheet-root :is([class~="text-[11px]"], [class~="text-[12px]"], .text-xs) { font-size: 16px; line-height: 1.35; }
@@ -171,14 +176,25 @@
 .nc .sheet-root button:is(.w-4, .w-5, .w-6) { width: 32px; }
 .nc .sheet-root input[type='checkbox'] { width: 18px; height: 18px; accent-color: rgb(var(--cyan)); }
 /* Sobre un botón lleno, letra oscura. */
-:is(.nc, body[data-nc] > :not(#root)) :is(
+body[data-nc] :is(
   [class~="bg-[#10b981]"], [class~="bg-[#38bdf8]"], [class~="bg-[#22d3ee]"], [class~="bg-[#0ea5e9]"], [class~="bg-[#a78bfa]"], [class~="bg-[#f472b6]"], [class~="bg-[#facc15]"], [class~="bg-[#f59e0b]"], [class~="bg-[#dc2626]"], [class~="bg-[#b91c1c]"], [class~="bg-amber-400"], [class~="bg-amber-500"], [class~="bg-amber-600"], [class~="bg-cyan-400"], [class~="bg-cyan-500"], [class~="bg-cyan-600"], [class~="bg-emerald-400"], [class~="bg-emerald-500"], [class~="bg-emerald-600"], [class~="bg-purple-400"], [class~="bg-purple-500"], [class~="bg-purple-600"],
   [class~="hover:bg-[#10b981]"]:hover, [class~="hover:bg-[#38bdf8]"]:hover, [class~="hover:bg-[#22d3ee]"]:hover, [class~="hover:bg-[#0ea5e9]"]:hover, [class~="hover:bg-[#a78bfa]"]:hover, [class~="hover:bg-[#f472b6]"]:hover, [class~="hover:bg-[#facc15]"]:hover, [class~="hover:bg-[#f59e0b]"]:hover, [class~="hover:bg-[#dc2626]"]:hover, [class~="hover:bg-[#b91c1c]"]:hover, [class~="hover:bg-amber-400"]:hover, [class~="hover:bg-amber-500"]:hover, [class~="hover:bg-amber-600"]:hover, [class~="hover:bg-cyan-400"]:hover, [class~="hover:bg-cyan-500"]:hover, [class~="hover:bg-cyan-600"]:hover, [class~="hover:bg-emerald-400"]:hover, [class~="hover:bg-emerald-500"]:hover, [class~="hover:bg-emerald-600"]:hover, [class~="hover:bg-purple-400"]:hover, [class~="hover:bg-purple-500"]:hover, [class~="hover:bg-purple-600"]:hover
-):not(#\#), :is(.nc, body[data-nc] > :not(#root)) :is(
+):not(#\#), body[data-nc] :is(
   [class~="bg-[#10b981]"], [class~="bg-[#38bdf8]"], [class~="bg-[#22d3ee]"], [class~="bg-[#0ea5e9]"], [class~="bg-[#a78bfa]"], [class~="bg-[#f472b6]"], [class~="bg-[#facc15]"], [class~="bg-[#f59e0b]"], [class~="bg-[#dc2626]"], [class~="bg-[#b91c1c]"], [class~="bg-amber-400"], [class~="bg-amber-500"], [class~="bg-amber-600"], [class~="bg-cyan-400"], [class~="bg-cyan-500"], [class~="bg-cyan-600"], [class~="bg-emerald-400"], [class~="bg-emerald-500"], [class~="bg-emerald-600"], [class~="bg-purple-400"], [class~="bg-purple-500"], [class~="bg-purple-600"],
   [class~="hover:bg-[#10b981]"]:hover, [class~="hover:bg-[#38bdf8]"]:hover, [class~="hover:bg-[#22d3ee]"]:hover, [class~="hover:bg-[#0ea5e9]"]:hover, [class~="hover:bg-[#a78bfa]"]:hover, [class~="hover:bg-[#f472b6]"]:hover, [class~="hover:bg-[#facc15]"]:hover, [class~="hover:bg-[#f59e0b]"]:hover, [class~="hover:bg-[#dc2626]"]:hover, [class~="hover:bg-[#b91c1c]"]:hover, [class~="hover:bg-amber-400"]:hover, [class~="hover:bg-amber-500"]:hover, [class~="hover:bg-amber-600"]:hover, [class~="hover:bg-cyan-400"]:hover, [class~="hover:bg-cyan-500"]:hover, [class~="hover:bg-cyan-600"]:hover, [class~="hover:bg-emerald-400"]:hover, [class~="hover:bg-emerald-500"]:hover, [class~="hover:bg-emerald-600"]:hover, [class~="hover:bg-purple-400"]:hover, [class~="hover:bg-purple-500"]:hover, [class~="hover:bg-purple-600"]:hover
 ):not(#\#) *:not([class*="bg-"]) { color: #14070c; }
 .nc [class~="hover:bg-[#dc2626]"]:hover { background: rgb(var(--red)); }
+
+/* Combate, Net y rol, Tienda y demás: tienen más columnas que la ficha, así que la letra sube menos. */
+.nc.nc-view .sheet-root :is([class~="text-[7px]"], [class~="text-[8px]"], [class~="text-[8.5px]"], [class~="text-[9px]"], [class~="text-[9.5px]"], [class~="text-[10px]"]) { font-size: 14px; }
+.nc.nc-view .sheet-root :is([class~="text-[11px]"], [class~="text-[12px]"], .text-xs) { font-size: 15px; }
+.nc.nc-view .sheet-root .text-sm { font-size: 16px; }
+.nc.nc-view .sheet-root .truncate:not(select) { overflow-wrap: break-word; }
+.nc-view button.whitespace-nowrap { white-space: normal; }
+.nc-view .no-scrollbar { flex-wrap: wrap; }
+.nc-view .font-mono { overflow-wrap: anywhere; }
+.nc.nc-view .sheet-root [class*='grid-cols-8'] button { padding-inline: 0; }
+.nc.nc-view .sheet-root [class*='grid-cols-8'] button * { font-size: 13px; letter-spacing: -0.03em; }
 
 .nc-vitals { display: flex; flex-wrap: wrap; gap: 2px 24px; padding: 0 8px; }
 .nc-vitals b { color: var(--ink); }
@@ -203,6 +219,8 @@
   .nc-side.left .nc-zone header, .nc-side.left .nc-slots { justify-content: flex-start; }
 }
 @media (max-width: 480px) {
+  .nc.nc-view { padding: 4px 0; border-inline: 0; }
+  .nc-view .flex:not(.flex-col):has(> button + button + button) { flex-wrap: wrap; }
   .nc-skill-row { gap: 7px; padding: 1px 6px; }
   .nc-bar { gap: 1px; }
   .nc-bar i { width: 4px; }

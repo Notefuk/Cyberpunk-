@@ -284,6 +284,7 @@ export function CyberwareRipperdocView() {
         <NightCityCyber
           char={activeChar}
           therapyMax={maxHum}
+          effectiveEmp={effectiveEmp}
           installedIn={getInstalledInZone}
           onInspect={setSelectedInstalledCyber}
           onInstall={openInstallModal}
@@ -356,7 +357,6 @@ export function CyberwareRipperdocView() {
       {/* v5.43.0 [Claude Code · 2026-11-14]: Cyberware Enhancements de CEMK, solo 2077 (DLC 02 pp.1-3) */}
       <CyberwareEnhancementsPanel />
 
-      {!nightCity && (<>
       {/* ========================================================================= */}
       {/* CATEGORÍAS DE CIBERWARE OFICIALES // TOOLTIPS FLOTANTES CLAROS */}
       {/* ========================================================================= */}
@@ -395,10 +395,10 @@ export function CyberwareRipperdocView() {
                   onClick={() => {
                     if (cat.key === 'fbc') {
                       setIsGoingMetalOpen(true);
-                    } else if (cat.key === 'cyberlimbs') {
-                      setSelectedZone('cyberarms');
                     } else {
-                      setSelectedZone(cat.key as AnatomicalZoneKey);
+                      const zone = cat.key === 'cyberlimbs' ? 'cyberarms' : (cat.key as AnatomicalZoneKey);
+                      if (nightCity) openInstallModal(zone); // ahí no hay panel de zona: va directo al catálogo
+                      else setSelectedZone(zone);
                     }
                   }}
                   className={`px-2.5 py-1 rounded-2xs text-[11px] font-mono-code font-bold uppercase border bg-[#121520] hover:bg-[#1a2030] transition-all flex items-center gap-1.5 cursor-pointer ${
@@ -415,6 +415,7 @@ export function CyberwareRipperdocView() {
         </div>
       </div>
 
+      {!nightCity && (<>
       {/* 5-COLUMN MAIN RIPPERDOC WORKSTATION GRID */}
       <div ref={workstationRef} className="relative grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-4 items-start">
         <ZoneConnectors

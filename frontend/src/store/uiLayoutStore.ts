@@ -7,7 +7,7 @@ export type SheetStyle = 'classic' | 'nightcity';
 export const useUiLayoutStore = create<{
   editPanels: boolean;
   toggleEditPanels: () => void;
-  /** Prueba: Ficha y Cyber como siempre, o al estilo del módulo Night City UI. [Claude Code · 2026-12-04] */
+  /** Prueba: la app como siempre, o al estilo del módulo Night City UI. [Claude Code · 2026-12-04] */
   sheetStyle: SheetStyle;
   setSheetStyle: (sheetStyle: SheetStyle) => void;
 }>()(

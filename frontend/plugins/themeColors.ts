@@ -4,7 +4,7 @@
 //   - Neo-Red: los colores originales, sin cambios.
 //   - En CEMK y Danger Gal: los fondos, bordes y grises azulados pasan a negro y gris neutro.
 //   - En CEMK (edgerunners_2077): amarillo y verde de los libros, rojo solo para daño y fallos.
-//   - Dentro de la ficha Night City (.nc) y de sus carteles: vino, rojo y celeste, en cualquier tema. [Claude Code · 2026-12-04]
+//   - En la versión Night City (body[data-nc]): vino, rojo y celeste, en cualquier tema. [Claude Code · 2026-12-04]
 // Sacando el plugin de vite.config.ts, la app vuelve a los colores de antes.
 import type { Plugin } from 'vite';
 
@@ -71,7 +71,7 @@ export function cemkFor(hex: string, kind: Kind): string | null {
   return null;
 }
 
-const NC = '.nc, body[data-nc] > :not(#root)';
+const NC = 'body[data-nc]';
 const NC_INK = { 50: '#fff5f3', 100: '#ffe9e6', 200: '#ffe3df', 300: '#ffcdc7', 400: '#ff9d95', 500: '#e88f88', 600: '#c27a74', 700: '#6b2f31', 800: '#421b20', 900: '#250e14', 950: '#14070c' };
 const NC_CYAN = { 50: '#e9feff', 100: '#d3fcff', 200: '#b3faff', 300: '#8cf8ff', 400: '#5ef6ff', 500: '#5ef6ff', 600: '#3fd6df', 700: '#1b7f86', 800: '#11535a', 900: '#0c363c', 950: '#08222a' };
 const NC_YELLOW = { 50: '#fffbeb', 100: '#fff4cc', 200: '#ffeaa3', 300: '#ffdf7a', 400: '#ffd34d', 500: '#ffd34d', 600: '#e0b22e', 700: '#8a6a14', 800: '#5a4410', 900: '#3a2c0c', 950: '#221a08' };
@@ -81,7 +81,7 @@ const NC_NAMED: Array<[string[], Record<number, string>]> = [
   [['amber', 'yellow', 'orange'], NC_YELLOW]
 ];
 
-/** Color de la ficha Night City: celeste para lo activo, amarillo para avisos, vino y rosado para fondos y letra. */
+/** Color de la versión Night City: celeste para lo activo, amarillo para avisos, vino y rosado para fondos y letra. */
 export function nightCityFor(hex: string, kind: Kind): string {
   if (hex === 'dc2626') return kind === 'bg' ? NC_CYAN[400] : kind === 'text' ? '#ff7d73' : '#ff5d52';
   if (hex === 'b91c1c') return NC_CYAN[200];

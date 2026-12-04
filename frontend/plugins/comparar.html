@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antes y después</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100dvh; display: flex; flex-direction: column; background: #111; color: #eee; font: 16px/1.3 system-ui, sans-serif; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 12px; }
+  select { min-height: 40px; padding: 0 8px; font: inherit; color: #eee; background: #222; border: 1px solid #666; }
+  p { margin: 0; color: #bbb; }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 8px 8px; }
+  section { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  h2 { margin: 0; padding: 4px 0; font-size: 16px; }
+  .box { position: relative; flex: 1; min-height: 0; overflow: hidden; border: 1px solid #555; }
+  iframe { position: absolute; top: 0; border: 0; transform-origin: 0 0; }
+  @media (max-width: 700px) { main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <label>Sección <select id="tab"></select></label>
+  <label>Tamaño <select id="size"><option value="1280">Computadora</option><option value="390">Celular</option></select></label>
+  <p>Es una prueba: lo que toques acá no se guarda.</p>
+</header>
+<main>
+  <section><h2>Antes (clásica)</h2><div class="box"><iframe title="Antes" src="/?estilo=classic"></iframe></div></section>
+  <section><h2>Después (Night City)</h2><div class="box"><iframe title="Después" src="/?estilo=nightcity"></iframe></div></section>
+</main>
+<script>
+  const TABS = { combat: 'Combate', sheet: 'Ficha', cyberware: 'Cyber', netroles: 'Net y rol', compendium: 'Tienda', mesa: 'Mesa', creator: 'Crear personaje', packs: 'Paquetes de datos', docs: 'Novedades', gmmode: 'Modo GM', gm: 'Fixer Deck', gmtables: 'Tablas del GM', oneshot: 'Red Chrome Cargo' };
+  const tab = document.getElementById('tab');
+  const size = document.getElementById('size');
+  const frames = [...document.querySelectorAll('iframe')];
+  for (const [id, label] of Object.entries(TABS)) tab.add(new Option(label, id));
+  const go = () => frames.forEach((f) => { const w = f.contentWindow; w.dispatchEvent(new w.CustomEvent('cpr:go-tab', { detail: tab.value })); w.scrollTo(0, 0); });
+  // Cada panel se dibuja al ancho elegido y se achica hasta entrar.
+  const fit = () => frames.forEach((f) => {
+    const { clientWidth: w, clientHeight: h } = f.parentElement;
+    const scale = Math.min(1, w / size.value);
+    f.style.width = size.value + 'px';
+    f.style.height = h / scale + 'px';
+    f.style.left = (w - size.value * scale) / 2 + 'px';
+    f.style.transform = `scale(${scale})`;
+  });
+  // /comparar#cyberware abre esa sección.
+  if (TABS[location.hash.slice(1)]) tab.value = location.hash.slice(1);
+  tab.onchange = () => { history.replaceState(null, '', '#' + tab.value); go(); };
+  size.onchange = fit;
+  new ResizeObserver(fit).observe(document.querySelector('main'));
+  // Bajar en un panel baja el otro en la misma proporción.
+  let lead = null, timer;
+  const max = (w) => w.document.documentElement.scrollHeight - w.innerHeight;
+  frames.forEach((f, i) => f.addEventListener('load', () => {
+    setTimeout(go, 500);
+    f.contentWindow.addEventListener('scroll', () => {
+      if (lead !== null && lead !== i) return;
+      lead = i; clearTimeout(timer); timer = setTimeout(() => { lead = null; }, 150);
+      const a = f.contentWindow, b = frames[1 - i].contentWindow;
+      if (max(a) > 0) b.scrollTo(0, a.scrollY / max(a) * max(b));
+    });
+  }));
+</script>
+</body>
+</html>

@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useCharacterStore } from '../../store/useCharacterStore';
 import { FocusPanel } from '../sheet/FocusPanel';
 import { StreetLabView, type SheetPanel } from '../sheet/StreetLabView';
 import { NightCityCharacter } from './NightCityCharacter';
 import { NightCityInventory } from './NightCityInventory';
-import './nightcity.css';
 
 type Tab = 'character' | 'items' | 'header' | Exclude<SheetPanel, 'inventory'>;
 
@@ -21,11 +20,6 @@ const TABS: Array<[Tab, string]> = [
 export function NightCitySheet() {
   const char = useCharacterStore((s) => s.getActiveCharacter());
   const [tab, setTab] = useState<Tab>('character');
-  // Los carteles se dibujan fuera de la ficha, al final de la página: esta marca les da los mismos colores.
-  useEffect(() => {
-    document.body.dataset.nc = '1';
-    return () => { delete document.body.dataset.nc; };
-  }, []);
   if (!char) return null;
   return (
     <div className="nc">

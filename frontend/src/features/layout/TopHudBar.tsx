@@ -6,6 +6,7 @@ import { useActiveTable, chooseEra, chooseFlashOfLuck } from '../../sync/tableSy
 import { calculateMaxHp, calculateSeriouslyWoundedThreshold, getEffectiveBody } from '../../engine/characterEngine';
 import { Brain, Coins, Heart, Settings, Shield, Skull, Sparkles, type LucideIcon } from 'lucide-react';
 import { Popover } from '../../components/Popover';
+import { useUiLayoutStore } from '../../store/uiLayoutStore';
 import type { AppThemeId } from '../../types/cyberpunk';
 
 interface TopHudBarProps {
@@ -31,6 +32,8 @@ export const TopHudBar: React.FC<TopHudBarProps> = ({ onOpenStreetLab, children 
   const eraTitle = eraLocked ? `La era la fija el GM de "${activeTable!.name}"` : activeTable ? `Cambia la era de toda la mesa "${activeTable.name}"` : undefined;
   const appTheme = useCharacterStore((state) => state.appTheme);
   const setAppTheme = useCharacterStore((state) => state.setAppTheme);
+
+  const nightCity = useUiLayoutStore((state) => state.sheetStyle) === 'nightcity';
 
   const activeChar = getActiveCharacter();
   const maxHp = calculateMaxHp(activeChar ? getEffectiveBody(activeChar) : 6, activeChar?.stats?.WILL ?? 6);
@@ -64,6 +67,8 @@ export const TopHudBar: React.FC<TopHudBarProps> = ({ onOpenStreetLab, children 
     { icon: Brain, iconColor: '#a855f7', color: '#c084fc', label: 'HUM', title: 'Humanidad actual', value: `${activeChar?.currentHumanity ?? 0}` },
     { icon: Coins, iconColor: '#10b981', color: '#10b981', label: '€$', title: 'Eurodólares disponibles', value: (activeChar?.eurodollars ?? 0).toLocaleString('es-AR') }
   ];
+  // En Night City, rojo para HP, celeste para lo propio y amarillo para suerte y plata. [Claude Code · 2026-12-04]
+  if (nightCity) stats.forEach((s, i) => { s.iconColor = ['#ff5d52', '#5ef6ff', '#ffd34d', '#5ef6ff', '#ffd34d'][i]; s.color = ['#ffe3df', '#5ef6ff', '#ffd34d', '#5ef6ff', '#ffd34d'][i]; });
   const themes: Array<{ id: AppThemeId; label: string; color: string }> = [
     { id: 'edgerunners_2077', label: 'CEMK', color: '#f5e400' },
     { id: 'neo_red', label: 'Neo-Red', color: '#dc2626' },
