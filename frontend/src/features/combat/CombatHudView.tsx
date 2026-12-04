@@ -7,6 +7,7 @@ import { summarizeInjuryPenalties } from '../../engine/injuryPenalties';
 import { nicknameKey } from '../../engine/itemNames';
 import { closeModule, isVisible, loadLayout, movePinned, pressModule, saveLayout, toggleHidden, togglePin, DEFAULT_HUD_LAYOUT, type HudLayout, type HudModuleId } from './hudModules';
 import { ModuleIcon } from './moduleIcons';
+import { RoleModule } from '../roles/RoleModule';
 import { ModuleList, type ModuleValue } from './ModuleList';
 import { useCombatStore } from '../../store/useCombatStore';
 import { useEncounterStore } from '../../store/encounterStore';
@@ -31,7 +32,6 @@ import {
   getBaseDeathSavePenalty,
   AMMO_TYPE_CATALOG,
   normalizeLoadedAmmoType,
-  isValidSoloAllocation,
   naturalHealingPerDay,
   speedhealAmount
 } from '../../engine/characterEngine';
@@ -62,8 +62,6 @@ import { applyEnhancementToDamage, enhancementAttackNote, enhancementForWeapon, 
 import { MedtechTreatmentPanel } from '../netroles/MedtechTreatmentPanel';
 import { LastRollBar } from './LastRollBar';
 import { BackupCard } from './BackupCard';
-import { LawmanPanel } from '../roles/LawmanPanel';
-import { useGmModeStore } from '../../store/gmModeStore';
 import { canSeeGmOnly, useGmAccess } from '../../store/gmAccess';
 import type { WeaponItem, RollEntry, InventoryItem, AimedShotTarget, TechWeaponUpgradeType } from '../../types/cyberpunk';
 import coreData from '../../data/core-rules.cprpack.json';
@@ -743,7 +741,6 @@ export const CombatHudView: React.FC = () => {
   const trainMartialArtWithIp = useCharacterStore((state) => state.trainMartialArtWithIp);
   const buyAndEquipMartialArtChip = useCharacterStore((state) => state.buyAndEquipMartialArtChip);
   const toggleEquipMartialArtChip = useCharacterStore((state) => state.toggleEquipMartialArtChip);
-  const updateSoloAllocation = useCharacterStore((state) => state.updateSoloAllocation);
   const convertWeaponRebuild2077 = useCharacterStore((state) => state.convertWeaponRebuild2077);
   const toggleEmpDisableCyberware = useCharacterStore((state) => state.toggleEmpDisableCyberware);
   const clearAllEmpDisabledCyberware = useCharacterStore((state) => state.clearAllEmpDisabledCyberware);
@@ -778,7 +775,6 @@ export const CombatHudView: React.FC = () => {
   const clearRollHistory = useCombatStore((state) => state.clearRollHistory);
   // v4.9.2 [Claude Code · 2026-10-22]: Round, era y NET Actions (plan 10).
   const era = useCombatStore((state) => state.era);
-  const gmFreeEditHud = useGmModeStore((state) => state.gmFreeEdit);
   const round = useCombatStore((state) => state.round);
   const firstDamageTakenThisRound = useCombatStore((state) => state.firstDamageTakenThisRound);
   const firstHitLandedThisRound = useCombatStore((state) => state.firstHitLandedThisRound);
@@ -2109,26 +2105,6 @@ export const CombatHudView: React.FC = () => {
   };
 
   // Solo: Update field
-  const handleUpdateSoloField = (field: string, delta: number | boolean) => {
-    const current = activeChar?.soloAllocation || {
-      fumbleRecovery: false,
-      damageDeflection: 0,
-      initiativeReaction: 0,
-      precisionAttack: 0,
-      spotWeakness: 0,
-      threatDetection: 0
-    };
-    const updated = { ...current };
-    if (typeof delta === 'boolean') {
-      (updated as any)[field] = delta;
-    } else {
-      (updated as any)[field] = Math.max(0, ((updated as any)[field] || 0) + delta);
-    }
-    // Core p. 146: el total gastado no puede superar el rango de Combat Awareness.
-    if (!isValidSoloAllocation(updated, activeChar?.roleRank || 0)) return;
-    updateSoloAllocation(updated);
-  };
-
   // CEMK Canonical 4-Step Quickhacking Flow
   // Paso 1: Jack In (1 NET Action) vs Target WILL
   const handleJackInRoll = () => {
@@ -7037,187 +7013,8 @@ export const CombatHudView: React.FC = () => {
             key="roleAbility"
             {...cardProps('roleAbility')}
             title="Rol"
-            headerRight={
-              <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                <span className="text-[10px] font-mono-code text-[#38bdf8] bg-[#38bdf8]/10 px-2 py-0.5 rounded border border-[#38bdf8]/30">
-                  {activeChar?.role?.toUpperCase() || 'SOLO'} R{activeChar?.roleRank || 4}
-                </span>
-              </div>
-            }
           >
-            <div className="space-y-4">
-              {/* SUBSECCIÓN 1: SOLO COMBAT AWARENESS */}
-              <div className="bg-[#0e1017] p-3 rounded border border-[#22283a] space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#1c2233]">
-                  <div className="flex items-center gap-2">
-                    <Crosshair className="w-4 h-4 text-[#dc2626]" />
-                    <span className="font-tech text-xs font-bold text-white uppercase">
-                      SOLO // COMBAT AWARENESS (Puntos de Rol: {activeChar?.roleRank || 4})
-                    </span>
-                  </div>
-                  {activeChar?.soloAllocation?.precisionAttack ? (
-                    <span className="text-[10px] font-mono-code bg-[#10b981]/20 text-[#10b981] px-2 py-0.5 rounded border border-[#10b981]/40 font-bold animate-pulse">
-                      ¡Precision Attack Activo: +{activeChar.soloAllocation.precisionAttack} a Ataques!
-                    </span>
-                  ) : null}
-                </div>
-
-                {/* Controles de puntos de Solo */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono-code">
-                  {/* Precision Attack */}
-                  <div className="bg-[#141622] p-2 rounded border border-[#22283c] flex items-center justify-between">
-                    <div>
-                      <div className="text-white font-bold">Precision Attack (+1 Atk)</div>
-                      <div className="text-[9px] text-[#64748b]">Cuesta 3 pts por +1</div>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => handleUpdateSoloField('precisionAttack', -1)}
-                        className="w-5 h-5 flex items-center justify-center bg-[#1f2434] hover:bg-[#dc2626] text-white rounded font-bold"
-                      >
-                        -
-                      </button>
-                      <span className="font-bold text-[#10b981] w-4 text-center">
-                        {activeChar?.soloAllocation?.precisionAttack || 0}
-                      </span>
-                      <button
-                        onClick={() => handleUpdateSoloField('precisionAttack', 1)}
-                        className="w-5 h-5 flex items-center justify-center bg-[#1f2434] hover:bg-[#10b981] text-white rounded font-bold"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Spot Weakness */}
-                  <div className="bg-[#141622] p-2 rounded border border-[#22283c] flex items-center justify-between">
-                    <div>
-                      <div className="text-white font-bold">Spot Weakness (+1 Dmg)</div>
-                      <div className="text-[9px] text-[#64748b]">Cuesta 1 pt por +1</div>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => handleUpdateSoloField('spotWeakness', -1)}
-                        className="w-5 h-5 flex items-center justify-center bg-[#1f2434] hover:bg-[#dc2626] text-white rounded font-bold"
-                      >
-                        -
-                      </button>
-                      <span className="font-bold text-[#10b981] w-4 text-center">
-                        {activeChar?.soloAllocation?.spotWeakness || 0}
-                      </span>
-                      <button
-                        onClick={() => handleUpdateSoloField('spotWeakness', 1)}
-                        className="w-5 h-5 flex items-center justify-center bg-[#1f2434] hover:bg-[#10b981] text-white rounded font-bold"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Damage Deflection */}
-                  <div className="bg-[#141622] p-2 rounded border border-[#22283c] flex items-center justify-between">
-                    <div>
-                      <div className="text-white font-bold">Damage Deflection (-1 Dmg)</div>
-                      <div className="text-[9px] text-[#64748b]">Cuesta 2 pts por -1</div>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => handleUpdateSoloField('damageDeflection', -1)}
-                        className="w-5 h-5 flex items-center justify-center bg-[#1f2434] hover:bg-[#dc2626] text-white rounded font-bold"
-                      >
-                        -
-                      </button>
-                      <span className="font-bold text-[#10b981] w-4 text-center">
-                        {activeChar?.soloAllocation?.damageDeflection || 0}
-                      </span>
-                      <button
-                        onClick={() => handleUpdateSoloField('damageDeflection', 1)}
-                        className="w-5 h-5 flex items-center justify-center bg-[#1f2434] hover:bg-[#10b981] text-white rounded font-bold"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Initiative Reaction */}
-                  <div className="bg-[#141622] p-2 rounded border border-[#22283c] flex items-center justify-between">
-                    <div>
-                      <div className="text-white font-bold">Initiative Reaction (+1 Init)</div>
-                      <div className="text-[9px] text-[#64748b]">Cuesta 1 pt por +1</div>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => handleUpdateSoloField('initiativeReaction', -1)}
-                        className="w-5 h-5 flex items-center justify-center bg-[#1f2434] hover:bg-[#dc2626] text-white rounded font-bold"
-                      >
-                        -
-                      </button>
-                      <span className="font-bold text-[#10b981] w-4 text-center">
-                        {activeChar?.soloAllocation?.initiativeReaction || 0}
-                      </span>
-                      <button
-                        onClick={() => handleUpdateSoloField('initiativeReaction', 1)}
-                        className="w-5 h-5 flex items-center justify-center bg-[#1f2434] hover:bg-[#10b981] text-white rounded font-bold"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Threat Detection */}
-                  <div className="bg-[#141622] p-2 rounded border border-[#22283c] flex items-center justify-between">
-                    <div>
-                      <div className="text-white font-bold">Threat Detection (+1 Perc)</div>
-                      <div className="text-[9px] text-[#64748b]">Cuesta 1 pt por +1</div>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => handleUpdateSoloField('threatDetection', -1)}
-                        className="w-5 h-5 flex items-center justify-center bg-[#1f2434] hover:bg-[#dc2626] text-white rounded font-bold"
-                      >
-                        -
-                      </button>
-                      <span className="font-bold text-[#10b981] w-4 text-center">
-                        {activeChar?.soloAllocation?.threatDetection || 0}
-                      </span>
-                      <button
-                        onClick={() => handleUpdateSoloField('threatDetection', 1)}
-                        className="w-5 h-5 flex items-center justify-center bg-[#1f2434] hover:bg-[#10b981] text-white rounded font-bold"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Fumble Recovery */}
-                  <div className="bg-[#141622] p-2 rounded border border-[#22283c] flex items-center justify-between">
-                    <div>
-                      <div className="text-white font-bold">Fumble Recovery (Ignora Pifia)</div>
-                      <div className="text-[9px] text-[#64748b]">Cuesta 4 pts (Core p. 146)</div>
-                    </div>
-                    <button
-                      onClick={() => handleUpdateSoloField('fumbleRecovery', !activeChar?.soloAllocation?.fumbleRecovery)}
-                      className={`px-2 py-0.5 rounded font-bold ${
-                        activeChar?.soloAllocation?.fumbleRecovery
-                          ? 'bg-[#10b981] text-black'
-                          : 'bg-[#1f2434] text-[#94a3b8]'
-                      }`}
-                    >
-                      {activeChar?.soloAllocation?.fumbleRecovery ? 'ACTIVO' : 'INACTIVO'}
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {(activeChar?.role === 'Lawman' || gmFreeEditHud) && (
-                <details className="bg-[#0e1017] p-3 rounded border border-[#22283a]">
-                  <summary className="cursor-pointer font-tech text-xs font-bold text-white uppercase">Backup (Lawman)</summary>
-                  <div className="mt-2">
-                    <LawmanPanel />
-                  </div>
-                </details>
-              )}
-            </div>
+            <RoleModule />
           </HudCard>
         );
 
