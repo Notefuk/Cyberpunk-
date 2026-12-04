@@ -1775,9 +1775,9 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                       }`}
                     >
                       {/* Header */}
-                      <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
-                        <CyberwareIcon item={cyber} className="w-11 h-11" />
-                        <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 min-h-[26px]">
+                        <CyberwareIcon item={cyber} className="w-12 h-12" />
+                        <div className="min-w-[140px] flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={cyber.name}>
                               {cyber.name}
@@ -1789,7 +1789,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-1 shrink-0">
+                        <div className="flex items-center gap-1 shrink-0 ml-auto">
                         <button
                           onClick={(e) => {
                             e.stopPropagation();

@@ -80,14 +80,52 @@ const GAME_ICONS: Record<string, string> = {
   'memory-chip-cyber': 'MemoryBoost',
   'reflex-co-processor': 'ReflexRecorder',
   'pain-editor': 'PainReductor',
-  'grafted-muscle-bone-lace': 'DenseMarrow',
-  'cw-cemk-grafted-muscle': 'DenseMarrow',
+  'grafted-muscle-bone-lace': 'BoneMarrowCells',
+  'cw-cemk-grafted-muscle': 'BoneMarrowCells',
   'subdermal-armor': 'BoringPlating',
   'skin-weave': 'NanoTechPlates',
   'ir5-fbc-chameleon-coating': 'OpticalCamo',
   'jump-booster': 'BoostedTendons',
   'ir5-sycust-cyberspine': 'Endoskeleton',
-  'trauma-nanomatrix': 'SuddenAid'
+  'trauma-nanomatrix': 'SuddenAid',
+  // Parecidos: en 2077 no hay una pieza igual.
+  'neuralware-processor': 'MechatronicCore',
+  'cw-cemk-neuroport': 'SubdermalCoProcessor',
+  'chipware-socket': 'RamUpgrade',
+  'budget-chipware-socket': 'TimeBank',
+  'interface-plugs': 'DischargeConnector',
+  'tactile-boost': 'NeoFiber',
+  'explicit-memory-stimulator': 'NeuroMatrix',
+  'cw-cemk-cyberdeck-port': 'TetratronicRippler',
+  'integrated-cyberdeck-upgrade': 'BiotechSigma',
+  'low-light-infrared-uv': 'KiroshiOpticsWallhack',
+  teleoptics: 'KiroshiOpticsPiercing',
+  'image-enhance': 'VisualCortexSupport',
+  'kiroshi-monovision': 'Iconic-KiroshiOpticsBare',
+  'enhanced-antibodies': 'ViralVenom',
+  'toxin-binders': 'BloodDepleter',
+  'bodyweight-autoinjector': 'TyrosineInjector',
+  'heuristic-health-monitor': 'DetectorRush',
+  racerbracer: 'ShockAbsorber',
+  'independent-air-supply': 'BloodPump',
+  'light-tattoo': 'YakuzaTattoo',
+  'cw-cemk-fashion-upgrades': 'CasiusTattoo',
+  'emp-threading': 'ElectroshockMechanism',
+  cyberarm: 'BionicJoints',
+  cyberleg: 'ReinforcedMuscles',
+  'grip-foot': 'CatPaws',
+  'wyzard-technologies-romanova-cyberlegs': 'JenkinsTendons',
+  'ir5-rocklin-augmentics-skydrivers': 'IconicJenkinsTendons',
+  'extra-jointed-cyberlimb': 'AgileJoints',
+  'reinforced-cyberlimb-upgrade': 'TitaniumInfusedBones',
+  'linear-frame-sigma': 'CompilingSkeleton',
+  'linear-frame-beta': 'RapidMuscleNurish',
+  'linear-frame-fuma-kotaro': 'T1000',
+  'sycust-fleshweave': 'PainDistributor',
+  'hardened-shielding': 'WeirdTankyPlating',
+  'borgware-hardened-shielding': 'PlatingGlitch',
+  'internal-body-cyberware-hardened-shielding': 'CogitoFrame',
+  'ir5-quick-change-faceplate-mount': 'MaskCW'
 };
 /** Los que no se pudieron leer: no se vuelven a pedir. */
 const missing = new Set<string>();
@@ -110,7 +148,7 @@ export function CyberwareIcon({ item, className = 'w-10 h-10', bare }: { item: C
       style={bare ? { color } : { color, background: `${color}24`, borderColor: `${color}59` }}
     >
       {game && !missing.has(game)
-        ? <img src={`/local-cyberware-icons/${game}.png`} alt="" className="w-full h-full object-contain" onError={() => { missing.add(game); setFailed(game); }} />
+        ? <img src={`/local-cyberware-icons/${game}.png`} alt="" className="w-full h-full p-0.5 object-contain brightness-150 contrast-110" onError={() => { missing.add(game); setFailed(game); }} />
         : <Icon className="w-[62%] h-[62%]" />}
     </span>
   );
