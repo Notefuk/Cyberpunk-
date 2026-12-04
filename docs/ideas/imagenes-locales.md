@@ -57,6 +57,7 @@ Varias comparten imagen: 13 lanzacohetes usan el GunMart Engage y 10 entradas de
 - **Armaduras (13):** las 10 del Core usan ropa de Black Chrome, Gearmas o REDmas del mismo tipo; además, Scavenged Armor, Hybrid Metalgear y Heavy Metalgear.
 - **Cyberdecks y hardware:** cyberdecks y quickhacks de 2077.
 - **Apps del Agent (13):** todas usan el mismo teléfono.
+- **Techtool:** dibujo nuestro (`DIB-techtool.png`, con su fuente `DIB-techtool.html` en la misma carpeta), según la descripción de Core p.355. La navaja de 2077 no servía: es una multiherramienta. [Claude Code · 2026-12-04]
 - **Lo demás:** objetos de 2077 (botiquín, esposas, bengala, spray) o piezas de Black Chrome.
 
 ### Equipo sin imagen (59)

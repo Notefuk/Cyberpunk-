@@ -3,7 +3,7 @@ import { LocalImage } from '../../components/LocalImage';
 import coreRulesPack from '../../data/core-rules.cprpack.json';
 
 // Imagen de cada armadura y pieza de equipo, solo con el servidor local (ver LocalImage). `RED-` sale de los libros, `CK-` de los íconos de
-// ciberware, `WP-` de las armas, `WK-` de la wiki y el resto de los objetos de Cyberpunk 2077. Cuáles faltan: docs/ideas/imagenes-locales.md.
+// ciberware, `WP-` de las armas, `WK-` de la wiki, `DIB-` es dibujo nuestro y el resto de los objetos de Cyberpunk 2077. Cuáles faltan: docs/ideas/imagenes-locales.md.
 // [Claude Code · 2026-12-04]
 
 /** Dibujo de esa misma pieza. */
@@ -122,7 +122,7 @@ const SIMILAR: Record<string, string> = {
   'personal-carepak': 'GenericCorporationJunkItem3',
   'road-flare': 'GenericJunkItem7',
   'scrambler-descrambler-gear': 'SixthStreetJunkItem2',
-  techtool: 'MilitechJunkItem2',
+  techtool: 'DIB-techtool',
   'tent-camping-equipment': 'RED-everest-venturewear-one-touch-habitat',
   'vial-of-biotoxin': 'NomadsJunkItem1',
   'vial-of-poison': 'NomadsJunkItem1',
