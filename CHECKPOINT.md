@@ -9,7 +9,7 @@
 
 **Mudanza a D** [Claude Code · 2026-12-03]: la carpeta de PDFs pasó de `C:\Users\TeseoHeracles\Documents\` a `D:\Documentos\CP RED TEST ANTIGRAVITY\`. Están los 79 PDFs de `docs/BIBLIOTECA.md`. El repo sigue en `C:\Users\TeseoHeracles\cpr-omni-deck`. Rutas corregidas en scripts, skills y docs (en `main`, PR #106, 9aa7922); los planes aprobados no se tocan y conservan la ruta vieja.
 
-**Última actualización**: [Claude Code · 2026-12-04] Giuliano eligió la versión Night City: queda por defecto en toda la app. Guardado en commits, sin pushear.
+**Última actualización**: [Claude Code · 2026-12-04] Night City es la versión por defecto y `claude/retoque-visual` está en GitHub, con OK de Giuliano. Sin PR ni publicación.
 
 **Versión de la app**: v5.48.0 en `main` (9aa7922 suma solo docs), en la beta (gh-pages ad676e3) y en Firebase prod. El retoque visual todavía no tiene versión.
 
@@ -17,8 +17,9 @@
 
 ## Traspaso
 - Cierra: [Claude Code · 2026-12-04]
-- Rama y último commit: `claude/retoque-visual`, encima de e33054c (pusheada: no — falta OK). Son 19 commits más este cierre sobre `main`; el primero (1c5eee1) es el de `claude/idea-vista-simple`, que tampoco está pusheada.
-- A medias: nada. tsc, 859 tests y build pasan en e33054c; este cierre solo toca este archivo.
+- Rama: `claude/retoque-visual`, pusheada el 2026-12-04 con OK de Giuliano (ese OK fue por ese push). Incluye el commit de `claude/idea-vista-simple` (1c5eee1).
+- Visual anterior: etiqueta `visual-anterior-v5.48.0` (9aa7922, lo que hay en `main` y publicado). Para volver a verla: `git switch -c <rama> visual-anterior-v5.48.0`. El botón "Clásica" de la app es el retoque previo a Night City, no esa versión.
+- A medias: nada. tsc, 859 tests, `build` y `build:beta` pasan. En el build: las 13 secciones en las dos versiones sin errores ni desborde, ataque con daño y balas, y Humanidad que queda guardada al recargar.
 - Siguiente paso exacto: preguntarle a Giuliano si dibujo las 8 piezas de equipo del Core sin imagen (Computer, Flashlight, Rope, Smart Glasses, Grapple Gun, Lock Picking Set, Audio Recorder, Ear Protectors), como la Techtool. Cómo se hizo: un SVG dentro de `gear-images/DIB-techtool.html`, captura con Edge oculto y fondo transparente, PNG recortado a 320 px con prefijo `DIB-`, y su línea en `SIMILAR` de `GearImage.tsx`.
 - Las imágenes viven solo en D (`cyberware-icons-2077`, `weapon-images`, `gear-images`, dentro de `D:/Documentos/CP RED TEST ANTIGRAVITY`): no están en git, y sin esas carpetas la app se ve como la publicada.
 - Preguntas abiertas para Giuliano:
