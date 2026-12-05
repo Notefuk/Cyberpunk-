@@ -9,15 +9,15 @@
 
 **Mudanza a D** [Claude Code · 2026-12-03]: la carpeta de PDFs pasó de `C:\Users\TeseoHeracles\Documents\` a `D:\Documentos\CP RED TEST ANTIGRAVITY\`. Están los 79 PDFs de `docs/BIBLIOTECA.md`. El repo sigue en `C:\Users\TeseoHeracles\cpr-omni-deck`. Rutas corregidas en scripts, skills y docs (en `main`, PR #106, 9aa7922); los planes aprobados no se tocan y conservan la ruta vieja.
 
-**Última actualización**: [Claude Code · 2026-12-04] v5.49.0 publicada en la beta (gh-pages f641797) con OK de Giuliano. Falta prod.
+**Última actualización**: [Claude Code · 2026-12-04] la beta (gh-pages 6e8b95c) lleva el arte de 2077 y de los libros, por decisión de Giuliano. Falta prod.
 
-**Versión de la app**: v5.49.0 en `main` (8d7b8e1, PR #107) y en la beta (gh-pages f641797). En Firebase prod sigue la v5.48.0.
+**Versión de la app**: v5.49.0 en `main` (8d7b8e1, PR #107) y en la beta (gh-pages 6e8b95c, compilada desde dce582d de `claude/publicar-v5.49.0`). En Firebase prod sigue la v5.48.0.
 
 **Plan activo**: ninguno. El plan 34 (Night Market Index) está reservado y sin empezar.
 
 ## Traspaso
 - Cierra: [Claude Code · 2026-12-04]
-- Rama: `claude/publicar-v5.49.0`, desde `main`, solo con este checkpoint (pusheada: no — falta OK). `claude/retoque-visual` ya está unida (PR #107, squash); no seguir trabajando ahí.
+- Rama: `claude/publicar-v5.49.0`, desde `main`: notas de publicación y el arte en la beta, dce582d (pusheada: no — falta OK). `claude/retoque-visual` ya está unida (PR #107, squash); no seguir trabajando ahí.
 - Visual anterior: etiqueta `visual-anterior-v5.48.0` (9aa7922, lo que hay en `main` y publicado). Para volver a verla: `git switch -c <rama> visual-anterior-v5.48.0`. El botón "Clásica" de la app es el retoque previo a Night City, no esa versión.
 - A medias: nada. tsc, 859 tests, `build` y `build:beta` pasan. En el build: las 13 secciones en las dos versiones sin errores ni desborde, ataque con daño y balas, y Humanidad que queda guardada al recargar.
 - Siguiente paso exacto: preguntarle a Giuliano si dibujo las 8 piezas de equipo del Core sin imagen (Computer, Flashlight, Rope, Smart Glasses, Grapple Gun, Lock Picking Set, Audio Recorder, Ear Protectors), como la Techtool. Cómo se hizo: un SVG dentro de `gear-images/DIB-techtool.html`, captura con Edge oculto y fondo transparente, PNG recortado a 320 px con prefijo `DIB-`, y su línea en `SIMILAR` de `GearImage.tsx`.
@@ -56,6 +56,7 @@
   - Cyber: barras a los costados como las del juego (`NightCityGauge.tsx`). Humanidad a la izquierda (tope con terapia en rojo) y SP de cabeza y torso a la derecha (lo ablacionado en rojo; escala 18 SP o más). Reemplazan esos datos del renglón de arriba.
   - **Decisión de Giuliano (2026-12-04): Night City.** Es la versión por defecto (`uiLayoutStore.sheetStyle`); la clásica sigue en el botón "Versión". El build sin imágenes de 2077 se probó en Ficha, Inventario, Cyber y Tienda: usa los íconos de lucide y `HoloBody`, sin errores.
   - Beta probada en línea: las 13 secciones abren en Night City sin errores, y todos los archivos cargan.
+  - **Arte en la beta (decisión de Giuliano, 2026-12-04: "publica como lo teníamos en local, después vemos el tema")**: `plugins/localCyberwareIcons.ts` copia de D las 437 imágenes que la app usa, solo en `build:beta`; `components/localArt.ts` dice si están. No entran al repo, y `npm run build` (prod) sale con los dibujos propios. Compilar la beta en una PC sin esas carpetas la deja sin arte. Para sacarlo: publicar la beta de nuevo sin la carpeta. Esto reemplaza las notas de "solo en local" de arriba.
   - Siguiente: que Giuliano mire Mesa en la beta con su cuenta de Google (es lo único sin probar) y, con su OK, prod.
 
 ## Último trabajo terminado

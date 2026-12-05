@@ -130,7 +130,7 @@ cpr-omni-deck/
   * **Encabezado**: datos y pestañas en un renglón, con "Más" y Ajustes. Letra más grande en toda la app. CEMK es el tema de la versión Clásica si no hay otro guardado.
   * **Tienda**: 3 columnas como máximo, para que el sello del libro no tape el botón de compra.
   * Interpretaciones: la barra de SP llena son 18 SP, la armadura más pesada del catálogo del Core, y crece si se lleva más.
-  * Fuera de alcance: el arte de Cyberpunk 2077 y de los libros se ve solo con el servidor de desarrollo, desde una carpeta fuera del repo. Publicada, la app usa íconos dibujados y la silueta `HoloBody`. La distribución de Ficha y Cyber se inspira en el módulo Night City UI de Foundry; no se copió su código.
+  * Fuera de alcance: el arte de Cyberpunk 2077 y de los libros no está en el repo. Se ve con el servidor de desarrollo y, por decisión de Giuliano, en la beta, que lo copia al compilar. El build de prod usa íconos dibujados y la silueta `HoloBody`. La distribución de Ficha y Cyber se inspira en el módulo Night City UI de Foundry; no se copió su código.
   * Visual anterior: etiqueta de git `visual-anterior-v5.48.0`.
 * **Files Modified**:
   * Nuevos: `frontend/src/features/nightcity/`, `frontend/plugins/` (`themeColors.ts`, `localCyberwareIcons.ts`, `comparar.ts`, `comparar.html`), `frontend/src/store/uiLayoutStore.ts`, `frontend/src/data/roleHelp.ts`, `components/` (`HelpTip`, `Popover`, `LocalImage`), `features/combat/` (`hudModules.ts`, `ModuleList`, `moduleIcons`, `LastRollBar`, `WeaponImage`), `features/cyberware/CyberwareIcon.tsx`, `features/compendium/GearImage.tsx`, `features/roles/RoleModule.tsx`, `features/sheet/` (`WeaponSkillGuide`, `sheetStats.ts`).
