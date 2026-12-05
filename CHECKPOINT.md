@@ -9,9 +9,9 @@
 
 **Mudanza a D** [Claude Code · 2026-12-03]: la carpeta de PDFs pasó de `C:\Users\TeseoHeracles\Documents\` a `D:\Documentos\CP RED TEST ANTIGRAVITY\`. Están los 79 PDFs de `docs/BIBLIOTECA.md`. El repo sigue en `C:\Users\TeseoHeracles\cpr-omni-deck`. Rutas corregidas en scripts, skills y docs (en `main`, PR #106, 9aa7922); los planes aprobados no se tocan y conservan la ruta vieja.
 
-**Última actualización**: [Claude Code · 2026-12-04] la beta (gh-pages 6e8b95c) lleva el arte de 2077 y de los libros, por decisión de Giuliano. Falta prod.
+**Última actualización**: [Claude Code · 2026-12-04] la beta (gh-pages 01e8e47) se ve igual que la local: con el arte y con los colores transparentes corregidos. Falta prod.
 
-**Versión de la app**: v5.49.0 en `main` (8d7b8e1, PR #107) y en la beta (gh-pages 6e8b95c, compilada desde dce582d de `claude/publicar-v5.49.0`). En Firebase prod sigue la v5.48.0.
+**Versión de la app**: v5.49.0 en `main` (8d7b8e1, PR #107) y en la beta (gh-pages 01e8e47, compilada desde 0517c6f de `claude/publicar-v5.49.0`). En Firebase prod sigue la v5.48.0.
 
 **Plan activo**: ninguno. El plan 34 (Night Market Index) está reservado y sin empezar.
 
@@ -57,6 +57,7 @@
   - **Decisión de Giuliano (2026-12-04): Night City.** Es la versión por defecto (`uiLayoutStore.sheetStyle`); la clásica sigue en el botón "Versión". El build sin imágenes de 2077 se probó en Ficha, Inventario, Cyber y Tienda: usa los íconos de lucide y `HoloBody`, sin errores.
   - Beta probada en línea: las 13 secciones abren en Night City sin errores, y todos los archivos cargan.
   - **Arte en la beta (decisión de Giuliano, 2026-12-04: "publica como lo teníamos en local, después vemos el tema")**: `plugins/localCyberwareIcons.ts` copia de D las 437 imágenes que la app usa, solo en `build:beta`; `components/localArt.ts` dice si están. No entran al repo, y `npm run build` (prod) sale con los dibujos propios. Compilar la beta en una PC sin esas carpetas la deja sin arte. Para sacarlo: publicar la beta de nuevo sin la carpeta. Esto reemplaza las notas de "solo en local" de arriba.
+  - **Beta comparada con la local**: 21 pantallas (12 secciones y las 9 pestañas de Ficha) a 1280 y 390 px, con los mismos textos, controles, imágenes, tamaños y colores. Apareció y se corrigió un error que está en `main` (8d7b8e1): al compilar, los colores con transparencia salían como `oklab` y `themeColors.ts` no los traducía (0517c6f, con test; 860 tests). No publicar prod sin ese commit.
   - Siguiente: que Giuliano mire Mesa en la beta con su cuenta de Google (es lo único sin probar) y, con su OK, prod.
 
 ## Último trabajo terminado
