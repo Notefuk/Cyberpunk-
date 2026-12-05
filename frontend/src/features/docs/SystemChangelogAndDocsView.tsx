@@ -26,6 +26,22 @@ import {
 
 export const LOCAL_CHANGELOG_EXTENSIONS: VersionChangelogEntry[] = [
   {
+    version: 'v5.49.1',
+    date: '2026-12-04',
+    author: 'Claude Code',
+    phase: 'Codex',
+    category: 'Interfaz',
+    title: 'Imágenes de armas, equipo y ciberware',
+    summary: 'La Tienda, la Ficha, Combate y Cyber muestran imágenes de las armas, las armaduras, el equipo y el ciberware. Cuando el libro no dibuja una pieza, se usa una parecida y lo dice al pasar el mouse por encima. Las que no tienen imagen siguen con su ícono. También se corrigen algunos bordes y fondos que tenían los colores del estilo anterior.',
+    highlights: [
+      'Imagen en 221 de las 245 armas, en las 32 armaduras, en 161 piezas de equipo y en 185 de ciberware.',
+      'Cyber con el cuerpo en rojo, e íconos nuevos para cada STAT.',
+      'Los bordes y fondos transparentes ya usan los colores Night City.'
+    ],
+    filesTouched: ['frontend/plugins/localCyberwareIcons.ts', 'frontend/plugins/themeColors.ts', 'frontend/src/components/localArt.ts'],
+    metricsBadge: 'v5.49.1 • Imágenes'
+  },
+  {
     version: 'v5.49.0',
     date: '2026-12-04',
     author: 'Claude Code',
@@ -2200,6 +2216,7 @@ export function SystemChangelogAndDocsView() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPhaseFilter, setSelectedPhaseFilter] = useState<string>('Todas');
   const [expandedVersions, setExpandedVersions] = useState<Record<string, boolean>>({
+    'v5.49.1': true,
     'v5.49.0': true,
     'v5.48.0': true,
     'v5.47.1': true,

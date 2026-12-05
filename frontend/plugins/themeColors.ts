@@ -101,9 +101,20 @@ export function nightCityFor(hex: string, kind: Kind): string {
 const DECL = /(^|[;{\s])((?:background|border|outline|text-decoration|caret|accent)(?:-[a-z-]+)?|color|fill|stroke|--tw-gradient-(?:from|via|to)|--tw-ring-color|--tw-shadow-color)(\s*:\s*)([^;{}]*#[0-9a-fA-F]{3,8}[^;{}]*)/g;
 const kindOf = (prop: string): Kind => (prop === 'color' || prop === 'fill' || prop === 'stroke' ? 'text' : /^(background|--tw-gradient|--tw-shadow)/.test(prop) ? 'bg' : 'line');
 
+/** Al compilar, Tailwind escribe los colores con transparencia (bg-[#38bdf8]/40) como oklab(…). Vuelven a hex para poder traducirlos. */
+const hexFromOklab = (css: string) => css.replace(/oklab\(([\d.]+)% (-?[\d.]+(?:e-?\d+)?) (-?[\d.]+(?:e-?\d+)?)\s*\/\s*([\d.]+)(%?)\)/g, (_m, L, A, B, alpha, pct) => {
+  const [l, a, b] = [Number(L) / 100, Number(A), Number(B)];
+  const x = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const y = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const z = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const rgb = [4.0767416621 * x - 3.3077115913 * y + 0.2309699292 * z, -1.2684380046 * x + 2.6097574011 * y - 0.3413193965 * z, -0.0041960863 * x - 0.7034186147 * y + 1.707614701 * z]
+    .map((v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
+  return `#${[...rgb, Number(alpha) / (pct ? 100 : 1)].map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0')).join('')}`;
+});
+
 export function applyThemeColors(css: string): string {
   const used = new Map<string, [string, Kind]>();
-  const out = css.replace(DECL, (_m, pre: string, prop: string, colon: string, value: string) => {
+  const out = hexFromOklab(css).replace(DECL, (_m, pre: string, prop: string, colon: string, value: string) => {
     const kind = kindOf(prop);
     const next = value.replace(/#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g, (full, raw: string) => {
       const long = (raw.length === 3 ? [...raw].map((c) => c + c).join('') : raw).toLowerCase();

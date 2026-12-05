@@ -1,6 +1,7 @@
-// Imágenes de ciberware, armas, armaduras y equipo (Cyberpunk 2077 y los libros), solo para probar en local. Son de CD Projekt y R. Talsorian: viven en D:, fuera del repo, y este
-// plugin corre únicamente con el servidor de desarrollo, así que nunca entran en un build. [Claude Code · 2026-12-03]
-import { createReadStream, existsSync } from 'node:fs';
+// Imágenes de ciberware, armas, armaduras y equipo (Cyberpunk 2077 y los libros), de CD Projekt y R. Talsorian. Viven en D:, fuera del repo.
+// El servidor de desarrollo las lee de ahí, y los builds (beta y prod) copian las que la app usa (decisión de Giuliano, 2026-12-04).
+// Si la carpeta no está en la PC, la app usa los dibujos propios. [Claude Code · 2026-12-04]
+import { createReadStream, existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Plugin } from 'vite';
 
@@ -8,9 +9,26 @@ const BASE = 'D:/Documentos/CP RED TEST ANTIGRAVITY';
 const ROUTES = { '/local-cyberware-icons': 'cyberware-icons-2077', '/local-weapon-images': 'weapon-images', '/local-gear-images': 'gear-images', '/local-night-city': 'night-city-ui-foundry/local' };
 
 export function localCyberwareIcons(): Plugin {
+  let copy = false;
   return {
     name: 'cpr-local-cyberware-icons',
-    apply: 'serve',
+    config(_config, { command }) {
+      copy = command === 'build';
+      const on = Object.values(ROUTES).every((dir) => existsSync(join(BASE, dir)));
+      if (copy && !on) console.warn(`Sin las imágenes de ${BASE}: este build sale con los dibujos propios.`);
+      copy &&= on;
+      return { define: { 'import.meta.env.VITE_LOCAL_ART': JSON.stringify(on) } };
+    },
+    generateBundle(_options, bundle) {
+      if (!copy) return;
+      const code = Object.values(bundle).map((f) => (f.type === 'chunk' ? f.code : '')).join(' ');
+      for (const [route, dir] of Object.entries(ROUTES)) {
+        for (const file of readdirSync(join(BASE, dir)).filter((f) => f.endsWith('.png'))) {
+          const name = file.slice(0, -4);
+          if (['"', "'", '`'].some((q) => code.includes(q + name + q))) this.emitFile({ type: 'asset', fileName: `${route.slice(1)}/${file}`, source: readFileSync(join(BASE, dir, file)) });
+        }
+      }
+    },
     configureServer(server) {
       for (const [route, dir] of Object.entries(ROUTES)) {
         server.middlewares.use(route, (req, res) => {

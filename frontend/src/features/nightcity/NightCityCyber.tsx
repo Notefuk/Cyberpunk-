@@ -1,6 +1,7 @@
 import { PersonStanding, Plus, Shield } from 'lucide-react';
 import type { CharacterSheet } from '../../types/cyberpunk';
 import { calculateMaxHumanity } from '../../engine/characterEngine';
+import { LOCAL_ART, localArtUrl } from '../../components/localArt';
 import { CyberwareIcon } from '../cyberware/CyberwareIcon';
 import { HoloBody } from '../cyberware/HoloBody';
 import { ZONE_CONFIGS, parseHumanityLoss, type AnatomicalZoneKey, type CyberwareItemData } from '../cyberware/ripperdocZones';
@@ -76,8 +77,8 @@ export function NightCityCyber({ char, therapyMax, effectiveEmp, installedIn, on
         />
         <div className="nc-side left">{LEFT.map(zone)}</div>
         <div className="nc-body">
-          {import.meta.env.DEV
-            ? <img src="/local-night-city/cyber-body.png" alt="" />
+          {LOCAL_ART
+            ? <img src={localArtUrl('local-night-city', 'cyber-body')} alt="" />
             : <HoloBody hoveredZone={null} selectedZone={null} installedCountByZone={count} setHoveredZone={() => {}} setSelectedZone={(z) => z && onInstall(z)} />}
         </div>
         <div className="nc-side right">{RIGHT.map(zone)}</div>
