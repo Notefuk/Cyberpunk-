@@ -119,6 +119,13 @@ cpr-omni-deck/
 
 ## 📜 Master Version Changelog
 
+### [v5.49.1] - 2026-12-04 (Las imágenes y los colores, iguales en local, beta y prod) [Claude Code · 2026-12-04]
+* **Category**: interfaz. No cambian las reglas del juego, las fichas ni las reglas de Firestore.
+* **What Changed**:
+  * Beta y prod llevan las imágenes de Cyberpunk 2077 y de los libros, por decisión de Giuliano. No están en el repo: `plugins/localCyberwareIcons.ts` copia al compilar las 437 que la app usa, desde la carpeta de PDFs. En una PC sin esas carpetas, el build avisa y sale con los dibujos propios.
+  * Corregido: en la web publicada, los bordes y fondos con transparencia no tomaban los colores del tema. Al compilar, Tailwind los escribe como `oklab(…)` y `themeColors.ts` no los traducía.
+* **Files Modified**: `frontend/plugins/localCyberwareIcons.ts`, `frontend/plugins/themeColors.ts` y su test (nuevo), `frontend/src/components/localArt.ts` (nuevo), `LocalImage.tsx`, `CyberwareIcon.tsx`, `features/nightcity/ncParts.tsx`, `features/nightcity/NightCityCyber.tsx`.
+
 ### [v5.49.0] - 2026-12-04 (Retoque visual: toda la app al estilo Night City) [Claude Code · 2026-12-04]
 * **Category**: interfaz. No cambian las reglas del juego, los datos de las fichas ni las reglas de Firestore.
 * **What Changed**:
@@ -130,7 +137,7 @@ cpr-omni-deck/
   * **Encabezado**: datos y pestañas en un renglón, con "Más" y Ajustes. Letra más grande en toda la app. CEMK es el tema de la versión Clásica si no hay otro guardado.
   * **Tienda**: 3 columnas como máximo, para que el sello del libro no tape el botón de compra.
   * Interpretaciones: la barra de SP llena son 18 SP, la armadura más pesada del catálogo del Core, y crece si se lleva más.
-  * Fuera de alcance: el arte de Cyberpunk 2077 y de los libros no está en el repo. Se ve con el servidor de desarrollo y, por decisión de Giuliano, en la beta, que lo copia al compilar. El build de prod usa íconos dibujados y la silueta `HoloBody`. La distribución de Ficha y Cyber se inspira en el módulo Night City UI de Foundry; no se copió su código.
+  * Fuera de alcance: el arte de Cyberpunk 2077 y de los libros no está en el repo. En esta versión se ve solo con el servidor de desarrollo; desde la v5.49.1, también en beta y prod. La distribución de Ficha y Cyber se inspira en el módulo Night City UI de Foundry; no se copió su código.
   * Visual anterior: etiqueta de git `visual-anterior-v5.48.0`.
 * **Files Modified**:
   * Nuevos: `frontend/src/features/nightcity/`, `frontend/plugins/` (`themeColors.ts`, `localCyberwareIcons.ts`, `comparar.ts`, `comparar.html`), `frontend/src/store/uiLayoutStore.ts`, `frontend/src/data/roleHelp.ts`, `components/` (`HelpTip`, `Popover`, `LocalImage`), `features/combat/` (`hudModules.ts`, `ModuleList`, `moduleIcons`, `LastRollBar`, `WeaponImage`), `features/cyberware/CyberwareIcon.tsx`, `features/compendium/GearImage.tsx`, `features/roles/RoleModule.tsx`, `features/sheet/` (`WeaponSkillGuide`, `sheetStats.ts`).

@@ -1,6 +1,6 @@
 /**
  * Arte de Cyberpunk 2077 y de los libros. No está en el repo: lo sirve plugins/localCyberwareIcons.ts en desarrollo y lo copia
- * al build de la beta, con OK de Giuliano. Sin esa carpeta, o en prod, la app usa los dibujos propios. [Claude Code · 2026-12-04]
+ * a los builds, con OK de Giuliano. Sin esa carpeta, la app usa los dibujos propios. [Claude Code · 2026-12-04]
  */
 export const LOCAL_ART = !!import.meta.env.VITE_LOCAL_ART;
 

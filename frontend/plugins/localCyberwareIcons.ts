@@ -1,5 +1,5 @@
 // Imágenes de ciberware, armas, armaduras y equipo (Cyberpunk 2077 y los libros), de CD Projekt y R. Talsorian. Viven en D:, fuera del repo.
-// El servidor de desarrollo las lee de ahí, y el build de la beta copia las que la app usa (decisión de Giuliano, 2026-12-04). El de prod no las lleva.
+// El servidor de desarrollo las lee de ahí, y los builds (beta y prod) copian las que la app usa (decisión de Giuliano, 2026-12-04).
 // Si la carpeta no está en la PC, la app usa los dibujos propios. [Claude Code · 2026-12-04]
 import { createReadStream, existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,10 +12,10 @@ export function localCyberwareIcons(): Plugin {
   let copy = false;
   return {
     name: 'cpr-local-cyberware-icons',
-    config(_config, { command, mode }) {
-      copy = command === 'build' && mode === 'beta';
-      const on = (command === 'serve' || copy) && Object.values(ROUTES).every((dir) => existsSync(join(BASE, dir)));
-      if (copy && !on) console.warn(`Sin las imágenes de ${BASE}: la beta sale con los dibujos propios.`);
+    config(_config, { command }) {
+      copy = command === 'build';
+      const on = Object.values(ROUTES).every((dir) => existsSync(join(BASE, dir)));
+      if (copy && !on) console.warn(`Sin las imágenes de ${BASE}: este build sale con los dibujos propios.`);
       copy &&= on;
       return { define: { 'import.meta.env.VITE_LOCAL_ART': JSON.stringify(on) } };
     },
