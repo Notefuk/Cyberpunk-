@@ -26,6 +26,22 @@ import {
 
 export const LOCAL_CHANGELOG_EXTENSIONS: VersionChangelogEntry[] = [
   {
+    version: 'v5.49.2',
+    date: '2026-12-05',
+    author: 'Claude Code',
+    phase: 'Codex',
+    category: 'Publicación',
+    title: 'Las actualizaciones se ven enseguida',
+    summary: 'Al publicar una versión nueva, la página la muestra al abrirla o recargarla, sin esperar una hora ni apretar Ctrl+F5. Si tenías la app abierta desde antes y una sección no carga, la página se recarga sola una vez.',
+    highlights: [
+      'La página ya no queda guardada en el navegador: siempre se pide la última.',
+      'Los archivos de cada versión se guardan un año, porque cambian de nombre en cada publicación.',
+      'Una pestaña vieja que pide una sección que ya no existe se recarga sola, una sola vez.'
+    ],
+    filesTouched: ['frontend/firebase.json', 'frontend/src/main.tsx'],
+    metricsBadge: 'v5.49.2 • Caché'
+  },
+  {
     version: 'v5.49.1',
     date: '2026-12-04',
     author: 'Claude Code',
@@ -2216,6 +2232,7 @@ export function SystemChangelogAndDocsView() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPhaseFilter, setSelectedPhaseFilter] = useState<string>('Todas');
   const [expandedVersions, setExpandedVersions] = useState<Record<string, boolean>>({
+    'v5.49.2': true,
     'v5.49.1': true,
     'v5.49.0': true,
     'v5.48.0': true,
