@@ -9,7 +9,7 @@
 
 **Mudanza a D** [Claude Code · 2026-12-03]: la carpeta de PDFs pasó de `C:\Users\TeseoHeracles\Documents\` a `D:\Documentos\CP RED TEST ANTIGRAVITY\`. Están los 79 PDFs de `docs/BIBLIOTECA.md`. El repo sigue en `C:\Users\TeseoHeracles\cpr-omni-deck`. Rutas corregidas en scripts, skills y docs (en `main`, PR #106, 9aa7922); los planes aprobados no se tocan y conservan la ruta vieja.
 
-**Última actualización**: [Claude Code · 2026-12-05] v5.49.2 en `main`, en la beta y en prod, con OK de Giuliano. Esta nota de cierre: commiteada en `claude/cierre-v5.49.2`, pusheada: no — falta OK.
+**Última actualización**: [Claude Code · 2026-12-05] v5.49.2 en `main`, en la beta y en prod, con OK de Giuliano. Nota de cierre en PR #111.
 
 **Versión de la app**: v5.49.2 en `main` (ecfdd95, PR #110), en la beta (gh-pages e30079f) y en Firebase prod (solo hosting; las reglas no cambiaron).
 
