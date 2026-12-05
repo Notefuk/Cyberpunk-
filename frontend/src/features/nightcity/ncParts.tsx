@@ -1,9 +1,10 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Aperture, Brain, Clover, Dumbbell, Footprints, Hand, HandHeart, Snowflake, Target, Wrench, type LucideIcon } from 'lucide-react';
+import { LOCAL_ART, localArtUrl } from '../../components/localArt';
 import type { StatKey } from '../../types/cyberpunk';
 
 // Piezas chicas de las pantallas Night City. La distribución sale del módulo "Night City UI" de Foundry; el código es nuestro.
-// Los íconos de STAT y el cuerpo son de Cyberpunk 2077: solo con el servidor local (`local-night-city`). Publicada, usa los de lucide.
+// Los íconos de STAT y el cuerpo son de Cyberpunk 2077: ver components/localArt.ts. Sin ellos, usa los de lucide.
 // [Claude Code · 2026-12-04]
 
 const STAT_ICON: Record<StatKey, [string, LucideIcon]> = {
@@ -21,8 +22,8 @@ const STAT_ICON: Record<StatKey, [string, LucideIcon]> = {
 
 export function StatIcon({ stat, className = '' }: { stat: StatKey; className?: string }) {
   const [file, Icon] = STAT_ICON[stat];
-  return import.meta.env.DEV
-    ? <span aria-hidden className={`nc-ico ${className}`} style={{ '--ico': `url(/local-night-city/${file}.png)` } as CSSProperties} />
+  return LOCAL_ART
+    ? <span aria-hidden className={`nc-ico ${className}`} style={{ '--ico': `url(${localArtUrl('local-night-city', file)})` } as CSSProperties} />
     : <Icon aria-hidden className={className} strokeWidth={1.5} />;
 }
 
