@@ -9,9 +9,9 @@
 
 **Mudanza a D** [Claude Code · 2026-12-03]: la carpeta de PDFs pasó de `C:\Users\TeseoHeracles\Documents\` a `D:\Documentos\CP RED TEST ANTIGRAVITY\`. Están los 79 PDFs de `docs/BIBLIOTECA.md`. El repo sigue en `C:\Users\TeseoHeracles\cpr-omni-deck`. Rutas corregidas en scripts, skills y docs (en `main`, PR #106, 9aa7922); los planes aprobados no se tocan y conservan la ruta vieja.
 
-**Última actualización**: [Claude Code · 2026-12-04] v5.49.0 (toda la app al estilo Night City) unida a `main` con OK de Giuliano: PR #107, 8d7b8e1. Sin publicar.
+**Última actualización**: [Claude Code · 2026-12-04] v5.49.0 publicada en la beta (gh-pages f641797) con OK de Giuliano. Falta prod.
 
-**Versión de la app**: v5.49.0 en `main` (8d7b8e1). En la beta (gh-pages ad676e3) y en Firebase prod sigue la v5.48.0.
+**Versión de la app**: v5.49.0 en `main` (8d7b8e1, PR #107) y en la beta (gh-pages f641797). En Firebase prod sigue la v5.48.0.
 
 **Plan activo**: ninguno. El plan 34 (Night Market Index) está reservado y sin empezar.
 
@@ -55,7 +55,8 @@
   - Verificado en las 13 secciones a 1280 y 390 px: mismo texto y controles que la clásica (salvo Ficha y Cyber, que son pantallas nuevas), sin desborde de página, contraste. Sin mirar: Mesa con sesión de Google iniciada y cada diálogo por separado.
   - Cyber: barras a los costados como las del juego (`NightCityGauge.tsx`). Humanidad a la izquierda (tope con terapia en rojo) y SP de cabeza y torso a la derecha (lo ablacionado en rojo; escala 18 SP o más). Reemplazan esos datos del renglón de arriba.
   - **Decisión de Giuliano (2026-12-04): Night City.** Es la versión por defecto (`uiLayoutStore.sheetStyle`); la clásica sigue en el botón "Versión". El build sin imágenes de 2077 se probó en Ficha, Inventario, Cyber y Tienda: usa los íconos de lucide y `HoloBody`, sin errores.
-  - Siguiente, con un OK cada uno: beta (`build:beta` a gh-pages) y prod. En la beta, mirar Mesa con una cuenta de Google iniciada: es lo único sin probar.
+  - Beta probada en línea: las 13 secciones abren en Night City sin errores, y todos los archivos cargan.
+  - Siguiente: que Giuliano mire Mesa en la beta con su cuenta de Google (es lo único sin probar) y, con su OK, prod.
 
 ## Último trabajo terminado
 - [Claude Code · 2026-11-25] v5.48.0, plan 35 (drones y robots de Corgo's 77, homebrew con sello): PR #104, beta y prod. Las dudas de transcripción están en `notes` y `doubts` de `corgo77.json`.
