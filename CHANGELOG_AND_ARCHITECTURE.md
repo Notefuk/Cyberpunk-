@@ -119,6 +119,14 @@ cpr-omni-deck/
 
 ## 📜 Master Version Changelog
 
+### [v5.49.2] - 2026-12-05 (Las actualizaciones se ven enseguida) [Claude Code · 2026-12-05]
+* **Category**: publicación. No cambian las reglas del juego, las fichas ni las reglas de Firestore.
+* **What Changed**:
+  * `firebase.json`: la página (`/` y los `.html`) va con `Cache-Control: no-cache`, así el navegador pregunta siempre si hay versión nueva. Los archivos de `/assets/`, que cambian de nombre en cada build, se guardan un año.
+  * `main.tsx`: si una pestaña abierta desde antes de publicar pide un módulo que ya no existe (`vite:preloadError`), la página se recarga una sola vez.
+  * El emulador de hosting no aplica `headers`: se comprueban en prod con `curl -I` después de publicar.
+* **Files Modified**: `frontend/firebase.json`, `frontend/src/main.tsx`.
+
 ### [v5.49.1] - 2026-12-04 (Las imágenes y los colores, iguales en local, beta y prod) [Claude Code · 2026-12-04]
 * **Category**: interfaz. No cambian las reglas del juego, las fichas ni las reglas de Firestore.
 * **What Changed**:

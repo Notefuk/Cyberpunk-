@@ -9,9 +9,9 @@
 
 **Mudanza a D** [Claude Code · 2026-12-03]: la carpeta de PDFs pasó de `C:\Users\TeseoHeracles\Documents\` a `D:\Documentos\CP RED TEST ANTIGRAVITY\`. Están los 79 PDFs de `docs/BIBLIOTECA.md`. El repo sigue en `C:\Users\TeseoHeracles\cpr-omni-deck`. Rutas corregidas en scripts, skills y docs (en `main`, PR #106, 9aa7922); los planes aprobados no se tocan y conservan la ruta vieja.
 
-**Última actualización**: [Claude Code · 2026-12-04] v5.49.1 en `main`, en la beta y en prod, con OK de Giuliano ("que esté todo igual en todas las versiones").
+**Última actualización**: [Claude Code · 2026-12-05] v5.49.2 (caché de prod) commiteada en `claude/cache-prod`, sin pushear: falta OK de Giuliano.
 
-**Versión de la app**: v5.49.1 en `main` (714b985, PR #108), en la beta (gh-pages bed5b42) y en Firebase prod (solo hosting; las reglas no cambiaron).
+**Versión de la app**: v5.49.1 en `main` (714b985), en la beta (gh-pages bed5b42) y en Firebase prod. v5.49.2 solo en la rama `claude/cache-prod`.
 
 **Plan activo**: ninguno. El plan 34 (Night Market Index) está reservado y sin empezar.
 
@@ -19,14 +19,14 @@
 - Cierra: [Claude Code · 2026-12-04]
 - Rama: ninguna abierta. `claude/retoque-visual` (PR #107) y `claude/publicar-v5.49.0` (PR #108) ya están unidas; no seguir ahí.
 - Visual anterior: etiqueta `visual-anterior-v5.48.0` (9aa7922). Para volver a verla: `git switch -c <rama> visual-anterior-v5.48.0`. El botón "Clásica" de la app es el retoque previo a Night City, no esa versión.
-- A medias: nada. 860 tests y los dos builds pasan. Local y prod comparadas en 21 pantallas: mismos textos, imágenes, tamaños y colores. Una ficha guardada con la v5.48.0 abre bien en la v5.49.1. Sin probar: Mesa con una cuenta de Google iniciada, y los carteles uno por uno.
+- [Claude Code · 2026-12-05] A medias: v5.49.2 en `claude/cache-prod` (`frontend/firebase.json` con `headers`, `frontend/src/main.tsx` recarga una vez ante `vite:preloadError`). tsc, 860 tests y build pasan; la recarga se probó en el build. Pusheada: no — falta OK. Después: PR, merge, beta, deploy de hosting a prod y `curl -I` a `/` (no-cache) y a un `/assets/*.js` (max-age=31536000). El emulador de hosting no aplica `headers`.
+- Sin probar de la v5.49.1: Mesa con una cuenta de Google iniciada, y los carteles uno por uno.
 - Siguiente paso exacto: preguntarle a Giuliano si dibujo las 8 piezas de equipo del Core sin imagen (Computer, Flashlight, Rope, Smart Glasses, Grapple Gun, Lock Picking Set, Audio Recorder, Ear Protectors), como la Techtool. Cómo se hizo: un SVG dentro de `gear-images/DIB-techtool.html`, captura con Edge oculto y fondo transparente, PNG recortado a 320 px con prefijo `DIB-`, y su línea en `SIMILAR` de `GearImage.tsx`.
 - Las imágenes viven solo en D (`cyberware-icons-2077`, `weapon-images`, `gear-images`, `night-city-ui-foundry/local`, dentro de `D:/Documentos/CP RED TEST ANTIGRAVITY`). `build` y `build:beta` copian las 437 que la app usa. **Publicar desde otra PC, sin esas carpetas, deja la web sin imágenes**: el build lo avisa.
 - Preguntas abiertas para Giuliano:
   - Los 8 dibujos de arriba.
   - Imágenes flojas: Vial of Biotoxin y Vial of Poison (botella de líquido de frenos) y Petrochem SpeedFill (aerosol de pintura).
   - Qué hacer más adelante con el arte de 2077 y de los libros en la web pública ("después vemos el tema").
-  - Caché de prod: Firebase deja guardar `index.html` una hora, y justo después de publicar hay quien ve la versión vieja o una sección que no carga. Se arregla con `headers` en `firebase.json`.
 
 ## En curso (a cargo)
 - Nada abierto.
