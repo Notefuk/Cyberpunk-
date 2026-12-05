@@ -2,7 +2,7 @@
 
 [Claude Code · 2026-12-04]
 
-**Estado:** prueba solo en local. Las imágenes son de CD Projekt (Cyberpunk 2077) y de R. Talsorian (los libros). Viven en `D:\Documentos\CP RED TEST ANTIGRAVITY\`, se ven solo con el servidor local y nunca entran en el repo ni en un build. Publicarlas es una decisión aparte de Giuliano.
+**Estado** [Claude Code · 2026-12-04]: publicadas en la beta y en prod desde la v5.49.1, por decisión de Giuliano. Son de CD Projekt (Cyberpunk 2077) y de R. Talsorian (los libros). Viven en `D:\Documentos\CP RED TEST ANTIGRAVITY\` y no entran en el repo: los builds copian las que la app usa.
 
 | | Total | Dibujo propio | Parecida | Sin imagen |
 |---|---|---|---|---|
