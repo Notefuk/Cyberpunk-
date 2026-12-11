@@ -18,15 +18,15 @@ export interface CyberRequirement {
 export const NEEDS: Record<NeedId, { label: string; from: Record<string, number> }> = {
   neural: { label: 'Neural Link', from: { 'neuralware-processor': 1, 'cw-cemk-neuroport': 1 } },
   neuroport: { label: 'Neuroport', from: { 'cw-cemk-neuroport': 1 } },
-  deckPort: { label: 'Neuroport Cyberdeck Port', from: { 'cw-cemk-cyberdeck-port': 1 } },
+  deckPort: { label: 'Neuroport Cyberdeck Port', from: { 'cw-cemk-cyberdeck-port': 1, 'cw-cemk-paraline-deck': 1 } },
   armDeck: { label: 'Cyberdeck en el Cyberarm', from: { 'cyberdeck-arm': 1 } },
   // El Neuroport trae dos Chipware Sockets, Chyron y Biomonitor (CEMK p.36).
   chipSocket: { label: 'Chipware Socket', from: { 'chipware-socket': 1, 'budget-chipware-socket': 1, 'cw-cemk-neuroport': 2 } },
   chyron: { label: 'Chyron', from: { chyron: 1, 'sponsored-cybereye': 1, 'cw-cemk-neuroport': 1 } },
-  // MonoVision reemplaza los dos ojos y sus opciones cuentan como par.
+  // MonoVision reemplaza los dos ojos y sus opciones cuentan como par. Kiroshi Starlight y Maven son de fichas de Folio.
   eye: {
     label: 'Cybereye',
-    from: { cybereye: 1, 'sponsored-cybereye': 1, 'cw-cemk-kiroshi': 1, 'cw-cemk-maven-optic': 1, 'cyclops-international-bug-eye': 1, 'kiroshi-monovision': 2 }
+    from: { cybereye: 1, 'sponsored-cybereye': 1, 'cw-cemk-kiroshi': 2, 'cw-cemk-maven-optic': 1, 'cyclops-international-bug-eye': 1, 'kiroshi-monovision': 2 }
   },
   audio: { label: 'Cyberaudio Suite', from: { 'cyberaudio-suite': 1, 'discount-cyberaudio': 1 } },
   // El brazo Arc-Thrower no tiene slots, así que no sirve para opciones.
@@ -55,11 +55,11 @@ const BC_FRAME: CyberRequirement = { needs: [{ need: 'muscle', count: 2 }], body
 
 export const CYBERWARE_REQUIREMENTS: Record<string, CyberRequirement> = {
   ...each([...optionsOf('neural'), ...optionsOf('speedware'), 'chipware-socket', 'budget-chipware-socket'], one('neural')),
-  ...each(['subdermal-grip', 'cw-cemk-smartlink', 'combat-tail', 'mood-eye', 'raven-microcybernetics-microwaldo'], one('neural')),
+  ...each(['subdermal-grip', 'combat-tail', 'mood-eye', 'raven-microcybernetics-microwaldo'], one('neural')),
   ...each(optionsOf('chipware'), one('chipSocket')),
   'gq-translation-chip': { needs: [{ need: 'chipSocket', count: 1 }, { need: 'chyron', count: 1 }] },
-  ...each(['cw-cemk-cyberdeck-port', 'cw-cemk-self-ice', 'cw-cemk-voice-analyzer'], one('neuroport')),
-  ...each(['cw-cemk-ex-disk', 'cw-cemk-paraline-deck'], one('deckPort')),
+  ...each(['cw-cemk-cyberdeck-port', 'cw-cemk-self-ice'], one('neuroport')),
+  'cw-cemk-ex-disk': one('deckPort'),
   ...each(optionsOf('cybereye'), one('eye')),
   ...each(['anti-dazzle', 'image-enhance', 'low-light-infrared-uv', 'virtuality-optics'], one('eye', 2)),
   ...each([...optionsOf('cyberaudio'), 'sensor-array'], one('audio')),

@@ -5,6 +5,7 @@
 
 import { WEAPON_ATTACHMENTS_CATALOG, type WeaponAttachment } from '../data/weaponAttachmentsAndTechData';
 import coreRulesPack from '../data/core-rules.cprpack.json';
+import { costTierFor } from './blackChromeBooths';
 
 // v5.16.0 [Claude Code · 2026-11-10]: los decks y el Hardware de otros libros (Midnight with the Upload) traen `slots` en el pack.
 const packSlots = (prefix: string): Record<string, number> =>
@@ -106,26 +107,25 @@ export function shopSourceLabel(item: { sourceBook?: string; sourceBookTitle?: s
 /** Categorías de precio del Core p.385, de menor a mayor. */
 export const PRICE_TIERS = ['Cheap', 'Everyday', 'Costly', 'Premium', 'Expensive', 'Very Expensive', 'Luxury', 'Super Luxury'] as const;
 export type PriceTier = (typeof PRICE_TIERS)[number];
-const TIER_MAX: Array<[number, PriceTier]> = [
-  [10, 'Cheap'],
-  [20, 'Everyday'],
-  [50, 'Costly'],
-  [100, 'Premium'],
-  [500, 'Expensive'],
-  [1000, 'Very Expensive'],
-  [5000, 'Luxury']
-];
 
-/** Categoría de precio: la del pack si la trae; si no, según el costo (Core p.385). */
+/**
+ * Categoría de precio: la impresa si el pack la trae. Si no, la última cuyo precio alcanza el costo
+ * (Core p.385; un valor intermedio no sube de categoría, Interface RED Vol. 5 p.51). v5.51.1 [Claude Code · 2026-12-11]
+ */
 export function priceTier(item: { cost: number; costTier?: string }): PriceTier {
   const given = PRICE_TIERS.find((t) => t.toLowerCase() === (item.costTier ?? '').trim().toLowerCase());
   if (given) return given;
-  return TIER_MAX.find(([max]) => item.cost <= max)?.[1] ?? 'Super Luxury';
+  return costTierFor(item.cost) as PriceTier;
 }
 
+/** Categoría impresa de una compra. El borrador guarda el id y no la categoría, así que se busca en el pack. */
+const printedTier = (p: { catalogId?: string; category?: string }): string | undefined =>
+  (coreRulesPack as unknown as Record<string, Array<{ id: string; costTier?: string }> | undefined>)[p.category ?? '']
+    ?.find((i) => i.id === p.catalogId)?.costTier;
+
 /** Core p.385: sin Fixer solo se consigue hasta Premium. */
-export function needsFixer(item: { cost: number; costTier?: string }): boolean {
-  return PRICE_TIERS.indexOf(priceTier(item)) > PRICE_TIERS.indexOf('Premium');
+export function needsFixer(item: { cost: number; costTier?: string; catalogId?: string; category?: string }): boolean {
+  return PRICE_TIERS.indexOf(priceTier({ cost: item.cost, costTier: item.costTier ?? printedTier(item) })) > PRICE_TIERS.indexOf('Premium');
 }
 
 /** CEMK p.26: sin Fixer, lo Expensive o más caro se compra al fabricante pagando el doble. */
@@ -134,12 +134,12 @@ export function effectiveUnitCost(cost: number, noFixerDouble: boolean | undefin
 }
 
 /** Costo de una unidad de la compra, con sus mejoras de arma y el doble costo si corresponde. */
-export function purchaseUnitCost(p: { cost: number; mods?: string[] }, noFixerDouble?: boolean): number {
+export function purchaseUnitCost(p: { cost: number; mods?: string[]; catalogId?: string; category?: string }, noFixerDouble?: boolean): number {
   const mods = (p.mods ?? []).reduce((sum, id) => {
     const att = WEAPON_ATTACHMENTS_CATALOG.find((a) => a.id === id);
     return sum + (att ? effectiveUnitCost(att.cost, noFixerDouble, att.costTier) : 0);
   }, 0);
-  return effectiveUnitCost(p.cost, noFixerDouble) + mods;
+  return effectiveUnitCost(p.cost, noFixerDouble, printedTier(p)) + mods;
 }
 
 /** Skill del pack ('Handgun', 'Shoulder Arms'...) a la clave del catálogo de mejoras ('handgun', 'shoulderArms'...). */

@@ -477,7 +477,7 @@ export const CYBERWARE_CATEGORY_TOOLTIPS: Record<string, CyberwareCategoryToolti
     humanityLossRule: '0 (Cero) para la suite universal estándar en la era 2077.',
     description:
       'La plataforma neuronal omnipresente de 2077. Conecta todos los sentidos con la red, permite pagos instantáneos con crédito cifrado, proyección de HUD y ejecución de Quickhacks a 50m.',
-    keyExamples: ['Paraline Mk.1-5 Cyberdeck', 'Paraline Self-ICE', 'Kiroshi Starlight Optics', 'Moore Tech Berserk']
+    keyExamples: ['Paraline Mk.1-5 Cyberdeck', 'Paraline Self-ICE', 'Kiroshi Starlight Eyes', 'Moore Tech Berserk']
   },
   fbc: {
     id: 'fbc',

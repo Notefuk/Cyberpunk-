@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef } from 'react';
 import coreData from '../../data/core-rules.cprpack.json';
+import { isForSale } from '../../data/folioOnlyCyberware';
 import { useCharacterStore } from '../../store/useCharacterStore';
 import { calculateTherapyMaxHumanity, getEffectiveBody } from '../../engine/characterEngine';
 import { canInstallAnother, countInstalls } from '../../engine/cyberwareEffects';
@@ -935,6 +936,7 @@ export function CyberwareRipperdocView() {
               {(() => {
                 const zoneItems = allCyberware.filter(
                   (item) =>
+                    isForSale(item) &&
                     itemMatchesZone(item, installModalZone) &&
                     (item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                       item.description.toLowerCase().includes(searchTerm.toLowerCase()))

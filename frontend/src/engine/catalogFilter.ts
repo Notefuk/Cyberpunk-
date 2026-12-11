@@ -2,6 +2,7 @@
 import pack from '../data/core-rules.cprpack.json';
 import { ACPA_FRAMES, ACPA_PREBUILTS } from '../data/acpaData';
 import { CATALOG_GROUPS, CYBER_PARTS, type CatalogGroup } from '../data/catalogGroups';
+import { isForSale } from '../data/folioOnlyCyberware';
 import { BOOK_VEHICLE_ROWS, CORE_VEHICLE_ROWS, VEHICLE_CLASS_LABEL, type VehicleClass } from '../data/vehicleRows';
 import { priceTier, type PriceTier } from './creatorShop';
 
@@ -72,7 +73,7 @@ const GROUPS: Record<CatalogCategory, CatalogGroup[]> = {
 const groupsOf = (category: CatalogCategory): CatalogGroup[] => GROUPS[category];
 
 const itemsOf = (category: CatalogCategory): PackItem[] =>
-  category === 'vehicles' ? VEHICLES : category === 'acpa' ? ACPAS : (pack[category] as unknown as PackItem[]);
+  category === 'vehicles' ? VEHICLES : category === 'acpa' ? ACPAS : (pack[category] as unknown as PackItem[]).filter(isForSale);
 
 /** Minúsculas y sin acentos, para que "oido" encuentre "Oídos". */
 const plain = (s: string): string => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();

@@ -1,6 +1,6 @@
 # CPR OMNI-DECK // Project Status & Master Development Roadmap
 
-> **ESTADO DEL PROYECTO**: Versión Activa **`v5.51.0`** (Plan 36 completo: Tienda con panel, precio, era, requisitos, vehículos y ACPA; en la rama `claude/plan36-tienda`, sin publicar) [Claude Code · 2026-12-11]
+> **ESTADO DEL PROYECTO**: Versión Activa **`v5.51.1`** (Tienda (plan 36) con las categorías de precio corregidas; en la rama `claude/plan36-tienda`, sin publicar) [Claude Code · 2026-12-11]
 > **FECHA DE CORTE**: [Claude Code · 2026-12-04]  
 > **PLAN ACTIVO**: ninguno [Claude Code · 2026-12-04]. Estado de todos los planes en `docs/plans/README.md`.  
 > **ARQUITECTURA**: React 19 + TypeScript 5.8 + Vite + Tailwind CSS v4 + Zustand 5  

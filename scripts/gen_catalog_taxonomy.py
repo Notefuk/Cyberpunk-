@@ -11,6 +11,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent / 'frontend' / 'src' / 'data'
 PACK = json.loads((ROOT / 'core-rules.cprpack.json').read_text(encoding='utf-8'))
+# Ciberware de las fichas de los Folios: no se vende, así que no va en la Tienda (v5.51.1).
+FOLIO_ONLY = set(re.findall(r"^  '([\w-]+)'", (ROOT / 'folioOnlyCyberware.ts').read_text(encoding='utf-8'), re.M))
+PACK['cyberware'] = [c for c in PACK['cyberware'] if c['id'] not in FOLIO_ONLY]
 
 
 def ids(s):
@@ -97,8 +100,8 @@ CYBER = [
     ('brain', 'chipware', 'Chipware', ids('chipware-socket budget-chipware-socket'),
      ids('chemical-analyzer-chip memory-chip-cyber olfactory-boost pain-editor skill-chip tactile-boost explicit-memory-stimulator poser-chip gq-translation-chip')),
     ('brain', 'neuroport', 'Extras del Neuroport', ids('cw-cemk-cyberdeck-port'),
-     ids('cw-cemk-paraline-deck cw-cemk-ex-disk cw-cemk-self-ice cw-cemk-voice-analyzer')),
-    ('eyes', 'cybereye', 'Cybereyes y sus opciones', ids('cybereye sponsored-cybereye cw-cemk-kiroshi cw-cemk-maven-optic'),
+     ids('cw-cemk-ex-disk cw-cemk-self-ice')),
+    ('eyes', 'cybereye', 'Cybereyes y sus opciones', ids('cybereye sponsored-cybereye'),
      ids('anti-dazzle chyron color-shift cybereye-dartgun image-enhance low-light-infrared-uv micro-optics micro-video '
          'radiation-detector-eye targeting-scope teleoptics virtuality-optics hardened-cybereye-casing ir5-chipware-compartment')),
     ('ears', 'cyberaudio', 'Cyberaudio Suites y sus opciones', ids('cyberaudio-suite discount-cyberaudio'),
@@ -109,7 +112,7 @@ CYBER = [
          'cw-cemk-mantis-blades cw-cemk-monowire cw-cemk-projectile-launch-system pursuit-security-gas-jet cyberpillow personalpak-kibblewarmer '
          'pursuit-security-inc-personal-shredder chainripp psiberstuff-watch-man')),
     ('arms', 'hands', 'Manos', ids('standard-hand ir5-rocklin-augmentics-quick-digits'),
-     ids('big-knucks grapple-hand rippers scratchers slice-n-dice subdermal-grip cw-cemk-smartlink tool-hand wolvers holo-projector-palm '
+     ids('big-knucks grapple-hand rippers scratchers slice-n-dice subdermal-grip tool-hand wolvers holo-projector-palm '
          'cybermatrix-gang-jazzler raven-microcybernetics-microwaldo')),
     ('arms', 'fingers', 'Cyberfingers', ids('modular-finger-hand dynalar-modular-finger-enthusiast-cyberhand'), FINGERS),
     ('legs', 'cyberleg', 'Cyberlegs y sus opciones',
@@ -117,7 +120,7 @@ CYBER = [
     ('legs', 'feet', 'Pies', ids('standard-foot'), ids('grip-foot skate-foot talon-foot web-foot perfectfit-cyberfoot')),
     ('limbs', 'coverings', 'Coberturas', [], ids('plastic-covering realskinn-covering superchrome-covering sponsored-covering')),
     ('limbs', 'reinforced', 'Refuerzos', [], ids('hardened-shielding reinforced-cyberlimb-upgrade extra-jointed-cyberlimb')),
-    ('body', 'internal', 'Interno', [], [i for i in by_type('Internal') if i != 'cw-cemk-smartlink']),
+    ('body', 'internal', 'Interno', [], by_type('Internal')),
     ('body', 'external', 'Externo', [], by_type('External')),
     ('fashion', 'fashionware', 'Fashionware', [], by_type('Fashionware')),
     ('borg', 'frames', 'Linear Frames', [],

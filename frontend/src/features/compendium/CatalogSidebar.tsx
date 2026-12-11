@@ -11,8 +11,8 @@ export interface SidebarCategory {
   icon: ReactNode;
 }
 
-/** Precio máximo de cada categoría (Core p.385). */
-const TIER_HINT = ['≤ 10', '≤ 20', '≤ 50', '≤ 100', '≤ 500', '≤ 1.000', '≤ 5.000', '+ 5.000'];
+/** Desde qué precio empieza cada categoría (Core p.385; Interface RED Vol. 5 p.51). */
+const TIER_HINT = ['desde 10', 'desde 20', 'desde 50', 'desde 100', 'desde 500', 'desde 1.000', 'desde 5.000', 'desde 10.000'];
 const ERAS: Array<{ key: CatalogEra | 'all'; label: string }> = [{ key: 'all', label: 'Todas' }, { key: '2045', label: '2045' }, { key: '2077', label: '2077' }];
 
 const TITLE = 'text-[10px] font-mono-code font-bold uppercase tracking-wider text-[#64748b]';
@@ -170,7 +170,7 @@ export function CatalogSidebar({ categories, filter, counts, open, total, balanc
               />
             );
           })}
-          <p className="px-2 pt-1 text-[10px] text-[#94a3b8]">Vale la categoría que imprime el libro, aunque el precio quede afuera.</p>
+          <p className="px-2 pt-1 text-[10px] text-[#94a3b8]">Si el libro imprime la categoría, vale esa, aunque el precio sea otro.</p>
         </section>
         <section aria-label="Era" className="mt-3 pt-3 border-t border-[#262c3e]">
           <h3 className={`${TITLE} px-2 pb-1`}>Era</h3>

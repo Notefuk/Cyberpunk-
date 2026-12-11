@@ -9,9 +9,9 @@
 
 **Mudanza a D** [Claude Code · 2026-12-03]: la carpeta de PDFs pasó de `C:\Users\TeseoHeracles\Documents\` a `D:\Documentos\CP RED TEST ANTIGRAVITY\`. Están los 79 PDFs de `docs/BIBLIOTECA.md`. El repo sigue en `C:\Users\TeseoHeracles\cpr-omni-deck`. Rutas corregidas en scripts, skills y docs (en `main`, PR #106, 9aa7922); los planes aprobados no se tocan y conservan la ruta vieja.
 
-**Última actualización**: [Claude Code · 2026-12-11] v5.49.3, v5.50.0 y v5.51.0 (plan 36 completo) commiteadas, sin pushear: falta OK de Giuliano.
+**Última actualización**: [Claude Code · 2026-12-11] v5.49.3, v5.50.0, v5.51.0 y v5.51.1 commiteadas, sin pushear: falta OK de Giuliano.
 
-**Versión de la app**: v5.49.2 en `main` (ecfdd95), en la beta (gh-pages e30079f) y en Firebase prod. v5.49.3 en `claude/plan36-compra`; v5.50.0 y v5.51.0 en `claude/plan36-tienda`, que sale de esa y trae las tres.
+**Versión de la app**: v5.49.2 en `main` (ecfdd95), en la beta (gh-pages e30079f) y en Firebase prod. v5.49.3 a v5.51.1 en `claude/plan36-tienda`.
 
 **Plan activo**: 36, la Tienda por PDF, pieza y tipo (`docs/plans/plan36-tienda-catalogo.md`). El plan 34 (Night Market Index) está reservado y sin empezar.
 
@@ -29,7 +29,7 @@
   - Qué hacer más adelante con el arte de 2077 y de los libros en la web pública ("después vemos el tema").
 
 ## En curso (a cargo)
-- [Claude Code · 2026-12-11] Plan 36 terminado: v5.49.3 (compras que cobraban sin dar el ítem), v5.50.0 (panel, PDFs, piezas y subtipos) y v5.51.0 (precio, era, requisitos, vehículos y ACPA). Todo en `claude/plan36-tienda`, pusheada: no — falta OK. Falta publicar. Desvíos: las armas exóticas van en su clase y no aparte; en el celular el panel se despliega en la página, no en una ventana; los PDFs están en `data/catalogSources.ts` y los subtipos en `data/catalogGroups.ts`, no en un solo archivo. Para revisar: 8 ítems de CEMK (Kiroshi Starlight Optics, Maven, Paraline Cyberdeck, Dynalar Voice Stress Analyzer, Smart Link, AudioVox, Grafted Muscle y Fashion Upgrades) no están en el texto del CEMK Rulebook; parecen salir de los Folios.
+- [Claude Code · 2026-12-11] Plan 36 terminado: v5.49.3 (compras que cobraban sin dar el ítem), v5.50.0 (panel, PDFs, piezas y subtipos), v5.51.0 (precio, era, requisitos, vehículos y ACPA) y v5.51.1 (categorías de precio y 8 piezas de Folio fuera de las tiendas, decidido por Giuliano). Todo en `claude/plan36-tienda`, pusheada: no — falta OK. Falta publicar. Desvíos: las armas exóticas van en su clase y no aparte; en el celular el panel se despliega en la página, no en una ventana; los PDFs están en `data/catalogSources.ts` y los subtipos en `data/catalogGroups.ts`. "Dar ítem" del GM sigue ofreciendo las 8 piezas de Folio.
 
 ## Último trabajo terminado
 - [Claude Code · 2026-12-04] v5.49.0 y v5.49.1, toda la app al estilo Night City, con imágenes: PR #107 y #108, beta y prod. Detalle en el CHANGELOG. Qué imágenes faltan: `docs/ideas/imagenes-locales.md`. Comparar clásica y Night City en local: http://localhost:5173/comparar. Detalle sin tocar: Precision Attack suma aunque el PJ ya no sea Solo, si le quedaron puntos puestos (`characterEngine.ts`, cerca de la línea 233).

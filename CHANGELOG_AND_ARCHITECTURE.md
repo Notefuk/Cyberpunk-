@@ -119,6 +119,16 @@ cpr-omni-deck/
 
 ## 📜 Master Version Changelog
 
+### [v5.51.1] - 2026-12-11 (Categorías de precio según el libro, y sin piezas de Folio a la venta) [Claude Code · 2026-12-11]
+* **Category**: corrección. No cambia las fichas guardadas ni las reglas de Firestore.
+* **What Changed**:
+  * Categoría de precio: un valor intermedio queda en la última categoría que alcanzó (Core p.385; Interface RED Vol. 5 p.51). Antes se redondeaba para arriba. Cambia en los ítems sin categoría impresa, casi todos Bioexotics y FantaForms, y en las piezas Onboard del armador de ACPA. Quick Digits (250eb) pasa a Premium y ya no pide Fixer. Si el libro imprime la categoría, vale esa.
+  * El panel de la Tienda dice "desde 500" y no "≤ 500". Corrige la v5.51.0: la cuenta era de 45 ítems y no 46, y la mayoría estaba bien según la regla de Interface RED.
+  * Creador, con "Sin Fixer: pagar el doble": la lista y el carrito cobran lo mismo. El carrito no miraba la categoría impresa; una Militech Sheriff figuraba a 200 y se cobraba 400.
+  * Ocho piezas de ciberware de las fichas de los Folios de CEMK dejan de venderse en la Tienda, el creador, la pestaña Cyber y el armador de ACPA: el Folio no les da precio ni Humanity Loss. Siguen en las fichas que ya las tienen. Lista y equivalentes del Core en `folioOnlyCyberware.ts`.
+  * "Kiroshi Starlight Optics" pasa a "Kiroshi Starlight Eyes", como en el Folio. Vale por dos Cybereyes en los avisos de requisitos, porque reemplaza los dos ojos.
+* **Files Modified**: `frontend/src/data/folioOnlyCyberware.ts`, `frontend/src/data/catalogGroups.ts`, `frontend/src/data/core-rules.cprpack.json`, `frontend/src/data/cyberwareRequirements.ts`, `frontend/src/engine/creatorShop.ts`, `frontend/src/engine/acpa.ts`, `frontend/src/engine/catalogFilter.ts`, `frontend/src/engine/__tests__/priceCategory.test.ts`, `frontend/src/features/compendium/CatalogSidebar.tsx`, `frontend/src/features/creator/steps/GearStep.tsx`, `frontend/src/features/cyberware/CyberwareRipperdocView.tsx`, `scripts/gen_catalog_taxonomy.py`.
+
 ### [v5.51.0] - 2026-12-11 (Precio, era y requisitos en la Tienda; vehículos y ACPA adentro) [Claude Code · 2026-12-11]
 * **Category**: interfaz. Plan 36, tercera y última parte. No cambian las fichas guardadas, los precios, las reglas del juego ni las de Firestore.
 * **What Changed**:

@@ -26,6 +26,22 @@ import {
 
 export const LOCAL_CHANGELOG_EXTENSIONS: VersionChangelogEntry[] = [
   {
+    version: 'v5.51.1',
+    date: '2026-12-11',
+    author: 'Claude Code',
+    phase: 'Codex',
+    category: 'Tienda',
+    title: 'Categorías de precio como en el libro',
+    summary: 'Las categorías de precio siguen la regla del libro, el creador cobra lo mismo en la lista y en el carrito, y ocho piezas que solo existen en las fichas de los Folios dejan de venderse.',
+    highlights: [
+      'Un ítem de 250 €$ es Premium: no sube a Expensive hasta los 500.',
+      'Sin Fixer, el carrito del creador ya no cobra doble lo que es Premium.',
+      'Ocho piezas de los Folios salen de las tiendas; las fichas que las tienen las conservan.'
+    ],
+    filesTouched: ['frontend/src/data/folioOnlyCyberware.ts', 'frontend/src/data/catalogGroups.ts', 'frontend/src/data/core-rules.cprpack.json', 'frontend/src/data/cyberwareRequirements.ts', 'frontend/src/engine/creatorShop.ts', 'frontend/src/engine/acpa.ts', 'frontend/src/engine/catalogFilter.ts', 'frontend/src/engine/__tests__/priceCategory.test.ts', 'frontend/src/features/compendium/CatalogSidebar.tsx', 'frontend/src/features/creator/steps/GearStep.tsx', 'frontend/src/features/cyberware/CyberwareRipperdocView.tsx', 'scripts/gen_catalog_taxonomy.py'],
+    metricsBadge: 'v5.51.1 • Arreglo'
+  },
+  {
     version: 'v5.51.0',
     date: '2026-12-11',
     author: 'Claude Code',
@@ -2282,6 +2298,7 @@ export function SystemChangelogAndDocsView() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPhaseFilter, setSelectedPhaseFilter] = useState<string>('Todas');
   const [expandedVersions, setExpandedVersions] = useState<Record<string, boolean>>({
+    'v5.51.1': true,
     'v5.51.0': true,
     'v5.50.0': true,
     'v5.49.3': true,

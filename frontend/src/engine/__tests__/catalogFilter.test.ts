@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import pack from '../../data/core-rules.cprpack.json';
 import { CATALOG_GROUPS } from '../../data/catalogGroups';
+import { FOLIO_ONLY_CYBERWARE, isForSale } from '../../data/folioOnlyCyberware';
 import { CATALOG_PDFS } from '../../data/catalogSources';
 import {
   CATALOG, CATALOG_CATEGORIES, EMPTY_FILTER, PACK_CATEGORIES, catalogSections, countCatalog, filterCatalog, groupTree, partKey,
@@ -16,7 +17,7 @@ describe('clasificación del catálogo', () => {
   it.each(PACK_CATEGORIES)('%s: cada ítem está en un solo subtipo', (cat) => {
     const placed = CATALOG_GROUPS[cat].flatMap((g) => g.ids as string[]);
     expect(new Set(placed).size).toBe(placed.length);
-    expect([...placed].sort()).toEqual(pack[cat].map((i) => i.id).sort());
+    expect([...placed].sort()).toEqual(pack[cat].map((i) => i.id).filter((id) => isForSale({ id })).sort());
   });
 
   it('cada ítem tiene un PDF del panel, y cada PDF del panel tiene ítems', () => {
@@ -33,13 +34,21 @@ describe('clasificación del catálogo', () => {
   });
 });
 
+describe('ciberware de las fichas de los Folios (v5.51.1)', () => {
+  it('sigue en el pack, pero no se vende', () => {
+    const ids = new Set(pack.cyberware.map((c) => c.id));
+    expect([...FOLIO_ONLY_CYBERWARE].filter((id) => !ids.has(id))).toEqual([]);
+    expect(CATALOG.filter((e) => FOLIO_ONLY_CYBERWARE.has(e.item.id))).toEqual([]);
+  });
+});
+
 describe('filtros', () => {
   it('sin filtros da todo el catálogo', () => {
     expect(find({})).toHaveLength(CATALOG.length);
   });
 
   it('por PDF: uno, varios y con tipo', () => {
-    expect(find({ pdfs: ['Cyberpunk: Edgerunners Mission Kit'] })).toHaveLength(35);
+    expect(find({ pdfs: ['Cyberpunk: Edgerunners Mission Kit'] })).toHaveLength(27);
     expect(find({ pdfs: ['Black Chrome+', "Hornet's Pharmacy"] })).toHaveLength(24);
     expect(find({ pdfs: ['Interface RED Volume 5'], category: 'weapons' })).toHaveLength(79);
   });
@@ -103,13 +112,13 @@ describe('precio, era, vehículos y ACPA (v5.51.0)', () => {
   });
 
   it('precio: categorías del Core p.385 y lo que puedo pagar', () => {
-    expect(find({ tiers: ['Premium'], category: 'cyberware' }).every((e) => e.item.cost > 50 && e.item.cost <= 100)).toBe(true);
+    expect(find({ tiers: ['Premium'], category: 'cyberware' }).every((e) => e.item.cost >= 100 && e.item.cost < 500)).toBe(true);
     expect(find({ budget: 100 }).every((e) => e.item.cost <= 100)).toBe(true);
     expect(find({ budget: 0 }).every((e) => e.item.cost === 0)).toBe(true);
   });
 
   it('era', () => {
     expect(find({ era: '2045' }).length + find({ era: '2077' }).length).toBe(CATALOG.length);
-    expect(find({ era: '2077' })).toHaveLength(35);
+    expect(find({ era: '2077' })).toHaveLength(27);
   });
 });

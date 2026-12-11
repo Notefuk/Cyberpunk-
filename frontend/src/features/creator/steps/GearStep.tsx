@@ -4,6 +4,7 @@ import pack from '../../../data/core-rules.cprpack.json';
 import { CEMK_CREATION, CORE_GEAR_SKILLS } from '../../../data/creation';
 import { FASHION_STYLE_GUIDE, FASHION_WHAT_FOR } from '../../../data/creation/fashionGuide';
 import { parseHumanityLossAverage } from '../../../engine/characterEngine';
+import { isForSale } from '../../../data/folioOnlyCyberware';
 import { deckSlotUse, effectiveUnitCost, needsFixer, neuroportCovers, priceTier, purchaseUnitCost, shopSourceLabel } from '../../../engine/creatorShop';
 import { WEAPON_ATTACHMENTS_CATALOG } from '../../../data/weaponAttachmentsAndTechData';
 import { HOUSING_OPTIONS, HOUSING_SOURCE, LIFESTYLE_OPTIONS, LIFESTYLE_RULES, LIFESTYLE_SOURCE, LIFESTYLE_DETAIL_SOURCE } from '../../../data/creation/housingOptions';
@@ -141,6 +142,7 @@ export const GearStep: React.FC<StepProps> = ({ draft, update }) => {
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
     return PACK[tab].filter((it) => {
+      if (!isForSale(it)) return false;
       if (era === '2045' && (it.era === '2077' || it.sourceBook === 'cemk')) return false;
       // El Black ICE no es un programa que se compre para el cyberdeck (Core p.200).
       if (tab === 'programs' && it.class === 'Black ICE') return false;
@@ -363,7 +365,7 @@ export const GearStep: React.FC<StepProps> = ({ draft, update }) => {
         <label className="flex items-start gap-2 text-[11px] text-[#cbd5e1] cursor-pointer mb-2 min-h-[32px]">
           <input type="checkbox" checked={double} onChange={(e) => update((d) => ({ ...d, noFixerDouble: e.target.checked }))} />
           <span>
-            <b className="text-white">Sin Fixer: pagar el doble.</b> Sin un Fixer solo se consigue hasta Premium (100 €$, Core p.385); con esto, lo Expensive o más caro se compra al
+            <b className="text-white">Sin Fixer: pagar el doble.</b> Sin un Fixer solo se consigue hasta Premium (menos de 500 €$, Core p.385); con esto, lo Expensive o más caro se compra al
             fabricante pagando el doble (CEMK p.26). Si la mesa te da un Fixer, dejalo apagado. Tocá el nombre de un ítem para ver su descripción.
           </span>
         </label>

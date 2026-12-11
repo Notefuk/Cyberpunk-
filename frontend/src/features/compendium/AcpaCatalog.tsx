@@ -1,5 +1,6 @@
 // [Claude Code · 2026-11-12] v5.26.0 (plan 30): armador de ACPA y las 10 de fábrica.
 // Fuente: "Solo of Fortune 2045", Interface RED Vol. 5, pp.133-142.
+import { isForSale } from '../../data/folioOnlyCyberware';
 import { useMemo, useState } from 'react';
 import coreData from '../../data/core-rules.cprpack.json';
 import {
@@ -17,7 +18,7 @@ import {
 import { acpaStateFrom, acpaStateFromPrebuilt, buildAcpa, prebuiltAcpaStats, type AcpaOnboardItem, type AcpaStats } from '../../engine/acpa';
 import { useCharacterStore } from '../../store/useCharacterStore';
 
-type CatalogRow = { name: string; cost?: number; type?: string };
+type CatalogRow = { id: string; name: string; cost?: number; type?: string };
 const pack = coreData as unknown as { weapons: CatalogRow[]; cyberware: CatalogRow[] };
 
 const WEAPON_OPTIONS: AcpaOnboardItem[] = pack.weapons
@@ -27,7 +28,7 @@ const WEAPON_OPTIONS: AcpaOnboardItem[] = pack.weapons
 // IR5 p.135: no se instalan Linear Frames extra ni ciberware que da o restaura SP. Tampoco cuerpos (paquetes bioexóticos).
 const CYBER_EXCLUDED = /linear frame|subdermal|skin weave|plating|armor/i;
 const CYBER_OPTIONS: AcpaOnboardItem[] = pack.cyberware
-  .filter((c) => !CYBER_EXCLUDED.test(c.name) && !/Package/.test(c.type ?? ''))
+  .filter((c) => isForSale(c) && !CYBER_EXCLUDED.test(c.name) && !/Package/.test(c.type ?? ''))
   .map((c) => ({ name: c.name, cost: c.cost ?? 0 }))
   .sort((a, b) => a.name.localeCompare(b.name));
 
