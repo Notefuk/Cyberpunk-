@@ -119,6 +119,18 @@ cpr-omni-deck/
 
 ## 📜 Master Version Changelog
 
+### [v5.50.0] - 2026-12-11 (La Tienda, por PDF, por pieza y por tipo) [Claude Code · 2026-12-11]
+* **Category**: interfaz. Plan 36, segunda parte. No cambian las fichas, los precios, las reglas del juego ni las de Firestore.
+* **What Changed**:
+  * Panel al costado con tipo, subtipo y PDF. Se combinan, y cada opción dice cuántos ítems da con los demás filtros puestos. En el celular se abre con el botón "Filtros".
+  * Un filtro por cada uno de los 18 PDFs, agrupados por familia; se pueden marcar varios. El sello de cada ítem dice el PDF real y la página, cuando está cargada.
+  * Ciberware por parte del cuerpo y pieza (21 grupos): primero la pieza base y después sus opciones. Confirmado contra Core pp.358-367, CEMK pp.34-36, Black Chrome pp.17-26, Must Have Cyberware Deals, The 12 Days of Cybermas y Hornet's Pharmacy; las de Interface RED y Going Quiet salen de la descripción ya cargada.
+  * Subtipos en todo: 18 clases de armas (las del libro; las exóticas van en su clase), 16 de equipo y 4 de drogas (estas dos, propias de la app), y los de blindaje, munición, accesorios y programas.
+  * "Todo" muestra 6 ítems por tipo y un botón para ver el resto. La búsqueda ignora acentos y acepta palabras sueltas.
+  * `scripts/gen_catalog_taxonomy.py` genera `catalogGroups.ts` y frena si un ítem queda sin lugar o repetido. Un PDF nuevo se suma en `catalogSources.ts`.
+  * Interpretado: Kiroshi Starlight Optics y Maven Custom Built Cyberoptic vienen de los Folios de CEMK, no de su lista de ciberware; van como pieza base, porque son ojos completos.
+* **Files Modified**: `scripts/gen_catalog_taxonomy.py`, `frontend/src/data/catalogGroups.ts`, `frontend/src/data/catalogSources.ts`, `frontend/src/engine/catalogFilter.ts`, `frontend/src/engine/__tests__/catalogFilter.test.ts`, `frontend/src/features/compendium/CatalogSidebar.tsx`, `frontend/src/features/compendium/CompendiumView.tsx`, `frontend/src/features/nightcity/nightcity.css`.
+
 ### [v5.49.3] - 2026-12-11 (Lo que se compra en la Tienda llega a la ficha) [Claude Code · 2026-12-11]
 * **Category**: corrección. Plan 36, primera parte. No cambian las reglas del juego ni las de Firestore.
 * **What Changed**:

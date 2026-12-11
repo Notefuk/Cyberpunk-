@@ -26,6 +26,23 @@ import {
 
 export const LOCAL_CHANGELOG_EXTENSIONS: VersionChangelogEntry[] = [
   {
+    version: 'v5.50.0',
+    date: '2026-12-11',
+    author: 'Claude Code',
+    phase: 'Codex',
+    category: 'Tienda',
+    title: 'La Tienda, ordenada por PDF, por pieza y por tipo',
+    summary: 'La Tienda tiene un panel al costado para elegir tipo, subtipo y PDF, con la cantidad de ítems de cada opción. El ciberware se separa por parte del cuerpo y por pieza: primero la base, como el Cybereye, y después sus opciones. En el celular el panel se abre con el botón Filtros.',
+    highlights: [
+      'Un filtro por cada uno de los 18 PDFs; podés marcar varios a la vez.',
+      'Ciberware en 21 grupos: Cybereyes, Cyberaudio, Cyberarms, Manos, Cyberfingers, Cyberlegs, Chipware y más.',
+      'Armas por clase, y equipo, drogas, munición y programas por tipo.',
+      'El sello de cada ítem dice de qué PDF sale.'
+    ],
+    filesTouched: ['scripts/gen_catalog_taxonomy.py', 'frontend/src/data/catalogGroups.ts', 'frontend/src/data/catalogSources.ts', 'frontend/src/engine/catalogFilter.ts', 'frontend/src/engine/__tests__/catalogFilter.test.ts', 'frontend/src/features/compendium/CatalogSidebar.tsx', 'frontend/src/features/compendium/CompendiumView.tsx', 'frontend/src/features/nightcity/nightcity.css'],
+    metricsBadge: 'v5.50.0 • Tienda'
+  },
+  {
     version: 'v5.49.3',
     date: '2026-12-11',
     author: 'Claude Code',
@@ -2248,6 +2265,7 @@ export function SystemChangelogAndDocsView() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPhaseFilter, setSelectedPhaseFilter] = useState<string>('Todas');
   const [expandedVersions, setExpandedVersions] = useState<Record<string, boolean>>({
+    'v5.50.0': true,
     'v5.49.3': true,
     'v5.49.2': true,
     'v5.49.1': true,

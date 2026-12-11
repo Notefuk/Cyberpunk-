@@ -267,3 +267,8 @@ body[data-nc] :is(
   .nc-slot { width: 76px; }
   .nc .sheet-root .grid-cols-3:not(:has(button)) { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* v5.50.0 (plan 36): el panel de filtros de la Tienda acompaña al bajar. [Claude Code · 2026-12-11] */
+@media (min-width: 1024px) {
+  .catalog-sidebar { position: sticky; top: 4rem; max-height: calc(100vh - 4.75rem); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #64748b transparent; }
+}

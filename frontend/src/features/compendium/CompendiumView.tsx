@@ -11,6 +11,12 @@ import { getAutofireRulesSummary, parseHumanityLossAverage } from '../../engine/
 import { canInstallAnother, countInstalls } from '../../engine/cyberwareEffects';
 import { ammoUnitsPerPurchase } from '../../engine/ammoUnits';
 import { SOURCEBOOKS_CATALOG, EXPANSION_RULE_SYSTEMS } from '../../data/expansionRulesData';
+import { pdfInfo } from '../../data/catalogSources';
+import {
+  CATALOG, CATALOG_CATEGORIES, EMPTY_FILTER, catalogSections, countCatalog, filterCatalog, groupLabel,
+  type CatalogCategory, type CatalogFilter, type CatalogSection
+} from '../../engine/catalogFilter';
+import { CatalogSidebar, type SidebarCategory } from './CatalogSidebar';
 import { VehicleCatalogList } from './VehicleCatalogList';
 import { AcpaCatalog } from './AcpaCatalog';
 import { BLACK_CHROME_VEHICLES } from '../../data/blackChromeVehicles';
@@ -39,7 +45,6 @@ import {
   List,
   Coins, 
   AlertCircle,
-  BookOpen,
   ChevronDown,
   ChevronUp,
   ChevronRight,
@@ -68,6 +73,32 @@ export type CompendiumCategory =
   | 'attachments' 
   | 'drugs' 
   | 'gear';
+
+/** Ítems por tipo en la vista "Todo". */
+const PREVIEW_ITEMS = 6;
+
+const CATEGORY_LABELS: Record<CatalogCategory, string> = {
+  weapons: 'Armas', armor: 'Blindajes', cyberware: 'Ciberware', programs: 'Programas',
+  ammunition: 'Munición', attachments: 'Accesorios', drugs: 'Drogas', gear: 'Equipo'
+};
+const CATEGORY_ICONS: Record<CatalogCategory, React.ReactNode> = {
+  weapons: <Crosshair className="w-3.5 h-3.5 shrink-0" />, armor: <Shield className="w-3.5 h-3.5 shrink-0" />,
+  cyberware: <Cpu className="w-3.5 h-3.5 shrink-0" />, programs: <Terminal className="w-3.5 h-3.5 shrink-0" />,
+  ammunition: <Disc className="w-3.5 h-3.5 shrink-0" />, attachments: <Wrench className="w-3.5 h-3.5 shrink-0" />,
+  drugs: <Pill className="w-3.5 h-3.5 shrink-0" />, gear: <Package className="w-3.5 h-3.5 shrink-0" />
+};
+const categoriesConfig: SidebarCategory[] = [
+  { key: 'all', label: 'Todo', icon: <LayoutGrid className="w-3.5 h-3.5 shrink-0" /> },
+  ...CATALOG_CATEGORIES.map((key) => ({ key, label: CATEGORY_LABELS[key], icon: CATEGORY_ICONS[key] }))
+];
+
+/** Libros con sinopsis propia en SOURCEBOOKS_CATALOG. */
+const PDF_SYNOPSIS: Record<string, SourceBookId> = {
+  'Cyberpunk RED Core Rulebook': 'core',
+  'Black Chrome Tech & Style Guide': 'black_chrome',
+  'Cyberpunk: Edgerunners Mission Kit': 'cemk_2077',
+  'Danger Gal Dossier': 'danger_gal'
+};
 
 type ViewMode = 'cards' | 'table';
 
@@ -111,66 +142,37 @@ export const TacticalTooltip: React.FC<{
 };
 
 /* Origin SourceBook Badge Helper */
-// v5.49.3: el catálogo marca CEMK como 'cemk' y los filtros usan 'cemk_2077'. [Claude Code · 2026-12-11]
-const bookIdOf = (item: { sourceBook?: string }): string => (item.sourceBook === 'cemk' ? 'cemk_2077' : item.sourceBook || 'core');
-// Plan 5: muestra la página del libro junto al badge cuando el ítem tiene sourcePage.
-export const renderSourceBookBadge = (sourceBook?: string, sourcePage?: number) => {
-  const badge = renderSourceBookBadgeOnly(sourceBook);
-  if (!sourcePage) return badge;
+// v5.50.0 (plan 36): el sello dice el PDF real y la página, cuando está cargada. [Claude Code · 2026-12-11]
+const renderPdfBadge = (title?: string, page?: number) => {
+  const info = pdfInfo(title);
+  const color = info?.family.color ?? '#94a3b8';
   return (
     <span className="inline-flex flex-wrap items-center gap-x-1 min-w-0">
-      {badge}
-      <span className="text-[9px] font-mono-code text-[#94a3b8]" title="Página del libro">p.{sourcePage}</span>
+      <span
+        className="px-1.5 py-0.5 rounded-xs text-[9px] font-mono-code font-bold border"
+        style={{ color, borderColor: `${color}66`, backgroundColor: `${color}26` }}
+        title={title}
+      >
+        {info?.pdf.short ?? title ?? 'Sin libro'}
+      </span>
+      {page ? <span className="text-[9px] font-mono-code text-[#94a3b8]" title="Página del libro">p.{page}</span> : null}
     </span>
   );
 };
 
-const renderSourceBookBadgeOnly = (sourceBook?: string) => {
-  const book = bookIdOf({ sourceBook });
-  switch (book) {
-    case 'core':
-      return (
-        <span className="px-1.5 py-0.5 rounded-xs text-[9px] font-mono-code font-bold bg-[#ff003c]/15 text-[#ff003c] border border-[#ff003c]/40 shrink-0" title="Cyberpunk RED Core Rulebook v1.24">
-          CORE 2045
-        </span>
-      );
-    case 'black_chrome':
-      return (
-        <span className="px-1.5 py-0.5 rounded-xs text-[9px] font-mono-code font-bold bg-[#e0a800]/15 text-[#f59e0b] border border-[#e0a800]/40 shrink-0" title="Black Chrome Tech & Style Guide">
-          BLACK CHROME
-        </span>
-      );
-    case 'cemk_2077':
-      return (
-        <span className="px-1.5 py-0.5 rounded-xs text-[9px] font-mono-code font-bold bg-[#00ff66]/15 text-[#10b981] border border-[#00ff66]/40 shrink-0" title="Cyberpunk Edgerunners Mission Kit (2077)">
-          CEMK 2077
-        </span>
-      );
-    case 'interface_red':
-      return (
-        <span className="px-1.5 py-0.5 rounded-xs text-[9px] font-mono-code font-bold bg-[#a855f7]/15 text-[#c084fc] border border-[#a855f7]/40 shrink-0" title="Interface RED Vol 1-3 & Going Metal FBC">
-          INTERFACE RED // FBC
-        </span>
-      );
-    case 'danger_gal':
-      return (
-        <span className="px-1.5 py-0.5 rounded-xs text-[9px] font-mono-code font-bold bg-[#ec4899]/15 text-[#f472b6] border border-[#ec4899]/40 shrink-0" title="Danger Gal Dossier">
-          DANGER GAL
-        </span>
-      );
-    case 'dlc':
-      return (
-        <span className="px-1.5 py-0.5 rounded-xs text-[9px] font-mono-code font-bold bg-[#3b82f6]/15 text-[#38bdf8] border border-[#38bdf8]/40 shrink-0" title="DLCs Oficiales & Hornet's Pharmacy">
-          DLC
-        </span>
-      );
-    default:
-      return (
-        <span className="px-1.5 py-0.5 rounded-xs text-[9px] font-mono-code font-bold bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
-          {book.toUpperCase()}
-        </span>
-      );
-  }
+/** Sello del libro en "Sistemas y reglas nuevas", que se ordena por libro y no por PDF. */
+const renderBookBadge = (bookId?: string) => {
+  const book = SOURCEBOOKS_CATALOG.find((b) => b.id === bookId);
+  const color = book?.accentColor ?? '#94a3b8';
+  return (
+    <span
+      className="px-1.5 py-0.5 rounded-xs text-[9px] font-mono-code font-bold border shrink-0"
+      style={{ color, borderColor: `${color}66`, backgroundColor: `${color}26` }}
+      title={book?.title}
+    >
+      {book?.shortBadge ?? bookId}
+    </span>
+  );
 };
 
 const QUICK_AMMO_TYPES = [
@@ -304,12 +306,13 @@ const CyberCategoryTooltip: React.FC<{
 // v5.14.0 (plan 26): `initialSearch` para abrirlo desde un Night Market con el ítem ya buscado. [Claude Code · 2026-11-06]
 export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; initialSearch?: string }> = ({ initialCategory = 'all', initialSearch = '' }) => {
   const [compendiumMode, setCompendiumMode] = useState<'items' | 'vehicles' | 'acpa' | 'systems'>('items'); // [Claude Code · 2026-11-06] v5.13.0: + vehículos; v5.26.0 [Claude Code · 2026-11-12]: + ACPA
-  const [selectedBookFilter, setSelectedBookFilter] = useState<SourceBookId | 'all'>('all');
-  const [isBookSummaryExpanded, setIsBookSummaryExpanded] = useState<boolean>(true);
+  const [isBookSummaryExpanded, setIsBookSummaryExpanded] = useState<boolean>(false);
 
   // Search & Filters for Items
-  const [searchQuery, setSearchQuery] = useState(initialSearch);
-  const [selectedCategory, setSelectedCategory] = useState<CompendiumCategory>(initialCategory);
+  // v5.50.0 (plan 36): filtros del panel lateral. [Claude Code · 2026-12-11]
+  const [filter, setFilter] = useState<CatalogFilter>({ ...EMPTY_FILTER, category: initialCategory, query: initialSearch });
+  const patchFilter = (patch: Partial<CatalogFilter>) => setFilter((f) => ({ ...f, ...patch }));
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>('cards');
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
   const [spendMoneyMode, setSpendMoneyMode] = useState<boolean>(true);
@@ -406,70 +409,6 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
     return 'rifle';
   };
 
-  // Consolidate all items to compute accurate counts per book
-  const allCatalogItems = useMemo(() => {
-    return [
-      ...(coreData.weapons || []),
-      ...(coreData.armor || []),
-      ...(coreData.cyberware || []),
-      ...(coreData.programs || []),
-      ...(coreData.ammunition || []),
-      ...(coreData.attachments || []),
-      ...(coreData.drugs || []),
-      ...(coreData.gear || [])
-    ];
-  }, []);
-
-  const bookItemCounts = useMemo(() => {
-    const counts: Record<string, number> = {
-      all: allCatalogItems.length,
-      core: 0,
-      black_chrome: 0,
-      cemk_2077: 0,
-      interface_red: 0,
-      danger_gal: 0,
-      dlc: 0
-    };
-    allCatalogItems.forEach((item: any) => {
-      const sb = bookIdOf(item);
-      if (counts[sb] !== undefined) {
-        counts[sb]++;
-      } else {
-        counts[sb] = 1;
-      }
-    });
-    return counts;
-  }, [allCatalogItems]);
-
-  // Pre-filter catalog by selected book
-  const bookFilteredItems = useMemo(() => {
-    const filterByBook = (items: any[] = []) =>
-      items.filter((item: any) => selectedBookFilter === 'all' || bookIdOf(item) === selectedBookFilter);
-
-    return {
-      weapons: filterByBook(coreData.weapons),
-      armor: filterByBook(coreData.armor),
-      cyberware: filterByBook(coreData.cyberware),
-      programs: filterByBook(coreData.programs),
-      ammunition: filterByBook(coreData.ammunition),
-      attachments: filterByBook(coreData.attachments),
-      drugs: filterByBook(coreData.drugs),
-      gear: filterByBook(coreData.gear)
-    };
-  }, [selectedBookFilter]);
-
-  const categoriesConfig: { key: CompendiumCategory; label: string; count: number; icon: React.ReactNode }[] = [
-    { key: 'all', label: 'Todo', count: Object.values(bookFilteredItems).reduce((sum, arr) => sum + arr.length, 0), icon: <Package className="w-3.5 h-3.5" /> },
-    { key: 'weapons', label: 'Armas', count: bookFilteredItems.weapons.length, icon: <Crosshair className="w-3.5 h-3.5" /> },
-    { key: 'armor', label: 'Blindajes', count: bookFilteredItems.armor.length, icon: <Shield className="w-3.5 h-3.5" /> },
-    { key: 'cyberware', label: 'Ciberware', count: bookFilteredItems.cyberware.length, icon: <Cpu className="w-3.5 h-3.5" /> },
-    { key: 'programs', label: 'Programas', count: bookFilteredItems.programs.length, icon: <Terminal className="w-3.5 h-3.5" /> },
-    { key: 'ammunition', label: 'Munición', count: bookFilteredItems.ammunition.length, icon: <Disc className="w-3.5 h-3.5" /> },
-    { key: 'attachments', label: 'Accesorios', count: bookFilteredItems.attachments.length, icon: <Wrench className="w-3.5 h-3.5" /> },
-    { key: 'drugs', label: 'Drogas', count: bookFilteredItems.drugs.length, icon: <Pill className="w-3.5 h-3.5" /> },
-    { key: 'gear', label: 'Equipo', count: bookFilteredItems.gear.length, icon: <Package className="w-3.5 h-3.5" /> }
-  ];
-
   const parseItemCost = (cost: any): number => {
     if (typeof cost === 'number') return cost;
     if (!cost) return 0;
@@ -496,8 +435,8 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
         const costB = parseItemCost(b.cost);
         comparison = costA - costB;
       } else if (sortBy === 'sourceBook') {
-        const srcA = (a.sourceBook || 'core').toLowerCase();
-        const srcB = (b.sourceBook || 'core').toLowerCase();
+        const srcA = (a.sourceBookTitle || '').toLowerCase();
+        const srcB = (b.sourceBookTitle || '').toLowerCase();
         comparison = srcA.localeCompare(srcB);
       } else if (sortBy === 'category') {
         const catA = getItemCategoryName(a, categoryName).toLowerCase();
@@ -517,99 +456,31 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
     }
   };
 
-  const filteredWeapons = useMemo(() => {
-    if (selectedCategory !== 'all' && selectedCategory !== 'weapons') return [];
-    const q = searchQuery.toLowerCase();
-    const list = bookFilteredItems.weapons.filter((item: any) =>
-      item.name.toLowerCase().includes(q) ||
-      item.skill?.toLowerCase().includes(q) ||
-      item.notes?.toLowerCase().includes(q)
-    );
-    return sortItems(list, 'Arma');
-  }, [searchQuery, selectedCategory, bookFilteredItems, sortItems]);
+  const results = useMemo(() => filterCatalog(filter), [filter]);
+  const counts = useMemo(() => countCatalog(filter), [filter]);
+  const sections = useMemo(
+    () => catalogSections(results, filter.category, CATEGORY_LABELS, (items, category) => sortItems(items, CATEGORY_LABELS[category])),
+    [results, filter.category, sortItems]
+  );
+  const activeFilters = (filter.category !== 'all' ? 1 : 0) + (filter.group ? 1 : 0) + filter.pdfs.length + (filter.query ? 1 : 0);
 
-  const filteredArmor = useMemo(() => {
-    if (selectedCategory !== 'all' && selectedCategory !== 'armor') return [];
-    const q = searchQuery.toLowerCase();
-    const list = bookFilteredItems.armor.filter((item: any) =>
-      item.name.toLowerCase().includes(q) ||
-      item.description?.toLowerCase().includes(q)
+  // En "Todo", cada tipo muestra una fila de muestra y un botón para verlo entero: 815 tarjetas juntas tardan en abrir.
+  const shownItems = (s: CatalogSection) => (filter.category === 'all' && results.length > 120 ? s.items.slice(0, PREVIEW_ITEMS) : s.items);
+  const sectionTitle = (s: CatalogSection) => (
+    <h3 className="text-xs font-bold text-[#38bdf8] font-mono-code flex items-center gap-1.5 uppercase tracking-wider">
+      {CATEGORY_ICONS[s.category]} {s.label}{s.role ? <span className="text-[#f1f5f9]"> · {s.role}</span> : null} ({s.items.length})
+    </h3>
+  );
+  const seeAll = (s: CatalogSection) =>
+    s.items.length > shownItems(s).length && (
+      <button
+        type="button"
+        onClick={() => patchFilter({ category: s.category, group: null })}
+        className="min-h-[40px] px-3 rounded-xs border border-[#38bdf8]/60 text-[#38bdf8] hover:bg-[#38bdf8]/20 text-xs font-bold cursor-pointer"
+      >
+        Ver los {s.items.length} de {s.label}
+      </button>
     );
-    return sortItems(list, 'Blindaje');
-  }, [searchQuery, selectedCategory, bookFilteredItems, sortItems]);
-
-  const filteredCyberware = useMemo(() => {
-    if (selectedCategory !== 'all' && selectedCategory !== 'cyberware') return [];
-    const q = searchQuery.toLowerCase();
-    const list = bookFilteredItems.cyberware.filter((item: any) =>
-      item.name.toLowerCase().includes(q) ||
-      item.type?.toLowerCase().includes(q) ||
-      item.description?.toLowerCase().includes(q)
-    );
-    return sortItems(list, 'Ciberware');
-  }, [searchQuery, selectedCategory, bookFilteredItems, sortItems]);
-
-  const filteredPrograms = useMemo(() => {
-    if (selectedCategory !== 'all' && selectedCategory !== 'programs') return [];
-    const q = searchQuery.toLowerCase();
-    const list = bookFilteredItems.programs.filter((item: any) =>
-      item.name.toLowerCase().includes(q) ||
-      item.class?.toLowerCase().includes(q) ||
-      item.description?.toLowerCase().includes(q)
-    );
-    return sortItems(list, 'Programa');
-  }, [searchQuery, selectedCategory, bookFilteredItems, sortItems]);
-
-  const filteredAmmo = useMemo(() => {
-    if (selectedCategory !== 'all' && selectedCategory !== 'ammunition') return [];
-    const q = searchQuery.toLowerCase();
-    const list = bookFilteredItems.ammunition.filter((item: any) =>
-      item.name.toLowerCase().includes(q) ||
-      item.description?.toLowerCase().includes(q)
-    );
-    return sortItems(list, 'Munición');
-  }, [searchQuery, selectedCategory, bookFilteredItems, sortItems]);
-
-  const filteredAttachments = useMemo(() => {
-    if (selectedCategory !== 'all' && selectedCategory !== 'attachments') return [];
-    const q = searchQuery.toLowerCase();
-    const list = bookFilteredItems.attachments.filter((item: any) =>
-      item.name.toLowerCase().includes(q) ||
-      item.description?.toLowerCase().includes(q)
-    );
-    return sortItems(list, 'Accesorio');
-  }, [searchQuery, selectedCategory, bookFilteredItems, sortItems]);
-
-  const filteredDrugs = useMemo(() => {
-    if (selectedCategory !== 'all' && selectedCategory !== 'drugs') return [];
-    const q = searchQuery.toLowerCase();
-    const list = bookFilteredItems.drugs.filter((item: any) =>
-      item.name.toLowerCase().includes(q) ||
-      item.primaryEffect?.toLowerCase().includes(q) ||
-      item.secondaryEffect?.toLowerCase().includes(q)
-    );
-    return sortItems(list, 'Droga');
-  }, [searchQuery, selectedCategory, bookFilteredItems, sortItems]);
-
-  const filteredGear = useMemo(() => {
-    if (selectedCategory !== 'all' && selectedCategory !== 'gear') return [];
-    const q = searchQuery.toLowerCase();
-    const list = bookFilteredItems.gear.filter((item: any) =>
-      item.name.toLowerCase().includes(q) ||
-      item.description?.toLowerCase().includes(q)
-    );
-    return sortItems(list, 'Equipo');
-  }, [searchQuery, selectedCategory, bookFilteredItems, sortItems]);
-
-  const totalResults = 
-    filteredWeapons.length + 
-    filteredArmor.length + 
-    filteredCyberware.length + 
-    filteredPrograms.length + 
-    filteredAmmo.length + 
-    filteredAttachments.length + 
-    filteredDrugs.length + 
-    filteredGear.length;
 
   // Filter for Expansion Rule Systems
   const filteredRuleSystems = useMemo(() => {
@@ -630,9 +501,11 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
     });
   }, [systemSearchQuery, systemSourceFilter]);
 
+  // La sinopsis aparece con un solo PDF elegido, si su libro tiene una.
   const activeBookMeta = useMemo(() => {
-    return SOURCEBOOKS_CATALOG.find((b) => b.id === selectedBookFilter) || SOURCEBOOKS_CATALOG[0];
-  }, [selectedBookFilter]);
+    const bookId = filter.pdfs.length === 1 ? PDF_SYNOPSIS[filter.pdfs[0]] : undefined;
+    return bookId ? SOURCEBOOKS_CATALOG.find((b) => b.id === bookId) : undefined;
+  }, [filter.pdfs]);
 
   /* Helper to render rich mechanical details */
   const renderItemDetails = (item: any, category: CompendiumCategory) => {
@@ -1207,6 +1080,1200 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
     );
   };
 
+  // Tarjeta y fila de cada tipo. Son las de siempre, separadas para poder agruparlas (v5.50.0).
+  const cardOf: Record<CatalogCategory, (item: any) => React.ReactNode> = {
+    weapons: (weapon) => {
+      const equippedCount = activeChar.equippedWeapons.filter((w) => w.id === weapon.id).length;
+      const isEquipped = equippedCount > 0;
+      const isMelee = weapon.type === 'Melee' || !weapon.standardMag;
+      const isExpanded = expandedItemId === weapon.id;
+      const visualType = getVisualTypeForWeapon(weapon);
+
+      return (
+        <div
+          key={weapon.id}
+          onClick={() => toggleExpand(weapon.id)}
+          className={`group bg-[#12141f] border rounded-xs chamfer-card space-y-2 cursor-pointer select-none p-3.5 transition-all hover:border-cyan-400/70 hover:bg-slate-900/95 ${
+            isExpanded ? 'border-cyan-400/80 bg-slate-900/90 shadow-lg shadow-cyan-950/30' : 'border-[#262c3e]'
+          }`}
+        >
+          {/* Header (~26px) */}
+          <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
+            <div className="flex items-center gap-1.5 min-w-0 flex-1">
+              <WeaponImage id={weapon.id} className="w-12 h-9 sm:w-20 sm:h-12" fallback={<ItemVisualPlaceholder type={visualType} size="sm" className="w-6 h-6 shrink-0" />} />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={weapon.name}>
+                    {weapon.name}
+                  </h4>
+                  {renderPdfBadge(weapon.sourceBookTitle, weapon.sourcePage)}
+                </div>
+                <span className="text-[10px] text-[#f59e0b] font-mono-code">
+                  {weapon.cost} eb
+                </span>
+              </div>
+            </div>
+
+            {/* Top-Right Quick Action Button */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                handleAcquire(
+                  weapon.id,
+                  weapon.name,
+                  weapon.cost,
+                  spendMoneyMode ? 'buy' : 'loot',
+                  () => equipWeaponFromCatalog(weapon as WeaponItem)
+                );
+              }}
+              className={`px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn flex items-center gap-1 shrink-0 active:scale-95 ${
+                isEquipped
+                  ? 'bg-[#10b981]/20 border border-[#10b981] text-[#10b981] hover:bg-[#10b981]/30'
+                  : spendMoneyMode
+                    ? 'bg-[#10b981]/15 hover:bg-[#10b981] border border-[#10b981]/60 text-[#10b981] hover:text-[#0b0e17]'
+                    : 'bg-[#f43f5e]/20 hover:bg-[#f43f5e] border border-[#f43f5e] text-[#f43f5e] hover:text-white'
+              }`}
+              title={spendMoneyMode ? `Comprar y equipar (-${weapon.cost} €$)` : 'Equipar gratis (Loot)'}
+            >
+              {isEquipped ? (
+                <>
+                  <Check className="w-3 h-3" />
+                  <span>{equippedCount > 1 ? `x${equippedCount}` : 'Equipada'}</span>
+                  <span className="text-[9px] text-[#94a3b8] hover:text-white">+</span>
+                </>
+              ) : (
+                <>
+                  <Plus className="w-3 h-3" />
+                  <span>{spendMoneyMode ? `💳 -${weapon.cost} eb` : '🎁 Equipar'}</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Stat Pills in 1 Single Horizontal Strip with Tooltips */}
+          <div className="flex flex-wrap items-center gap-1 text-[10px] font-mono-code">
+            <span className="px-1.5 py-0.2 bg-[#f43f5e]/15 text-[#f43f5e] rounded-xs font-bold border border-[#f43f5e]/30">
+              {isMelee ? '⚔️' : '💥'} {weapon.damage}
+            </span>
+            <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#94a3b8] rounded-xs border border-[#262c3e]">
+              <TacticalTooltip term="ROF">ROF {weapon.rof}</TacticalTooltip>
+            </span>
+            {!isMelee && (
+              <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#38bdf8] rounded-xs border border-[#262c3e]">
+                <TacticalTooltip term="MAG">MAG {weapon.standardMag}</TacticalTooltip>
+              </span>
+            )}
+            <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#94a3b8] rounded-xs border border-[#262c3e]">
+              <TacticalTooltip term="HANDS">{weapon.hands}H</TacticalTooltip>
+            </span>
+            {weapon.altFireModes?.includes('Autofire') && (
+              <span className="px-1.5 py-0.2 bg-[#f59e0b]/15 text-[#f59e0b] rounded-xs border border-[#f59e0b]/30 font-bold">
+                🔥 AUTO
+              </span>
+            )}
+            <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#64748b] rounded-xs border border-[#262c3e]">
+              {weapon.skill}
+            </span>
+          </div>
+
+          {/* Wide Bottom Interactive Bar */}
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleExpand(weapon.id);
+            }}
+            className="w-full py-1.5 mt-2 bg-slate-900/80 border-t border-slate-800 group-hover:border-cyan-500/40 text-slate-400 group-hover:text-cyan-300 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors rounded-b-xs"
+          >
+            {isExpanded ? (
+              <span>[ ▴ OCULTAR DETALLES ]</span>
+            ) : (
+              <span>[ ▾ VER DETALLES Y REGLAS DEL ÍTEM ]</span>
+            )}
+          </div>
+
+          {/* Expanded Section */}
+          {isExpanded && (
+            <div 
+              onClick={(e) => e.stopPropagation()} 
+              className="pt-2.5 border-t border-[#262c3e] cursor-default select-text"
+            >
+              {renderItemDetails(weapon, 'weapons')}
+            </div>
+          )}
+        </div>
+      );
+    },
+    armor: (armor) => {
+      const isHeadEquipped = activeChar.headArmor.name.includes(armor.name);
+      const isBodyEquipped = activeChar.bodyArmor.name.includes(armor.name);
+      const isExpanded = expandedItemId === armor.id;
+
+      return (
+        <div
+          key={armor.id}
+          onClick={() => toggleExpand(armor.id)}
+          className={`group bg-[#12141f] border rounded-xs chamfer-card space-y-2 cursor-pointer select-none p-3.5 transition-all hover:border-cyan-400/70 hover:bg-slate-900/95 ${
+            isExpanded ? 'border-cyan-400/80 bg-slate-900/90 shadow-lg shadow-cyan-950/30' : 'border-[#262c3e]'
+          }`}
+        >
+          {/* Header */}
+          <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 min-h-[26px]">
+            <GearImage id={armor.id} className="w-12 h-12" />
+            <div className="min-w-0 flex-1 basis-44 sm:basis-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={armor.name}>
+                  {armor.name}
+                </h4>
+                {renderPdfBadge(armor.sourceBookTitle, armor.sourcePage)}
+              </div>
+              <span className="text-[10px] text-[#f59e0b] font-mono-code">
+                {armor.cost} eb
+              </span>
+            </div>
+
+            {/* Quick Equip Buttons */}
+            <div className="flex items-center gap-1 shrink-0 ml-auto">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleAcquire(armor.id, `${armor.name} (Cabeza)`, armor.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(armor as ArmorItem, 'head'));
+                }}
+                className={`px-1.5 py-0.5 rounded-xs text-[9px] font-mono-code font-bold transition-all cursor-pointer ${
+                  isHeadEquipped
+                    ? 'bg-[#10b981]/20 border border-[#10b981] text-[#10b981]'
+                    : 'bg-[#181b2a] hover:bg-[#38bdf8]/20 border border-[#262c3e] hover:border-[#38bdf8] text-[#38bdf8]'
+                }`}
+                title="Equipar en Cabeza"
+              >
+                Cab
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleAcquire(armor.id, `${armor.name} (Cuerpo)`, armor.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(armor as ArmorItem, 'body'));
+                }}
+                className={`px-1.5 py-0.5 rounded-xs text-[9px] font-mono-code font-bold transition-all cursor-pointer ${
+                  isBodyEquipped
+                    ? 'bg-[#10b981]/20 border border-[#10b981] text-[#10b981]'
+                    : 'bg-[#181b2a] hover:bg-[#38bdf8]/20 border border-[#262c3e] hover:border-[#38bdf8] text-[#38bdf8]'
+                }`}
+                title="Equipar en Cuerpo"
+              >
+                Cuer
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleAcquire(armor.id, `${armor.name} (Ambos)`, armor.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(armor as ArmorItem, 'both'));
+                }}
+                className="px-1.5 py-0.5 bg-[#38bdf8]/20 hover:bg-[#38bdf8] border border-[#38bdf8] text-[#38bdf8] hover:text-[#0b0e17] rounded-xs text-[9px] font-mono-code font-bold transition-all cursor-pointer active:scale-95"
+                title="Equipar en Cabeza y Cuerpo"
+              >
+                Ambos
+              </button>
+            </div>
+          </div>
+
+          {/* Stat Pills */}
+          <div className="flex flex-wrap items-center gap-1 text-[10px] font-mono-code">
+            <span className="px-1.5 py-0.2 bg-[#38bdf8]/15 text-[#38bdf8] rounded-xs font-bold border border-[#38bdf8]/30">
+              <TacticalTooltip term="SP">SP {armor.sp}</TacticalTooltip>
+            </span>
+            <span className={`px-1.5 py-0.2 rounded-xs border ${armor.penalty < 0 ? 'bg-[#f43f5e]/15 text-[#f43f5e] border-[#f43f5e]/30 font-bold' : 'bg-[#181b2a] text-[#10b981] border-[#262c3e]'}`}>
+              Pen: {armorPenaltyLabel(armor)}
+            </span>
+            <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#64748b] rounded-xs border border-[#262c3e]">
+              {armor.costTier}
+            </span>
+          </div>
+
+          {/* Wide Bottom Interactive Bar */}
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleExpand(armor.id);
+            }}
+            className="w-full py-1.5 mt-2 bg-slate-900/80 border-t border-slate-800 group-hover:border-cyan-500/40 text-slate-400 group-hover:text-cyan-300 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors rounded-b-xs"
+          >
+            {isExpanded ? (
+              <span>[ ▴ OCULTAR DETALLES ]</span>
+            ) : (
+              <span>[ ▾ VER DETALLES Y REGLAS DEL ÍTEM ]</span>
+            )}
+          </div>
+
+          {/* Expanded Section */}
+          {isExpanded && (
+            <div 
+              onClick={(e) => e.stopPropagation()} 
+              className="pt-2.5 border-t border-[#262c3e] cursor-default select-text"
+            >
+              {renderItemDetails(armor, 'armor')}
+            </div>
+          )}
+        </div>
+      );
+    },
+    cyberware: (cyber) => {
+      const installCount = countInstalls(activeChar.installedCyberwareIds, cyber.id);
+      const isInstalled = installCount > 0;
+      const anotherCheck = canInstallAnother(activeChar.installedCyberwareIds, cyber.id, activeChar.stats);
+      const isExpanded = expandedItemId === cyber.id;
+
+      return (
+        <div
+          key={cyber.id}
+          onClick={() => toggleExpand(cyber.id)}
+          className={`group bg-[#12141f] border rounded-xs chamfer-card space-y-2 cursor-pointer select-none p-3.5 transition-all hover:border-cyan-400/70 hover:bg-slate-900/95 ${
+            isExpanded ? 'border-cyan-400/80 bg-slate-900/90 shadow-lg shadow-cyan-950/30' : 'border-[#262c3e]'
+          }`}
+        >
+          {/* Header */}
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 min-h-[26px]">
+            <CyberwareIcon item={cyber} className="w-12 h-12" />
+            <div className="min-w-[140px] flex-1">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={cyber.name}>
+                  {cyber.name}
+                </h4>
+                {renderPdfBadge(cyber.sourceBookTitle, cyber.sourcePage)}
+              </div>
+              <span className="text-[10px] text-[#f59e0b] font-mono-code">
+                {cyber.cost} eb
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1 shrink-0 ml-auto">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                if (isInstalled) {
+                  toggleCyberwareInstall(cyber.id, cyber.humanityLoss ? parseHumanityLossAverage(String(cyber.humanityLoss)) : undefined);
+                  showFeedback(cyber.id, 'Ciberware desinstalado');
+                } else {
+                  handleAcquire(cyber.id, cyber.name, cyber.cost, spendMoneyMode ? 'buy' : 'loot', () => toggleCyberwareInstall(cyber.id, cyber.humanityLoss ? parseHumanityLossAverage(String(cyber.humanityLoss)) : undefined));
+                }
+              }}
+              className={`px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 ${
+                isInstalled
+                  ? 'bg-[#f43f5e]/20 hover:bg-[#f43f5e] border border-[#f43f5e] text-[#f43f5e] hover:text-white'
+                  : spendMoneyMode
+                    ? 'bg-[#10b981]/20 hover:bg-[#10b981] border border-[#10b981] text-[#10b981] hover:text-[#0b0e17]'
+                    : 'bg-[#a855f7]/20 hover:bg-[#a855f7] border border-[#a855f7] text-[#a855f7] hover:text-white'
+              }`}
+            >
+              {isInstalled ? (installCount > 1 ? `Desinstalar ×${installCount}` : 'Desinstalar') : spendMoneyMode ? `💳 -${cyber.cost} eb` : '🎁 + Instalar'}
+            </button>
+            {isInstalled && (
+              <button
+                disabled={!anotherCheck.ok}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleAcquire(cyber.id, cyber.name, cyber.cost, spendMoneyMode ? 'buy' : 'loot', () => {
+                    installCyberwareAdvanced({
+                      cyberwareId: cyber.id,
+                      cyberwareName: cyber.name,
+                      humanityLossAmount: cyber.humanityLoss ? parseHumanityLossAverage(String(cyber.humanityLoss)) : 7,
+                      cost: 0,
+                      spendMoney: false
+                    });
+                  });
+                }}
+                className="px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 bg-[#10b981]/20 hover:bg-[#10b981] border border-[#10b981] text-[#10b981] hover:text-[#0b0e17] disabled:opacity-40 disabled:cursor-not-allowed"
+                title={anotherCheck.ok ? 'Instalar otra copia' : anotherCheck.reason}
+              >
+                Instalar otro
+              </button>
+            )}
+            </div>
+          </div>
+
+          {/* Stat Pills */}
+          <div className="flex flex-wrap items-center gap-1 text-[10px] font-mono-code">
+            <CyberCategoryTooltip category={cyber.type || 'Cyberware'}>
+              <span className="px-1.5 py-0.2 bg-[#a855f7]/15 text-[#a855f7] rounded-xs font-bold border border-[#a855f7]/30 cursor-help hover:border-[#a855f7]">
+                {cyber.type}
+              </span>
+            </CyberCategoryTooltip>
+            <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#f43f5e] rounded-xs border border-[#262c3e]">
+              <TacticalTooltip term="HL">HL: {cyber.humanityLoss}</TacticalTooltip>
+            </span>
+            <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#64748b] rounded-xs border border-[#262c3e]">
+              {cyber.install}
+            </span>
+          </div>
+
+          {/* Wide Bottom Interactive Bar */}
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleExpand(cyber.id);
+            }}
+            className="w-full py-1.5 mt-2 bg-slate-900/80 border-t border-slate-800 group-hover:border-cyan-500/40 text-slate-400 group-hover:text-cyan-300 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors rounded-b-xs"
+          >
+            {isExpanded ? (
+              <span>[ ▴ OCULTAR DETALLES ]</span>
+            ) : (
+              <span>[ ▾ VER DETALLES Y REGLAS DEL ÍTEM ]</span>
+            )}
+          </div>
+
+          {/* Expanded Section */}
+          {isExpanded && (
+            <div 
+              onClick={(e) => e.stopPropagation()} 
+              className="pt-2.5 border-t border-[#262c3e] cursor-default select-text"
+            >
+              {renderItemDetails(cyber, 'cyberware')}
+            </div>
+          )}
+        </div>
+      );
+    },
+    programs: (prog) => {
+      const isExpanded = expandedItemId === prog.id;
+      return (
+        <div
+          key={prog.id}
+          onClick={() => toggleExpand(prog.id)}
+          className={`group bg-[#12141f] border rounded-xs chamfer-card space-y-2 cursor-pointer select-none p-3.5 transition-all hover:border-cyan-400/70 hover:bg-slate-900/95 ${
+            isExpanded ? 'border-cyan-400/80 bg-slate-900/90 shadow-lg shadow-cyan-950/30' : 'border-[#262c3e]'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={prog.name}>
+                  {prog.name}
+                </h4>
+                {renderPdfBadge(prog.sourceBookTitle, prog.sourcePage)}
+              </div>
+            </div>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                acquireStock(prog, 'programs', spendMoneyMode ? 'buy' : 'loot');
+              }}
+              className="px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 bg-[#181b2a] hover:bg-[#10b981]/20 border border-[#262c3e] hover:border-[#10b981] text-[#10b981]"
+            >
+              {spendMoneyMode ? `💳 -${prog.cost} eb` : '🎁 Obtener'}
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1 text-[10px] font-mono-code">
+            <span className="px-1.5 py-0.2 bg-[#10b981]/15 text-[#10b981] rounded-xs font-bold border border-[#10b981]/30">
+              {prog.class}
+            </span>
+            {prog.atk !== undefined && (
+              <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#f43f5e] rounded-xs border border-[#262c3e]">
+                ATK {prog.atk}
+              </span>
+            )}
+            {prog.def !== undefined && (
+              <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#38bdf8] rounded-xs border border-[#262c3e]">
+                DEF {prog.def}
+              </span>
+            )}
+            {prog.rez !== undefined && (
+              <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#10b981] rounded-xs border border-[#262c3e]">
+                REZ {prog.rez}
+              </span>
+            )}
+          </div>
+
+          {/* Wide Bottom Interactive Bar */}
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleExpand(prog.id);
+            }}
+            className="w-full py-1.5 mt-2 bg-slate-900/80 border-t border-slate-800 group-hover:border-cyan-500/40 text-slate-400 group-hover:text-cyan-300 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors rounded-b-xs"
+          >
+            {isExpanded ? (
+              <span>[ ▴ OCULTAR DETALLES ]</span>
+            ) : (
+              <span>[ ▾ VER DETALLES Y REGLAS DEL ÍTEM ]</span>
+            )}
+          </div>
+
+          {isExpanded && (
+            <div 
+              onClick={(e) => e.stopPropagation()} 
+              className="pt-2.5 border-t border-[#262c3e] cursor-default select-text"
+            >
+              {renderItemDetails(prog, 'programs')}
+            </div>
+          )}
+        </div>
+      );
+    },
+    ammunition: (ammo) => {
+      const isExpanded = expandedItemId === ammo.id;
+      return (
+        <div
+          key={ammo.id}
+          onClick={() => toggleExpand(ammo.id)}
+          className={`group bg-[#12141f] border rounded-xs chamfer-card space-y-2 cursor-pointer select-none p-3.5 transition-all hover:border-cyan-400/70 hover:bg-slate-900/95 ${
+            isExpanded ? 'border-cyan-400/80 bg-slate-900/90 shadow-lg shadow-cyan-950/30' : 'border-[#262c3e]'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <AmmoHoverTooltip ammoIdOrName={ammo.name}>
+                  <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech cursor-help hover:text-amber-300" title={ammo.name}>
+                    {ammo.name}
+                  </h4>
+                </AmmoHoverTooltip>
+                {renderPdfBadge(ammo.sourceBookTitle, ammo.sourcePage)}
+              </div>
+            </div>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                acquireStock(ammo, 'ammunition', spendMoneyMode ? 'buy' : 'loot');
+              }}
+              className="px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 bg-[#181b2a] hover:bg-[#f59e0b]/20 border border-[#262c3e] hover:border-[#f59e0b] text-[#f59e0b]"
+            >
+              {spendMoneyMode ? `💳 -${ammo.cost} eb` : '🎁 Obtener'}
+            </button>
+          </div>
+          <div className="flex items-center gap-1 text-[10px] font-mono-code">
+            <span className="px-1.5 py-0.2 bg-[#f59e0b]/15 text-[#f59e0b] rounded-xs border border-[#f59e0b]/30">
+              {ammo.costTier}
+            </span>
+            <span className="text-[#64748b] text-[10px]">{ammo.cost} eb</span>
+          </div>
+
+          {/* Wide Bottom Interactive Bar */}
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleExpand(ammo.id);
+            }}
+            className="w-full py-1.5 mt-2 bg-slate-900/80 border-t border-slate-800 group-hover:border-cyan-500/40 text-slate-400 group-hover:text-cyan-300 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors rounded-b-xs"
+          >
+            {isExpanded ? (
+              <span>[ ▴ OCULTAR DETALLES ]</span>
+            ) : (
+              <span>[ ▾ VER DETALLES Y REGLAS DEL ÍTEM ]</span>
+            )}
+          </div>
+
+          {isExpanded && (
+            <div 
+              onClick={(e) => e.stopPropagation()} 
+              className="pt-2.5 border-t border-[#262c3e] cursor-default select-text"
+            >
+              {renderItemDetails(ammo, 'ammunition')}
+            </div>
+          )}
+        </div>
+      );
+    },
+    attachments: (att) => {
+      const isExpanded = expandedItemId === att.id;
+      return (
+        <div
+          key={att.id}
+          onClick={() => toggleExpand(att.id)}
+          className={`group bg-[#12141f] border rounded-xs chamfer-card space-y-2 cursor-pointer select-none p-3.5 transition-all hover:border-cyan-400/70 hover:bg-slate-900/95 ${
+            isExpanded ? 'border-cyan-400/80 bg-slate-900/90 shadow-lg shadow-cyan-950/30' : 'border-[#262c3e]'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={att.name}>
+                  {att.name}
+                </h4>
+                {renderPdfBadge(att.sourceBookTitle, att.sourcePage)}
+              </div>
+            </div>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                acquireStock(att, 'attachments', spendMoneyMode ? 'buy' : 'loot');
+              }}
+              className="px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 bg-[#181b2a] hover:bg-[#38bdf8]/20 border border-[#262c3e] hover:border-[#38bdf8] text-[#38bdf8]"
+            >
+              {spendMoneyMode ? `💳 -${att.cost} eb` : '🎁 Obtener'}
+            </button>
+          </div>
+          <div className="flex items-center gap-1 text-[10px] font-mono-code">
+            <span className="px-1.5 py-0.2 bg-[#38bdf8]/15 text-[#38bdf8] rounded-xs border border-[#38bdf8]/30">
+              {att.slots} ranuras
+            </span>
+            <span className="text-[#64748b] text-[10px]">{att.cost} eb</span>
+          </div>
+
+          {/* Wide Bottom Interactive Bar */}
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleExpand(att.id);
+            }}
+            className="w-full py-1.5 mt-2 bg-slate-900/80 border-t border-slate-800 group-hover:border-cyan-500/40 text-slate-400 group-hover:text-cyan-300 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors rounded-b-xs"
+          >
+            {isExpanded ? (
+              <span>[ ▴ OCULTAR DETALLES ]</span>
+            ) : (
+              <span>[ ▾ VER DETALLES Y REGLAS DEL ÍTEM ]</span>
+            )}
+          </div>
+
+          {isExpanded && (
+            <div 
+              onClick={(e) => e.stopPropagation()} 
+              className="pt-2.5 border-t border-[#262c3e] cursor-default select-text"
+            >
+              {renderItemDetails(att, 'attachments')}
+            </div>
+          )}
+        </div>
+      );
+    },
+    drugs: (drug) => {
+      const isExpanded = expandedItemId === drug.id;
+      return (
+        <div
+          key={drug.id}
+          onClick={() => toggleExpand(drug.id)}
+          className={`group bg-[#12141f] border rounded-xs chamfer-card space-y-2 cursor-pointer select-none p-3.5 transition-all hover:border-cyan-400/70 hover:bg-slate-900/95 ${
+            isExpanded ? 'border-cyan-400/80 bg-slate-900/90 shadow-lg shadow-cyan-950/30' : 'border-[#262c3e]'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={drug.name}>
+                  {drug.name}
+                </h4>
+                {renderPdfBadge(drug.sourceBookTitle, drug.sourcePage)}
+              </div>
+            </div>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                acquireStock(drug, 'drugs', spendMoneyMode ? 'buy' : 'loot');
+              }}
+              className="px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 bg-[#181b2a] hover:bg-[#ec4899]/20 border border-[#262c3e] hover:border-[#ec4899] text-[#ec4899]"
+            >
+              {spendMoneyMode ? `💳 -${drug.cost} eb` : '🎁 Obtener'}
+            </button>
+          </div>
+          <div className="flex flex-wrap items-center gap-1 text-[10px] font-mono-code">
+            <span className="px-1.5 py-0.2 bg-[#ec4899]/15 text-[#ec4899] rounded-xs border border-[#ec4899]/30">
+              {drug.duration}
+            </span>
+            {drug.addictionDv > 0 && (
+              <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#f43f5e] rounded-xs border border-[#262c3e]">
+                DV {drug.addictionDv}
+              </span>
+            )}
+            <span className="text-[#64748b] text-[10px]">{drug.cost} eb</span>
+          </div>
+
+          {/* Wide Bottom Interactive Bar */}
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleExpand(drug.id);
+            }}
+            className="w-full py-1.5 mt-2 bg-slate-900/80 border-t border-slate-800 group-hover:border-cyan-500/40 text-slate-400 group-hover:text-cyan-300 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors rounded-b-xs"
+          >
+            {isExpanded ? (
+              <span>[ ▴ OCULTAR DETALLES ]</span>
+            ) : (
+              <span>[ ▾ VER DETALLES Y REGLAS DEL ÍTEM ]</span>
+            )}
+          </div>
+
+          {isExpanded && (
+            <div 
+              onClick={(e) => e.stopPropagation()} 
+              className="pt-2.5 border-t border-[#262c3e] cursor-default select-text"
+            >
+              {renderItemDetails(drug, 'drugs')}
+            </div>
+          )}
+        </div>
+      );
+    },
+    gear: (g) => {
+      const isExpanded = expandedItemId === g.id;
+      return (
+        <div
+          key={g.id}
+          onClick={() => toggleExpand(g.id)}
+          className={`group bg-[#12141f] border rounded-xs chamfer-card space-y-2 cursor-pointer select-none p-3.5 transition-all hover:border-cyan-400/70 hover:bg-slate-900/95 ${
+            isExpanded ? 'border-cyan-400/80 bg-slate-900/90 shadow-lg shadow-cyan-950/30' : 'border-[#262c3e]'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
+            <GearImage id={g.id} className="w-12 h-12" />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={g.name}>
+                  {g.name}
+                </h4>
+                {renderPdfBadge(g.sourceBookTitle, g.sourcePage)}
+              </div>
+            </div>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                acquireStock(g, 'gear', spendMoneyMode ? 'buy' : 'loot');
+              }}
+              className="px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 bg-[#181b2a] hover:bg-[#38bdf8]/20 border border-[#262c3e] hover:border-[#38bdf8] text-[#38bdf8]"
+            >
+              {spendMoneyMode ? `💳 -${g.cost} eb` : '🎁 Obtener'}
+            </button>
+          </div>
+          <div className="flex items-center gap-1 text-[10px] font-mono-code">
+            <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#64748b] rounded-xs border border-[#262c3e]">
+              {g.costTier}
+            </span>
+            <span className="text-[#64748b] text-[10px]">{g.cost} eb</span>
+          </div>
+
+          {/* Wide Bottom Interactive Bar */}
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleExpand(g.id);
+            }}
+            className="w-full py-1.5 mt-2 bg-slate-900/80 border-t border-slate-800 group-hover:border-cyan-500/40 text-slate-400 group-hover:text-cyan-300 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors rounded-b-xs"
+          >
+            {isExpanded ? (
+              <span>[ ▴ OCULTAR DETALLES ]</span>
+            ) : (
+              <span>[ ▾ VER DETALLES Y REGLAS DEL ÍTEM ]</span>
+            )}
+          </div>
+
+          {isExpanded && (
+            <div 
+              onClick={(e) => e.stopPropagation()} 
+              className="pt-2.5 border-t border-[#262c3e] cursor-default select-text"
+            >
+              {renderItemDetails(g, 'gear')}
+            </div>
+          )}
+        </div>
+      );
+    }
+  };
+
+  const rowOf: Record<CatalogCategory, (item: any) => React.ReactNode> = {
+    weapons: (w) => {
+      const isEquipped = activeChar.equippedWeapons.some((ew) => ew.id === w.id);
+      const isMelee = w.type === 'Melee' || !w.standardMag;
+      const isExpanded = expandedItemId === w.id;
+      return (
+        <React.Fragment key={w.id}>
+          <tr 
+            onClick={() => toggleExpand(w.id)}
+            className={`hover:bg-[#181b2a]/60 transition-colors cursor-pointer ${isExpanded ? 'bg-[#181b2a]/80' : ''}`}
+          >
+            <td className="py-1.5 px-3">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
+                <WeaponImage id={w.id} className="w-14 h-7" />
+                <div className="font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]" title={w.name}>
+                  {w.name}
+                </div>
+              </div>
+              <div className="text-[10px] text-[#64748b] truncate max-w-[200px] pl-3.5">{w.skill}</div>
+            </td>
+            <td className="py-1.5 px-2">
+              <span className="text-[10px] px-1.5 py-0.2 rounded-xs bg-[#f43f5e]/15 text-[#f43f5e] border border-[#f43f5e]/30 font-bold">
+                Arma
+              </span>
+            </td>
+            <td className="py-1.5 px-2">
+              {renderPdfBadge(w.sourceBookTitle, w.sourcePage)}
+            </td>
+            <td className="py-1.5 px-2 text-[11px] text-[#cbd5e1]">
+              <span className="font-bold text-[#f43f5e] mr-2">{w.damage}</span>
+              <span className="text-[#64748b] mr-2">
+                <TacticalTooltip term="ROF">ROF {w.rof}</TacticalTooltip>
+              </span>
+              {!isMelee && (
+                <span className="text-[#38bdf8] mr-2">
+                  <TacticalTooltip term="MAG">MAG {w.standardMag}</TacticalTooltip>
+                </span>
+              )}
+              {w.altFireModes?.includes('Autofire') && <span className="text-[#f59e0b] font-bold mr-2">AUTO</span>}
+            </td>
+            <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
+              {w.cost} eb
+            </td>
+            <td className="py-1.5 px-3 text-right">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleAcquire(w.id, w.name, w.cost, spendMoneyMode ? 'buy' : 'loot', () => equipWeaponFromCatalog(w as WeaponItem));
+                }}
+                className={`px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer ${
+                  isEquipped
+                    ? 'bg-[#10b981]/20 border border-[#10b981] text-[#10b981]'
+                    : spendMoneyMode
+                      ? 'bg-[#10b981]/20 hover:bg-[#10b981] border border-[#10b981] text-[#10b981] hover:text-[#0b0e17]'
+                      : 'bg-[#f43f5e]/20 hover:bg-[#f43f5e] border border-[#f43f5e] text-[#f43f5e] hover:text-white'
+                }`}
+              >
+                {isEquipped ? '✓ Equipada' : spendMoneyMode ? `💳 -${w.cost} eb` : '🎁 Equipar'}
+              </button>
+            </td>
+          </tr>
+          {isExpanded && (
+            <tr className="bg-[#0f111a] border-b border-[#262c3e]">
+              <td colSpan={6} className="p-3">
+                {renderItemDetails(w, 'weapons')}
+              </td>
+            </tr>
+          )}
+        </React.Fragment>
+      );
+    },
+    armor: (a) => {
+      const isHead = activeChar.headArmor.name.includes(a.name);
+      const isBody = activeChar.bodyArmor.name.includes(a.name);
+      const isExpanded = expandedItemId === a.id;
+      return (
+        <React.Fragment key={a.id}>
+          <tr 
+            onClick={() => toggleExpand(a.id)}
+            className={`hover:bg-[#181b2a]/60 transition-colors cursor-pointer ${isExpanded ? 'bg-[#181b2a]/80' : ''}`}
+          >
+            <td className="py-1.5 px-3">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
+                <GearImage id={a.id} className="w-8 h-8" />
+                <div className="font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]" title={a.name}>
+                  {a.name}
+                </div>
+              </div>
+              <div className="text-[10px] text-[#64748b] truncate max-w-[200px] pl-3.5">{a.description}</div>
+            </td>
+            <td className="py-1.5 px-2">
+              <span className="text-[10px] px-1.5 py-0.2 rounded-xs bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/30 font-bold">
+                Blindaje
+              </span>
+            </td>
+            <td className="py-1.5 px-2">
+              {renderPdfBadge(a.sourceBookTitle, a.sourcePage)}
+            </td>
+            <td className="py-1.5 px-2 text-[11px] text-[#cbd5e1]">
+              <span className="font-bold text-[#38bdf8] mr-2">
+                <TacticalTooltip term="SP">SP {a.sp}</TacticalTooltip>
+              </span>
+              <span className={a.penalty < 0 ? 'text-[#f43f5e] mr-2 font-bold' : 'text-[#10b981] mr-2'}>
+                Pen: {armorPenaltyLabel(a)}
+              </span>
+            </td>
+            <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
+              {a.cost} eb
+            </td>
+            <td className="py-1.5 px-3 text-right">
+              <div className="inline-flex gap-1">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleAcquire(a.id, `${a.name} (Cabeza)`, a.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(a as ArmorItem, 'head'));
+                  }}
+                  className={`px-1.5 py-0.5 rounded-xs text-[9px] font-bold ${
+                    isHead ? 'bg-[#10b981]/20 border border-[#10b981] text-[#10b981]' : 'bg-[#181b2a] border border-[#262c3e] text-[#38bdf8]'
+                  }`}
+                >
+                  Cab
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleAcquire(a.id, `${a.name} (Cuerpo)`, a.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(a as ArmorItem, 'body'));
+                  }}
+                  className={`px-1.5 py-0.5 rounded-xs text-[9px] font-bold ${
+                    isBody ? 'bg-[#10b981]/20 border border-[#10b981] text-[#10b981]' : 'bg-[#181b2a] border border-[#262c3e] text-[#38bdf8]'
+                  }`}
+                >
+                  Cuer
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleAcquire(a.id, `${a.name} (Ambos)`, a.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(a as ArmorItem, 'both'));
+                  }}
+                  className="px-1.5 py-0.5 bg-[#38bdf8]/20 hover:bg-[#38bdf8] border border-[#38bdf8] text-[#38bdf8] hover:text-[#0b0e17] rounded-xs text-[9px] font-bold"
+                >
+                  Ambos
+                </button>
+              </div>
+            </td>
+          </tr>
+          {isExpanded && (
+            <tr className="bg-[#0f111a] border-b border-[#262c3e]">
+              <td colSpan={6} className="p-3">
+                {renderItemDetails(a, 'armor')}
+              </td>
+            </tr>
+          )}
+        </React.Fragment>
+      );
+    },
+    cyberware: (c) => {
+      const installCount = countInstalls(activeChar.installedCyberwareIds, c.id);
+      const isInstalled = installCount > 0;
+      const anotherCheck = canInstallAnother(activeChar.installedCyberwareIds, c.id, activeChar.stats);
+      const isExpanded = expandedItemId === c.id;
+      return (
+        <React.Fragment key={c.id}>
+          <tr 
+            onClick={() => toggleExpand(c.id)}
+            className={`hover:bg-[#181b2a]/60 transition-colors cursor-pointer ${isExpanded ? 'bg-[#181b2a]/80' : ''}`}
+          >
+            <td className="py-1.5 px-3">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
+                <CyberwareIcon item={c} className="w-7 h-7" />
+                <div className="font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]" title={c.name}>
+                  {c.name}
+                </div>
+              </div>
+              <div className="text-[10px] text-[#64748b] truncate max-w-[200px] pl-3.5">{c.description}</div>
+            </td>
+            <td className="py-1.5 px-2">
+              <CyberCategoryTooltip category={c.type || 'Cyberware'}>
+                <span className="text-[10px] px-1.5 py-0.2 rounded-xs bg-[#a855f7]/15 text-[#a855f7] border border-[#a855f7]/30 font-bold cursor-help hover:border-[#a855f7]">
+                  {c.type}
+                </span>
+              </CyberCategoryTooltip>
+            </td>
+            <td className="py-1.5 px-2">
+              {renderPdfBadge(c.sourceBookTitle, c.sourcePage)}
+            </td>
+            <td className="py-1.5 px-2 text-[11px] text-[#cbd5e1]">
+              <span className="text-[#f43f5e] mr-2">
+                <TacticalTooltip term="HL">HL {c.humanityLoss}</TacticalTooltip>
+              </span>
+              <span className="text-[#64748b] mr-2">{c.install}</span>
+            </td>
+            <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
+              {c.cost} eb
+            </td>
+            <td className="py-1.5 px-3 text-right">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (isInstalled) {
+                    toggleCyberwareInstall(c.id, c.humanityLoss ? parseHumanityLossAverage(String(c.humanityLoss)) : undefined);
+                    showFeedback(c.id, 'Ciberware desinstalado');
+                  } else {
+                    handleAcquire(c.id, c.name, c.cost, spendMoneyMode ? 'buy' : 'loot', () => toggleCyberwareInstall(c.id, c.humanityLoss ? parseHumanityLossAverage(String(c.humanityLoss)) : undefined));
+                  }
+                }}
+                className={`px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer ${
+                  isInstalled
+                    ? 'bg-[#f43f5e]/20 border border-[#f43f5e] text-[#f43f5e]'
+                    : spendMoneyMode
+                      ? 'bg-[#10b981]/20 hover:bg-[#10b981] border border-[#10b981] text-[#10b981] hover:text-[#0b0e17]'
+                      : 'bg-[#a855f7]/20 hover:bg-[#a855f7] border border-[#a855f7] text-[#a855f7] hover:text-white'
+                }`}
+              >
+                {isInstalled ? (installCount > 1 ? `Desinstalar ×${installCount}` : 'Desinstalar') : spendMoneyMode ? `💳 -${c.cost} eb` : '🎁 + Instalar'}
+              </button>
+              {isInstalled && (
+                <button
+                  disabled={!anotherCheck.ok}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleAcquire(c.id, c.name, c.cost, spendMoneyMode ? 'buy' : 'loot', () => {
+                      installCyberwareAdvanced({
+                        cyberwareId: c.id,
+                        cyberwareName: c.name,
+                        humanityLossAmount: c.humanityLoss ? parseHumanityLossAverage(String(c.humanityLoss)) : 7,
+                        cost: 0,
+                        spendMoney: false
+                      });
+                    });
+                  }}
+                  className="ml-1 px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer bg-[#10b981]/20 hover:bg-[#10b981] border border-[#10b981] text-[#10b981] hover:text-[#0b0e17] disabled:opacity-40 disabled:cursor-not-allowed"
+                  title={anotherCheck.ok ? 'Instalar otra copia' : anotherCheck.reason}
+                >
+                  Instalar otro
+                </button>
+              )}
+            </td>
+          </tr>
+          {isExpanded && (
+            <tr className="bg-[#0f111a] border-b border-[#262c3e]">
+              <td colSpan={6} className="p-3">
+                {renderItemDetails(c, 'cyberware')}
+              </td>
+            </tr>
+          )}
+        </React.Fragment>
+      );
+    },
+    programs: (p) => {
+      const isExpanded = expandedItemId === p.id;
+      return (
+        <React.Fragment key={p.id}>
+          <tr 
+            onClick={() => toggleExpand(p.id)}
+            className={`hover:bg-[#181b2a]/60 transition-colors cursor-pointer ${isExpanded ? 'bg-[#181b2a]/80' : ''}`}
+          >
+            <td className="py-1.5 px-3 font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
+                <span>{p.name}</span>
+              </div>
+            </td>
+            <td className="py-1.5 px-2">
+              <span className="text-[10px] px-1.5 py-0.2 rounded-xs bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/30">
+                {p.class}
+              </span>
+            </td>
+            <td className="py-1.5 px-2">
+              {renderPdfBadge(p.sourceBookTitle, p.sourcePage)}
+            </td>
+            <td className="py-1.5 px-2 text-[11px] text-[#cbd5e1]">
+              {p.atk !== undefined && <span className="mr-2 text-[#f43f5e]">ATK {p.atk}</span>}
+              {p.def !== undefined && <span className="mr-2 text-[#38bdf8]">DEF {p.def}</span>}
+              {p.rez !== undefined && <span className="mr-2 text-[#10b981]">REZ {p.rez}</span>}
+              <span className="text-[#64748b] truncate">{p.description}</span>
+            </td>
+            <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
+              {p.cost} eb
+            </td>
+            <td className="py-1.5 px-3 text-right">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  acquireStock(p, 'programs', spendMoneyMode ? 'buy' : 'loot');
+                }}
+                className="px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer bg-[#181b2a] hover:bg-[#10b981]/20 border border-[#262c3e] hover:border-[#10b981] text-[#10b981]"
+              >
+                {spendMoneyMode ? `💳 -${p.cost} eb` : '🎁 Obtener'}
+              </button>
+            </td>
+          </tr>
+          {isExpanded && (
+            <tr className="bg-[#0f111a] border-b border-[#262c3e]">
+              <td colSpan={6} className="p-3">
+                {renderItemDetails(p, 'programs')}
+              </td>
+            </tr>
+          )}
+        </React.Fragment>
+      );
+    },
+    ammunition: (am) => {
+      const isExpanded = expandedItemId === am.id;
+      return (
+        <React.Fragment key={am.id}>
+          <tr 
+            onClick={() => toggleExpand(am.id)}
+            className={`hover:bg-[#181b2a]/60 transition-colors cursor-pointer ${isExpanded ? 'bg-[#181b2a]/80' : ''}`}
+          >
+            <td className="py-1.5 px-3 font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
+                <AmmoHoverTooltip ammoIdOrName={am.name}>
+                  <span className="cursor-help hover:text-amber-300">{am.name}</span>
+                </AmmoHoverTooltip>
+              </div>
+            </td>
+            <td className="py-1.5 px-2">
+              <span className="text-[10px] px-1.5 py-0.2 rounded-xs bg-[#f59e0b]/15 text-[#f59e0b] border border-[#f59e0b]/30">
+                Munición
+              </span>
+            </td>
+            <td className="py-1.5 px-2">
+              {renderPdfBadge(am.sourceBookTitle, am.sourcePage)}
+            </td>
+            <td className="py-1.5 px-2 text-[11px] text-[#94a3b8] truncate max-w-[300px]">
+              {am.description}
+            </td>
+            <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
+              {am.cost} eb
+            </td>
+            <td className="py-1.5 px-3 text-right">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  acquireStock(am, 'ammunition', spendMoneyMode ? 'buy' : 'loot');
+                }}
+                className="px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer bg-[#181b2a] hover:bg-[#f59e0b]/20 border border-[#262c3e] hover:border-[#f59e0b] text-[#f59e0b]"
+              >
+                {spendMoneyMode ? `💳 -${am.cost} eb` : '🎁 Obtener'}
+              </button>
+            </td>
+          </tr>
+          {isExpanded && (
+            <tr className="bg-[#0f111a] border-b border-[#262c3e]">
+              <td colSpan={6} className="p-3">
+                {renderItemDetails(am, 'ammunition')}
+              </td>
+            </tr>
+          )}
+        </React.Fragment>
+      );
+    },
+    attachments: (att) => {
+      const isExpanded = expandedItemId === att.id;
+      return (
+        <React.Fragment key={att.id}>
+          <tr 
+            onClick={() => toggleExpand(att.id)}
+            className={`hover:bg-[#181b2a]/60 transition-colors cursor-pointer ${isExpanded ? 'bg-[#181b2a]/80' : ''}`}
+          >
+            <td className="py-1.5 px-3 font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
+                <span>{att.name}</span>
+              </div>
+            </td>
+            <td className="py-1.5 px-2">
+              <span className="text-[10px] px-1.5 py-0.2 rounded-xs bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/30">
+                Accesorio
+              </span>
+            </td>
+            <td className="py-1.5 px-2">
+              {renderPdfBadge(att.sourceBookTitle, att.sourcePage)}
+            </td>
+            <td className="py-1.5 px-2 text-[11px] text-[#94a3b8] truncate max-w-[300px]">
+              {att.slots} ranuras • {att.description}
+            </td>
+            <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
+              {att.cost} eb
+            </td>
+            <td className="py-1.5 px-3 text-right">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  acquireStock(att, 'attachments', spendMoneyMode ? 'buy' : 'loot');
+                }}
+                className="px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer bg-[#181b2a] hover:bg-[#38bdf8]/20 border border-[#262c3e] hover:border-[#38bdf8] text-[#38bdf8]"
+              >
+                {spendMoneyMode ? `💳 -${att.cost} eb` : '🎁 Obtener'}
+              </button>
+            </td>
+          </tr>
+          {isExpanded && (
+            <tr className="bg-[#0f111a] border-b border-[#262c3e]">
+              <td colSpan={6} className="p-3">
+                {renderItemDetails(att, 'attachments')}
+              </td>
+            </tr>
+          )}
+        </React.Fragment>
+      );
+    },
+    drugs: (d) => {
+      const isExpanded = expandedItemId === d.id;
+      return (
+        <React.Fragment key={d.id}>
+          <tr 
+            onClick={() => toggleExpand(d.id)}
+            className={`hover:bg-[#181b2a]/60 transition-colors cursor-pointer ${isExpanded ? 'bg-[#181b2a]/80' : ''}`}
+          >
+            <td className="py-1.5 px-3 font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
+                <span>{d.name}</span>
+              </div>
+            </td>
+            <td className="py-1.5 px-2">
+              <span className="text-[10px] px-1.5 py-0.2 rounded-xs bg-[#ec4899]/15 text-[#ec4899] border border-[#ec4899]/30">
+                Droga
+              </span>
+            </td>
+            <td className="py-1.5 px-2">
+              {renderPdfBadge(d.sourceBookTitle, d.sourcePage)}
+            </td>
+            <td className="py-1.5 px-2 text-[11px] text-[#94a3b8] truncate max-w-[300px]">
+              {d.duration} {d.addictionDv > 0 ? `• DV ${d.addictionDv}` : ''} • {d.primaryEffect}
+            </td>
+            <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
+              {d.cost} eb
+            </td>
+            <td className="py-1.5 px-3 text-right">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  acquireStock(d, 'drugs', spendMoneyMode ? 'buy' : 'loot');
+                }}
+                className="px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer bg-[#181b2a] hover:bg-[#ec4899]/20 border border-[#262c3e] hover:border-[#ec4899] text-[#ec4899]"
+              >
+                {spendMoneyMode ? `💳 -${d.cost} eb` : '🎁 Obtener'}
+              </button>
+            </td>
+          </tr>
+          {isExpanded && (
+            <tr className="bg-[#0f111a] border-b border-[#262c3e]">
+              <td colSpan={6} className="p-3">
+                {renderItemDetails(d, 'drugs')}
+              </td>
+            </tr>
+          )}
+        </React.Fragment>
+      );
+    },
+    gear: (g) => {
+      const isExpanded = expandedItemId === g.id;
+      return (
+        <React.Fragment key={g.id}>
+          <tr 
+            onClick={() => toggleExpand(g.id)}
+            className={`hover:bg-[#181b2a]/60 transition-colors cursor-pointer ${isExpanded ? 'bg-[#181b2a]/80' : ''}`}
+          >
+            <td className="py-1.5 px-3 font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
+                <GearImage id={g.id} className="w-8 h-8" />
+                <span>{g.name}</span>
+              </div>
+            </td>
+            <td className="py-1.5 px-2">
+              <span className="text-[10px] px-1.5 py-0.2 rounded-xs bg-[#64748b]/15 text-[#cbd5e1] border border-[#262c3e]">
+                Equipo
+              </span>
+            </td>
+            <td className="py-1.5 px-2">
+              {renderPdfBadge(g.sourceBookTitle, g.sourcePage)}
+            </td>
+            <td className="py-1.5 px-2 text-[11px] text-[#94a3b8] truncate max-w-[300px]">
+              {g.description}
+            </td>
+            <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
+              {g.cost} eb
+            </td>
+            <td className="py-1.5 px-3 text-right">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  acquireStock(g, 'gear', spendMoneyMode ? 'buy' : 'loot');
+                }}
+                className="px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer bg-[#181b2a] hover:bg-[#38bdf8]/20 border border-[#262c3e] hover:border-[#38bdf8] text-[#38bdf8]"
+              >
+                {spendMoneyMode ? `💳 -${g.cost} eb` : '🎁 Obtener'}
+              </button>
+            </td>
+          </tr>
+          {isExpanded && (
+            <tr className="bg-[#0f111a] border-b border-[#262c3e]">
+              <td colSpan={6} className="p-3">
+                {renderItemDetails(g, 'gear')}
+              </td>
+            </tr>
+          )}
+        </React.Fragment>
+      );
+    }
+  };
+
   return (
     <div className="space-y-4">
       {/* =====================================================================
@@ -1222,7 +2289,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
           }`}
         >
           <Package className="w-4 h-4 text-[#38bdf8]" />
-          <span>📦 CATÁLOGO MAESTRO DE ÍTEMS ({allCatalogItems.length} ÍTEMS POR MANUAL)</span>
+          <span>📦 CATÁLOGO ({CATALOG.length} ÍTEMS)</span>
         </button>
         <button
           onClick={() => setCompendiumMode('vehicles')}
@@ -1260,41 +2327,172 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
 
       {compendiumMode === 'items' ? (
         <>
-          {/* BARRA DE MANUALES DE ORIGEN CON CONTADORES REALES */}
-          <div className="bg-[#12141f] border border-[#262c3e] p-2.5 rounded-xs chamfer-card space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold text-slate-400 font-mono-code uppercase tracking-wider flex items-center gap-1.5">
-                <BookOpen className="w-3.5 h-3.5 text-cyan-400" /> Filtrar por Manual de Origen:
-              </span>
-              <span className="text-[10px] text-cyan-400 font-mono-code">
-                {bookItemCounts[selectedBookFilter] ?? 0} ítems filtrados
-              </span>
+          <button
+            type="button"
+            aria-expanded={filtersOpen}
+            aria-controls="catalog-filters"
+            onClick={() => setFiltersOpen((v) => !v)}
+            className="lg:hidden w-full min-h-[44px] px-3 rounded-xs border border-[#38bdf8] text-[#38bdf8] text-xs font-bold cursor-pointer"
+          >
+            {filtersOpen ? 'Cerrar filtros' : 'Filtros: tipo y PDF'}{activeFilters > 0 ? ` (${activeFilters})` : ''}
+          </button>
+          <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-3 lg:items-start">
+          <CatalogSidebar
+            categories={categoriesConfig}
+            filter={filter}
+            counts={counts}
+            open={filtersOpen}
+            total={results.length}
+            onCategory={(category) => patchFilter({ category, group: null })}
+            onGroup={(group) => patchFilter({ group })}
+            onPdfs={(pdfs) => patchFilter({ pdfs })}
+            onClose={() => setFiltersOpen(false)}
+          />
+          <div className="space-y-3 min-w-0">
+          {/* Top Bar with Search, Category Filter, and View Mode Toggle */}
+          <div className="bg-[#12141f] border border-[#262c3e] p-3 rounded-xs chamfer-card space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Search box */}
+          <div className="relative w-full sm:w-auto sm:flex-1 sm:min-w-[12rem]">
+            <Search className="w-3.5 h-3.5 text-[#64748b] absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={filter.query}
+              onChange={(e) => patchFilter({ query: e.target.value })}
+              placeholder="Buscar en el catálogo..."
+              aria-label="Buscar en el catálogo"
+              className="w-full bg-[#181b2a] border border-[#262c3e] pl-8 pr-7 py-1.5 text-xs text-[#f1f5f9] rounded-xs focus:outline-hidden focus:border-[#38bdf8] font-mono-code"
+            />
+            {filter.query && (
+              <button 
+                onClick={() => patchFilter({ query: '' })}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#64748b] hover:text-[#f1f5f9]"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+
+          {/* Balance & Acquisition Mode Controls */}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Live Balance indicator */}
+            <div className="flex items-center gap-1.5 px-3 py-1 bg-[#10b981]/10 border border-[#10b981]/30 rounded-xs font-mono-code">
+              <Coins className="w-3.5 h-3.5 text-[#10b981]" />
+              <span className="text-[10px] text-[#64748b] uppercase">Saldo:</span>
+              <span className="text-xs font-bold text-[#10b981]">{activeChar.eurodollars ?? 0} €$</span>
             </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {SOURCEBOOKS_CATALOG.map((book) => {
-                const isSelected = selectedBookFilter === book.id;
-                const count = bookItemCounts[book.id] ?? 0;
-                return (
-                  <button
-                    key={book.id}
-                    onClick={() => setSelectedBookFilter(book.id as SourceBookId | 'all')}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xs text-[11px] font-mono-code transition-all cursor-pointer chamfer-btn ${
-                      isSelected
-                        ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300 font-bold shadow-xs'
-                        : 'bg-[#181b2a] border-[#262c3e] text-slate-400 hover:text-white hover:border-slate-500'
-                    } border`}
-                  >
-                    <span className="text-[10px]">{book.shortBadge}</span>
-                    <span className="text-[10px] px-1 py-0.2 rounded-xs bg-[#0b0e17] text-slate-300 font-bold">
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
+
+            {/* Spend Money vs Loot Mode Switch */}
+            <div className="flex items-center gap-1 bg-[#181b2a] border border-[#262c3e] p-0.5 rounded-xs">
+              <button
+                onClick={() => setSpendMoneyMode(true)}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xs text-[11px] font-mono-code transition-colors cursor-pointer ${
+                  spendMoneyMode
+                    ? 'bg-[#10b981]/20 border border-[#10b981] text-[#10b981] font-bold'
+                    : 'text-[#94a3b8] hover:text-[#f1f5f9]'
+                }`}
+                title="Modo Compra: Descuenta eurodólares (€$) de la ficha activa"
+              >
+                <span>Compra</span>
+              </button>
+              <button
+                onClick={() => setSpendMoneyMode(false)}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xs text-[11px] font-mono-code transition-colors cursor-pointer ${
+                  !spendMoneyMode
+                    ? 'bg-[#38bdf8]/20 border border-[#38bdf8] text-[#38bdf8] font-bold'
+                    : 'text-[#94a3b8] hover:text-[#f1f5f9]'
+                }`}
+                title="Modo Botín/Loot: Obtén o equipa ítems gratis (0 €$)"
+              >
+                <span>Loot (gratis)</span>
+              </button>
             </div>
           </div>
 
-          {/* PANEL INTRODUCTORIO DEL MANUAL SELECCIONADO (COLAPSABLE) */}
+          {/* Sorting Controls */}
+          <div className="flex items-center gap-1.5 bg-[#181b2a] border border-[#262c3e] px-2 py-1 rounded-xs">
+            <span className="text-[10px] text-[#64748b] font-mono-code font-bold uppercase whitespace-nowrap">
+              Orden
+            </span>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as any)}
+              className="bg-[#0f111a] border border-[#262c3e] text-white text-[10px] font-mono-code rounded-xs px-1.5 py-0.5 focus:outline-hidden focus:border-[#38bdf8] cursor-pointer"
+            >
+              <option value="name">Nombre</option>
+              <option value="cost">Costo €$</option>
+              <option value="sourceBook">PDF</option>
+              <option value="category">Tipo</option>
+            </select>
+            <button
+              type="button"
+              onClick={() => setSortDirection(prev => prev === 'asc' ? 'desc' : 'asc')}
+              className="px-1.5 py-0.5 bg-[#0f111a] hover:bg-[#38bdf8]/20 border border-[#262c3e] hover:border-[#38bdf8] text-[#38bdf8] text-[10px] font-mono-code font-bold rounded-xs transition-colors cursor-pointer"
+              title={sortDirection === 'asc' ? 'Ascendente (A→Z / Menor a Mayor)' : 'Descendente (Z→A / Mayor a Menor)'}
+            >
+              {sortDirection === 'asc' ? '▲' : '▼'}
+            </button>
+          </div>
+
+          {/* View Mode Toggle: Compact Cards vs Dense Table */}
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 bg-[#181b2a] border border-[#262c3e] p-0.5 rounded-xs">
+              <button
+                onClick={() => setViewMode('cards')}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xs text-[11px] font-mono-code transition-colors cursor-pointer ${
+                  viewMode === 'cards'
+                    ? 'bg-[#38bdf8]/20 border border-[#38bdf8] text-[#38bdf8] font-bold'
+                    : 'text-[#94a3b8] hover:text-[#f1f5f9]'
+                }`}
+                title="Vista en tarjetas compactas"
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span>Tarjetas</span>
+              </button>
+              <button
+                onClick={() => setViewMode('table')}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xs text-[11px] font-mono-code transition-colors cursor-pointer ${
+                  viewMode === 'table'
+                    ? 'bg-[#38bdf8]/20 border border-[#38bdf8] text-[#38bdf8] font-bold'
+                    : 'text-[#94a3b8] hover:text-[#f1f5f9]'
+                }`}
+                title="Vista en tabla densa estilo COMP/CON"
+              >
+                <List className="w-3.5 h-3.5" />
+                <span>Tabla</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Dónde estás y qué filtros hay puestos */}
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#1c2030]">
+          <h2 className="text-sm font-bold text-white font-tech">
+            {filter.category === 'all' ? 'Todo el catálogo' : CATEGORY_LABELS[filter.category]}
+            {filter.category !== 'all' && filter.group ? ` › ${groupLabel(filter.category, filter.group)}` : ''}
+            <span className="text-[#94a3b8] font-normal"> · {results.length} {results.length === 1 ? 'ítem' : 'ítems'}</span>
+          </h2>
+          {filter.pdfs.map((title) => (
+            <button
+              key={title}
+              type="button"
+              onClick={() => patchFilter({ pdfs: filter.pdfs.filter((x) => x !== title) })}
+              aria-label={`Quitar el filtro ${title}`}
+              className="px-2 py-1 rounded-xs border border-[#262c3e] bg-[#181b2a] text-[11px] text-[#cbd5e1] hover:border-[#38bdf8] cursor-pointer"
+            >
+              {pdfInfo(title)?.pdf.short ?? title} ✕
+            </button>
+          ))}
+          {activeFilters > 0 && (
+            <button type="button" onClick={() => setFilter(EMPTY_FILTER)} className="text-[11px] text-[#38bdf8] hover:underline cursor-pointer py-1">
+              Limpiar
+            </button>
+          )}
+        </div>
+      </div>
+
+          {/* Sinopsis del libro, solo con un PDF elegido */}
+          {activeBookMeta && (
           <div className="bg-[#0f121d] border border-cyan-500/30 rounded-xs chamfer-card p-3 space-y-2.5 shadow-sm">
             <div className="flex items-center justify-between gap-2 border-b border-[#1c2235] pb-2">
               <div className="flex items-center gap-2 flex-wrap">
@@ -1363,150 +2561,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               </div>
             )}
           </div>
-
-          {/* Top Bar with Search, Category Filter, and View Mode Toggle */}
-          <div className="bg-[#12141f] border border-[#262c3e] p-3 rounded-xs chamfer-card space-y-3">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-3">
-          {/* Search box */}
-          <div className="relative w-full lg:w-72">
-            <Search className="w-3.5 h-3.5 text-[#64748b] absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar en el catálogo..."
-              className="w-full bg-[#181b2a] border border-[#262c3e] pl-8 pr-7 py-1.5 text-xs text-[#f1f5f9] rounded-xs focus:outline-hidden focus:border-[#38bdf8] font-mono-code"
-            />
-            {searchQuery && (
-              <button 
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#64748b] hover:text-[#f1f5f9]"
-              >
-                ✕
-              </button>
-            )}
-          </div>
-
-          {/* Balance & Acquisition Mode Controls */}
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Live Balance indicator */}
-            <div className="flex items-center gap-1.5 px-3 py-1 bg-[#10b981]/10 border border-[#10b981]/30 rounded-xs font-mono-code">
-              <Coins className="w-3.5 h-3.5 text-[#10b981]" />
-              <span className="text-[10px] text-[#64748b] uppercase">Saldo:</span>
-              <span className="text-xs font-bold text-[#10b981]">{activeChar.eurodollars ?? 0} €$</span>
-            </div>
-
-            {/* Spend Money vs Loot Mode Switch */}
-            <div className="flex items-center gap-1 bg-[#181b2a] border border-[#262c3e] p-0.5 rounded-xs">
-              <button
-                onClick={() => setSpendMoneyMode(true)}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xs text-[11px] font-mono-code transition-colors cursor-pointer ${
-                  spendMoneyMode
-                    ? 'bg-[#10b981]/20 border border-[#10b981] text-[#10b981] font-bold'
-                    : 'text-[#94a3b8] hover:text-[#f1f5f9]'
-                }`}
-                title="Modo Compra: Descuenta eurodólares (€$) de la ficha activa"
-              >
-                <span>💳 COMPRA (-€$)</span>
-              </button>
-              <button
-                onClick={() => setSpendMoneyMode(false)}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xs text-[11px] font-mono-code transition-colors cursor-pointer ${
-                  !spendMoneyMode
-                    ? 'bg-[#38bdf8]/20 border border-[#38bdf8] text-[#38bdf8] font-bold'
-                    : 'text-[#94a3b8] hover:text-[#f1f5f9]'
-                }`}
-                title="Modo Botín/Loot: Obtén o equipa ítems gratis (0 €$)"
-              >
-                <span>🎁 LOOT (0 €$)</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Sorting Controls */}
-          <div className="flex items-center gap-1.5 bg-[#181b2a] border border-[#262c3e] px-2 py-1 rounded-xs">
-            <span className="text-[10px] text-[#64748b] font-mono-code font-bold uppercase whitespace-nowrap">
-              Ordenar por:
-            </span>
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as any)}
-              className="bg-[#0f111a] border border-[#262c3e] text-white text-[10px] font-mono-code rounded-xs px-1.5 py-0.5 focus:outline-hidden focus:border-[#38bdf8] cursor-pointer"
-            >
-              <option value="name">Nombre</option>
-              <option value="cost">Costo €$</option>
-              <option value="sourceBook">Manual / Fuente</option>
-              <option value="category">Categoría / Tipo</option>
-            </select>
-            <button
-              type="button"
-              onClick={() => setSortDirection(prev => prev === 'asc' ? 'desc' : 'asc')}
-              className="px-1.5 py-0.5 bg-[#0f111a] hover:bg-[#38bdf8]/20 border border-[#262c3e] hover:border-[#38bdf8] text-[#38bdf8] text-[10px] font-mono-code font-bold rounded-xs transition-colors cursor-pointer"
-              title={sortDirection === 'asc' ? 'Ascendente (A→Z / Menor a Mayor)' : 'Descendente (Z→A / Mayor a Menor)'}
-            >
-              {sortDirection === 'asc' ? '▲ ASC' : '▼ DESC'}
-            </button>
-          </div>
-
-          {/* View Mode Toggle: Compact Cards vs Dense Table */}
-          <div className="flex items-center gap-2">
-            <div className="text-[11px] font-mono-code text-[#64748b] hidden sm:block">
-              <span className="text-[#38bdf8]">{totalResults} ítems</span>
-            </div>
-
-            <div className="flex items-center gap-1 bg-[#181b2a] border border-[#262c3e] p-0.5 rounded-xs">
-              <button
-                onClick={() => setViewMode('cards')}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xs text-[11px] font-mono-code transition-colors cursor-pointer ${
-                  viewMode === 'cards'
-                    ? 'bg-[#38bdf8]/20 border border-[#38bdf8] text-[#38bdf8] font-bold'
-                    : 'text-[#94a3b8] hover:text-[#f1f5f9]'
-                }`}
-                title="Vista en tarjetas compactas"
-              >
-                <LayoutGrid className="w-3.5 h-3.5" />
-                <span>⊞ TARJETAS</span>
-              </button>
-              <button
-                onClick={() => setViewMode('table')}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xs text-[11px] font-mono-code transition-colors cursor-pointer ${
-                  viewMode === 'table'
-                    ? 'bg-[#38bdf8]/20 border border-[#38bdf8] text-[#38bdf8] font-bold'
-                    : 'text-[#94a3b8] hover:text-[#f1f5f9]'
-                }`}
-                title="Vista en tabla densa estilo COMP/CON"
-              >
-                <List className="w-3.5 h-3.5" />
-                <span>☰ TABLA DENSA</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Category Pills Bar */}
-        <div className="flex flex-wrap items-center gap-1 pt-2 border-t border-[#1c2030]">
-          {categoriesConfig.map((cat) => {
-            const isSelected = selectedCategory === cat.key;
-            return (
-              <button
-                key={cat.key}
-                onClick={() => setSelectedCategory(cat.key)}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xs text-[11px] font-mono-code transition-colors cursor-pointer chamfer-btn ${
-                  isSelected
-                    ? 'bg-[#38bdf8]/20 border border-[#38bdf8] text-[#38bdf8] font-bold'
-                    : 'bg-[#181b2a] border border-[#262c3e] text-[#94a3b8] hover:text-[#f1f5f9] hover:border-[#38bdf8]/40'
-                }`}
-              >
-                {cat.icon}
-                <span>{cat.label}</span>
-                <span className="text-[10px] px-1 py-0.2 rounded-xs bg-[#0f111a] text-[#64748b]">
-                  {cat.count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+          )}
 
       {/* FEEDBACK POPUP TOAST */}
       {feedback && (
@@ -1520,780 +2575,20 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
         </div>
       )}
 
-      {/* RENDER MODE: COMPACT CARDS */}
       {viewMode === 'cards' ? (
         <div className="space-y-6">
-          {/* WEAPONS */}
-          {filteredWeapons.length > 0 && (
-            <div className="space-y-2">
-              <h3 className="text-xs font-bold text-[#f43f5e] font-mono-code flex items-center gap-1.5 uppercase tracking-wider">
-                <Crosshair className="w-3.5 h-3.5" /> Armas ({filteredWeapons.length})
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                {filteredWeapons.map((weapon: any) => {
-                  const equippedCount = activeChar.equippedWeapons.filter((w) => w.id === weapon.id).length;
-                  const isEquipped = equippedCount > 0;
-                  const isMelee = weapon.type === 'Melee' || !weapon.standardMag;
-                  const isExpanded = expandedItemId === weapon.id;
-                  const visualType = getVisualTypeForWeapon(weapon);
-
-                  return (
-                    <div
-                      key={weapon.id}
-                      onClick={() => toggleExpand(weapon.id)}
-                      className={`group bg-[#12141f] border rounded-xs chamfer-card space-y-2 cursor-pointer select-none p-3.5 transition-all hover:border-cyan-400/70 hover:bg-slate-900/95 ${
-                        isExpanded ? 'border-cyan-400/80 bg-slate-900/90 shadow-lg shadow-cyan-950/30' : 'border-[#262c3e]'
-                      }`}
-                    >
-                      {/* Header (~26px) */}
-                      <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
-                        <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                          <WeaponImage id={weapon.id} className="w-12 h-9 sm:w-20 sm:h-12" fallback={<ItemVisualPlaceholder type={visualType} size="sm" className="w-6 h-6 shrink-0" />} />
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={weapon.name}>
-                                {weapon.name}
-                              </h4>
-                              {renderSourceBookBadge(weapon.sourceBook, weapon.sourcePage)}
-                            </div>
-                            <span className="text-[10px] text-[#f59e0b] font-mono-code">
-                              {weapon.cost} eb
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Top-Right Quick Action Button */}
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleAcquire(
-                              weapon.id,
-                              weapon.name,
-                              weapon.cost,
-                              spendMoneyMode ? 'buy' : 'loot',
-                              () => equipWeaponFromCatalog(weapon as WeaponItem)
-                            );
-                          }}
-                          className={`px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn flex items-center gap-1 shrink-0 active:scale-95 ${
-                            isEquipped
-                              ? 'bg-[#10b981]/20 border border-[#10b981] text-[#10b981] hover:bg-[#10b981]/30'
-                              : spendMoneyMode
-                                ? 'bg-[#10b981]/15 hover:bg-[#10b981] border border-[#10b981]/60 text-[#10b981] hover:text-[#0b0e17]'
-                                : 'bg-[#f43f5e]/20 hover:bg-[#f43f5e] border border-[#f43f5e] text-[#f43f5e] hover:text-white'
-                          }`}
-                          title={spendMoneyMode ? `Comprar y equipar (-${weapon.cost} €$)` : 'Equipar gratis (Loot)'}
-                        >
-                          {isEquipped ? (
-                            <>
-                              <Check className="w-3 h-3" />
-                              <span>{equippedCount > 1 ? `x${equippedCount}` : 'Equipada'}</span>
-                              <span className="text-[9px] text-[#94a3b8] hover:text-white">+</span>
-                            </>
-                          ) : (
-                            <>
-                              <Plus className="w-3 h-3" />
-                              <span>{spendMoneyMode ? `💳 -${weapon.cost} eb` : '🎁 Equipar'}</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-
-                      {/* Stat Pills in 1 Single Horizontal Strip with Tooltips */}
-                      <div className="flex flex-wrap items-center gap-1 text-[10px] font-mono-code">
-                        <span className="px-1.5 py-0.2 bg-[#f43f5e]/15 text-[#f43f5e] rounded-xs font-bold border border-[#f43f5e]/30">
-                          {isMelee ? '⚔️' : '💥'} {weapon.damage}
-                        </span>
-                        <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#94a3b8] rounded-xs border border-[#262c3e]">
-                          <TacticalTooltip term="ROF">ROF {weapon.rof}</TacticalTooltip>
-                        </span>
-                        {!isMelee && (
-                          <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#38bdf8] rounded-xs border border-[#262c3e]">
-                            <TacticalTooltip term="MAG">MAG {weapon.standardMag}</TacticalTooltip>
-                          </span>
-                        )}
-                        <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#94a3b8] rounded-xs border border-[#262c3e]">
-                          <TacticalTooltip term="HANDS">{weapon.hands}H</TacticalTooltip>
-                        </span>
-                        {weapon.altFireModes?.includes('Autofire') && (
-                          <span className="px-1.5 py-0.2 bg-[#f59e0b]/15 text-[#f59e0b] rounded-xs border border-[#f59e0b]/30 font-bold">
-                            🔥 AUTO
-                          </span>
-                        )}
-                        <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#64748b] rounded-xs border border-[#262c3e]">
-                          {weapon.skill}
-                        </span>
-                      </div>
-
-                      {/* Wide Bottom Interactive Bar */}
-                      <div
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleExpand(weapon.id);
-                        }}
-                        className="w-full py-1.5 mt-2 bg-slate-900/80 border-t border-slate-800 group-hover:border-cyan-500/40 text-slate-400 group-hover:text-cyan-300 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors rounded-b-xs"
-                      >
-                        {isExpanded ? (
-                          <span>[ ▴ OCULTAR DETALLES ]</span>
-                        ) : (
-                          <span>[ ▾ VER DETALLES Y REGLAS DEL ÍTEM ]</span>
-                        )}
-                      </div>
-
-                      {/* Expanded Section */}
-                      {isExpanded && (
-                        <div 
-                          onClick={(e) => e.stopPropagation()} 
-                          className="pt-2.5 border-t border-[#262c3e] cursor-default select-text"
-                        >
-                          {renderItemDetails(weapon, 'weapons')}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+          {sections.map((s) => (
+            <section key={s.key} className="space-y-2">
+              {sectionTitle(s)}
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
+                {shownItems(s).map((item) => cardOf[s.category](item))}
               </div>
-            </div>
-          )}
-
-          {/* ARMOR */}
-          {filteredArmor.length > 0 && (
-            <div className="space-y-2">
-              <h3 className="text-xs font-bold text-[#38bdf8] font-mono-code flex items-center gap-1.5 uppercase tracking-wider">
-                <Shield className="w-3.5 h-3.5" /> Blindajes ({filteredArmor.length})
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                {filteredArmor.map((armor: any) => {
-                  const isHeadEquipped = activeChar.headArmor.name.includes(armor.name);
-                  const isBodyEquipped = activeChar.bodyArmor.name.includes(armor.name);
-                  const isExpanded = expandedItemId === armor.id;
-
-                  return (
-                    <div
-                      key={armor.id}
-                      onClick={() => toggleExpand(armor.id)}
-                      className={`group bg-[#12141f] border rounded-xs chamfer-card space-y-2 cursor-pointer select-none p-3.5 transition-all hover:border-cyan-400/70 hover:bg-slate-900/95 ${
-                        isExpanded ? 'border-cyan-400/80 bg-slate-900/90 shadow-lg shadow-cyan-950/30' : 'border-[#262c3e]'
-                      }`}
-                    >
-                      {/* Header */}
-                      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 min-h-[26px]">
-                        <GearImage id={armor.id} className="w-12 h-12" />
-                        <div className="min-w-0 flex-1 basis-44 sm:basis-0">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={armor.name}>
-                              {armor.name}
-                            </h4>
-                            {renderSourceBookBadge(armor.sourceBook, armor.sourcePage)}
-                          </div>
-                          <span className="text-[10px] text-[#f59e0b] font-mono-code">
-                            {armor.cost} eb
-                          </span>
-                        </div>
-
-                        {/* Quick Equip Buttons */}
-                        <div className="flex items-center gap-1 shrink-0 ml-auto">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleAcquire(armor.id, `${armor.name} (Cabeza)`, armor.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(armor as ArmorItem, 'head'));
-                            }}
-                            className={`px-1.5 py-0.5 rounded-xs text-[9px] font-mono-code font-bold transition-all cursor-pointer ${
-                              isHeadEquipped
-                                ? 'bg-[#10b981]/20 border border-[#10b981] text-[#10b981]'
-                                : 'bg-[#181b2a] hover:bg-[#38bdf8]/20 border border-[#262c3e] hover:border-[#38bdf8] text-[#38bdf8]'
-                            }`}
-                            title="Equipar en Cabeza"
-                          >
-                            Cab
-                          </button>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleAcquire(armor.id, `${armor.name} (Cuerpo)`, armor.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(armor as ArmorItem, 'body'));
-                            }}
-                            className={`px-1.5 py-0.5 rounded-xs text-[9px] font-mono-code font-bold transition-all cursor-pointer ${
-                              isBodyEquipped
-                                ? 'bg-[#10b981]/20 border border-[#10b981] text-[#10b981]'
-                                : 'bg-[#181b2a] hover:bg-[#38bdf8]/20 border border-[#262c3e] hover:border-[#38bdf8] text-[#38bdf8]'
-                            }`}
-                            title="Equipar en Cuerpo"
-                          >
-                            Cuer
-                          </button>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleAcquire(armor.id, `${armor.name} (Ambos)`, armor.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(armor as ArmorItem, 'both'));
-                            }}
-                            className="px-1.5 py-0.5 bg-[#38bdf8]/20 hover:bg-[#38bdf8] border border-[#38bdf8] text-[#38bdf8] hover:text-[#0b0e17] rounded-xs text-[9px] font-mono-code font-bold transition-all cursor-pointer active:scale-95"
-                            title="Equipar en Cabeza y Cuerpo"
-                          >
-                            Ambos
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Stat Pills */}
-                      <div className="flex flex-wrap items-center gap-1 text-[10px] font-mono-code">
-                        <span className="px-1.5 py-0.2 bg-[#38bdf8]/15 text-[#38bdf8] rounded-xs font-bold border border-[#38bdf8]/30">
-                          <TacticalTooltip term="SP">SP {armor.sp}</TacticalTooltip>
-                        </span>
-                        <span className={`px-1.5 py-0.2 rounded-xs border ${armor.penalty < 0 ? 'bg-[#f43f5e]/15 text-[#f43f5e] border-[#f43f5e]/30 font-bold' : 'bg-[#181b2a] text-[#10b981] border-[#262c3e]'}`}>
-                          Pen: {armorPenaltyLabel(armor)}
-                        </span>
-                        <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#64748b] rounded-xs border border-[#262c3e]">
-                          {armor.costTier}
-                        </span>
-                      </div>
-
-                      {/* Wide Bottom Interactive Bar */}
-                      <div
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleExpand(armor.id);
-                        }}
-                        className="w-full py-1.5 mt-2 bg-slate-900/80 border-t border-slate-800 group-hover:border-cyan-500/40 text-slate-400 group-hover:text-cyan-300 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors rounded-b-xs"
-                      >
-                        {isExpanded ? (
-                          <span>[ ▴ OCULTAR DETALLES ]</span>
-                        ) : (
-                          <span>[ ▾ VER DETALLES Y REGLAS DEL ÍTEM ]</span>
-                        )}
-                      </div>
-
-                      {/* Expanded Section */}
-                      {isExpanded && (
-                        <div 
-                          onClick={(e) => e.stopPropagation()} 
-                          className="pt-2.5 border-t border-[#262c3e] cursor-default select-text"
-                        >
-                          {renderItemDetails(armor, 'armor')}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* CYBERWARE */}
-          {filteredCyberware.length > 0 && (
-            <div className="space-y-2">
-              <h3 className="text-xs font-bold text-[#a855f7] font-mono-code flex items-center gap-1.5 uppercase tracking-wider">
-                <Cpu className="w-3.5 h-3.5" /> Ciberware ({filteredCyberware.length})
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                {filteredCyberware.map((cyber: any) => {
-                  const installCount = countInstalls(activeChar.installedCyberwareIds, cyber.id);
-                  const isInstalled = installCount > 0;
-                  const anotherCheck = canInstallAnother(activeChar.installedCyberwareIds, cyber.id, activeChar.stats);
-                  const isExpanded = expandedItemId === cyber.id;
-
-                  return (
-                    <div
-                      key={cyber.id}
-                      onClick={() => toggleExpand(cyber.id)}
-                      className={`group bg-[#12141f] border rounded-xs chamfer-card space-y-2 cursor-pointer select-none p-3.5 transition-all hover:border-cyan-400/70 hover:bg-slate-900/95 ${
-                        isExpanded ? 'border-cyan-400/80 bg-slate-900/90 shadow-lg shadow-cyan-950/30' : 'border-[#262c3e]'
-                      }`}
-                    >
-                      {/* Header */}
-                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 min-h-[26px]">
-                        <CyberwareIcon item={cyber} className="w-12 h-12" />
-                        <div className="min-w-[140px] flex-1">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={cyber.name}>
-                              {cyber.name}
-                            </h4>
-                            {renderSourceBookBadge(cyber.sourceBook, cyber.sourcePage)}
-                          </div>
-                          <span className="text-[10px] text-[#f59e0b] font-mono-code">
-                            {cyber.cost} eb
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-1 shrink-0 ml-auto">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (isInstalled) {
-                              toggleCyberwareInstall(cyber.id, cyber.humanityLoss ? parseHumanityLossAverage(String(cyber.humanityLoss)) : undefined);
-                              showFeedback(cyber.id, 'Ciberware desinstalado');
-                            } else {
-                              handleAcquire(cyber.id, cyber.name, cyber.cost, spendMoneyMode ? 'buy' : 'loot', () => toggleCyberwareInstall(cyber.id, cyber.humanityLoss ? parseHumanityLossAverage(String(cyber.humanityLoss)) : undefined));
-                            }
-                          }}
-                          className={`px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 ${
-                            isInstalled
-                              ? 'bg-[#f43f5e]/20 hover:bg-[#f43f5e] border border-[#f43f5e] text-[#f43f5e] hover:text-white'
-                              : spendMoneyMode
-                                ? 'bg-[#10b981]/20 hover:bg-[#10b981] border border-[#10b981] text-[#10b981] hover:text-[#0b0e17]'
-                                : 'bg-[#a855f7]/20 hover:bg-[#a855f7] border border-[#a855f7] text-[#a855f7] hover:text-white'
-                          }`}
-                        >
-                          {isInstalled ? (installCount > 1 ? `Desinstalar ×${installCount}` : 'Desinstalar') : spendMoneyMode ? `💳 -${cyber.cost} eb` : '🎁 + Instalar'}
-                        </button>
-                        {isInstalled && (
-                          <button
-                            disabled={!anotherCheck.ok}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleAcquire(cyber.id, cyber.name, cyber.cost, spendMoneyMode ? 'buy' : 'loot', () => {
-                                installCyberwareAdvanced({
-                                  cyberwareId: cyber.id,
-                                  cyberwareName: cyber.name,
-                                  humanityLossAmount: cyber.humanityLoss ? parseHumanityLossAverage(String(cyber.humanityLoss)) : 7,
-                                  cost: 0,
-                                  spendMoney: false
-                                });
-                              });
-                            }}
-                            className="px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 bg-[#10b981]/20 hover:bg-[#10b981] border border-[#10b981] text-[#10b981] hover:text-[#0b0e17] disabled:opacity-40 disabled:cursor-not-allowed"
-                            title={anotherCheck.ok ? 'Instalar otra copia' : anotherCheck.reason}
-                          >
-                            Instalar otro
-                          </button>
-                        )}
-                        </div>
-                      </div>
-
-                      {/* Stat Pills */}
-                      <div className="flex flex-wrap items-center gap-1 text-[10px] font-mono-code">
-                        <CyberCategoryTooltip category={cyber.type || 'Cyberware'}>
-                          <span className="px-1.5 py-0.2 bg-[#a855f7]/15 text-[#a855f7] rounded-xs font-bold border border-[#a855f7]/30 cursor-help hover:border-[#a855f7]">
-                            {cyber.type}
-                          </span>
-                        </CyberCategoryTooltip>
-                        <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#f43f5e] rounded-xs border border-[#262c3e]">
-                          <TacticalTooltip term="HL">HL: {cyber.humanityLoss}</TacticalTooltip>
-                        </span>
-                        <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#64748b] rounded-xs border border-[#262c3e]">
-                          {cyber.install}
-                        </span>
-                      </div>
-
-                      {/* Wide Bottom Interactive Bar */}
-                      <div
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleExpand(cyber.id);
-                        }}
-                        className="w-full py-1.5 mt-2 bg-slate-900/80 border-t border-slate-800 group-hover:border-cyan-500/40 text-slate-400 group-hover:text-cyan-300 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors rounded-b-xs"
-                      >
-                        {isExpanded ? (
-                          <span>[ ▴ OCULTAR DETALLES ]</span>
-                        ) : (
-                          <span>[ ▾ VER DETALLES Y REGLAS DEL ÍTEM ]</span>
-                        )}
-                      </div>
-
-                      {/* Expanded Section */}
-                      {isExpanded && (
-                        <div 
-                          onClick={(e) => e.stopPropagation()} 
-                          className="pt-2.5 border-t border-[#262c3e] cursor-default select-text"
-                        >
-                          {renderItemDetails(cyber, 'cyberware')}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* PROGRAMS */}
-          {filteredPrograms.length > 0 && (
-            <div className="space-y-2">
-              <h3 className="text-xs font-bold text-[#10b981] font-mono-code flex items-center gap-1.5 uppercase tracking-wider">
-                <Terminal className="w-3.5 h-3.5" /> Programas & ICE ({filteredPrograms.length})
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                {filteredPrograms.map((prog: any) => {
-                  const isExpanded = expandedItemId === prog.id;
-                  return (
-                    <div
-                      key={prog.id}
-                      onClick={() => toggleExpand(prog.id)}
-                      className={`group bg-[#12141f] border rounded-xs chamfer-card space-y-2 cursor-pointer select-none p-3.5 transition-all hover:border-cyan-400/70 hover:bg-slate-900/95 ${
-                        isExpanded ? 'border-cyan-400/80 bg-slate-900/90 shadow-lg shadow-cyan-950/30' : 'border-[#262c3e]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={prog.name}>
-                              {prog.name}
-                            </h4>
-                            {renderSourceBookBadge(prog.sourceBook, prog.sourcePage)}
-                          </div>
-                        </div>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            acquireStock(prog, 'programs', spendMoneyMode ? 'buy' : 'loot');
-                          }}
-                          className="px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 bg-[#181b2a] hover:bg-[#10b981]/20 border border-[#262c3e] hover:border-[#10b981] text-[#10b981]"
-                        >
-                          {spendMoneyMode ? `💳 -${prog.cost} eb` : '🎁 Obtener'}
-                        </button>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-1 text-[10px] font-mono-code">
-                        <span className="px-1.5 py-0.2 bg-[#10b981]/15 text-[#10b981] rounded-xs font-bold border border-[#10b981]/30">
-                          {prog.class}
-                        </span>
-                        {prog.atk !== undefined && (
-                          <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#f43f5e] rounded-xs border border-[#262c3e]">
-                            ATK {prog.atk}
-                          </span>
-                        )}
-                        {prog.def !== undefined && (
-                          <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#38bdf8] rounded-xs border border-[#262c3e]">
-                            DEF {prog.def}
-                          </span>
-                        )}
-                        {prog.rez !== undefined && (
-                          <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#10b981] rounded-xs border border-[#262c3e]">
-                            REZ {prog.rez}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Wide Bottom Interactive Bar */}
-                      <div
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleExpand(prog.id);
-                        }}
-                        className="w-full py-1.5 mt-2 bg-slate-900/80 border-t border-slate-800 group-hover:border-cyan-500/40 text-slate-400 group-hover:text-cyan-300 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors rounded-b-xs"
-                      >
-                        {isExpanded ? (
-                          <span>[ ▴ OCULTAR DETALLES ]</span>
-                        ) : (
-                          <span>[ ▾ VER DETALLES Y REGLAS DEL ÍTEM ]</span>
-                        )}
-                      </div>
-
-                      {isExpanded && (
-                        <div 
-                          onClick={(e) => e.stopPropagation()} 
-                          className="pt-2.5 border-t border-[#262c3e] cursor-default select-text"
-                        >
-                          {renderItemDetails(prog, 'programs')}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* AMMUNITION */}
-          {filteredAmmo.length > 0 && (
-            <div className="space-y-2">
-              <h3 className="text-xs font-bold text-[#f59e0b] font-mono-code flex items-center gap-1.5 uppercase tracking-wider">
-                <Disc className="w-3.5 h-3.5" /> Munición ({filteredAmmo.length})
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                {filteredAmmo.map((ammo: any) => {
-                  const isExpanded = expandedItemId === ammo.id;
-                  return (
-                    <div
-                      key={ammo.id}
-                      onClick={() => toggleExpand(ammo.id)}
-                      className={`group bg-[#12141f] border rounded-xs chamfer-card space-y-2 cursor-pointer select-none p-3.5 transition-all hover:border-cyan-400/70 hover:bg-slate-900/95 ${
-                        isExpanded ? 'border-cyan-400/80 bg-slate-900/90 shadow-lg shadow-cyan-950/30' : 'border-[#262c3e]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <AmmoHoverTooltip ammoIdOrName={ammo.name}>
-                              <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech cursor-help hover:text-amber-300" title={ammo.name}>
-                                {ammo.name}
-                              </h4>
-                            </AmmoHoverTooltip>
-                            {renderSourceBookBadge(ammo.sourceBook, ammo.sourcePage)}
-                          </div>
-                        </div>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            acquireStock(ammo, 'ammunition', spendMoneyMode ? 'buy' : 'loot');
-                          }}
-                          className="px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 bg-[#181b2a] hover:bg-[#f59e0b]/20 border border-[#262c3e] hover:border-[#f59e0b] text-[#f59e0b]"
-                        >
-                          {spendMoneyMode ? `💳 -${ammo.cost} eb` : '🎁 Obtener'}
-                        </button>
-                      </div>
-                      <div className="flex items-center gap-1 text-[10px] font-mono-code">
-                        <span className="px-1.5 py-0.2 bg-[#f59e0b]/15 text-[#f59e0b] rounded-xs border border-[#f59e0b]/30">
-                          {ammo.costTier}
-                        </span>
-                        <span className="text-[#64748b] text-[10px]">{ammo.cost} eb</span>
-                      </div>
-
-                      {/* Wide Bottom Interactive Bar */}
-                      <div
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleExpand(ammo.id);
-                        }}
-                        className="w-full py-1.5 mt-2 bg-slate-900/80 border-t border-slate-800 group-hover:border-cyan-500/40 text-slate-400 group-hover:text-cyan-300 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors rounded-b-xs"
-                      >
-                        {isExpanded ? (
-                          <span>[ ▴ OCULTAR DETALLES ]</span>
-                        ) : (
-                          <span>[ ▾ VER DETALLES Y REGLAS DEL ÍTEM ]</span>
-                        )}
-                      </div>
-
-                      {isExpanded && (
-                        <div 
-                          onClick={(e) => e.stopPropagation()} 
-                          className="pt-2.5 border-t border-[#262c3e] cursor-default select-text"
-                        >
-                          {renderItemDetails(ammo, 'ammunition')}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* ATTACHMENTS */}
-          {filteredAttachments.length > 0 && (
-            <div className="space-y-2">
-              <h3 className="text-xs font-bold text-[#38bdf8] font-mono-code flex items-center gap-1.5 uppercase tracking-wider">
-                <Wrench className="w-3.5 h-3.5" /> Accesorios ({filteredAttachments.length})
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                {filteredAttachments.map((att: any) => {
-                  const isExpanded = expandedItemId === att.id;
-                  return (
-                    <div
-                      key={att.id}
-                      onClick={() => toggleExpand(att.id)}
-                      className={`group bg-[#12141f] border rounded-xs chamfer-card space-y-2 cursor-pointer select-none p-3.5 transition-all hover:border-cyan-400/70 hover:bg-slate-900/95 ${
-                        isExpanded ? 'border-cyan-400/80 bg-slate-900/90 shadow-lg shadow-cyan-950/30' : 'border-[#262c3e]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={att.name}>
-                              {att.name}
-                            </h4>
-                            {renderSourceBookBadge(att.sourceBook, att.sourcePage)}
-                          </div>
-                        </div>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            acquireStock(att, 'attachments', spendMoneyMode ? 'buy' : 'loot');
-                          }}
-                          className="px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 bg-[#181b2a] hover:bg-[#38bdf8]/20 border border-[#262c3e] hover:border-[#38bdf8] text-[#38bdf8]"
-                        >
-                          {spendMoneyMode ? `💳 -${att.cost} eb` : '🎁 Obtener'}
-                        </button>
-                      </div>
-                      <div className="flex items-center gap-1 text-[10px] font-mono-code">
-                        <span className="px-1.5 py-0.2 bg-[#38bdf8]/15 text-[#38bdf8] rounded-xs border border-[#38bdf8]/30">
-                          {att.slots} ranuras
-                        </span>
-                        <span className="text-[#64748b] text-[10px]">{att.cost} eb</span>
-                      </div>
-
-                      {/* Wide Bottom Interactive Bar */}
-                      <div
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleExpand(att.id);
-                        }}
-                        className="w-full py-1.5 mt-2 bg-slate-900/80 border-t border-slate-800 group-hover:border-cyan-500/40 text-slate-400 group-hover:text-cyan-300 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors rounded-b-xs"
-                      >
-                        {isExpanded ? (
-                          <span>[ ▴ OCULTAR DETALLES ]</span>
-                        ) : (
-                          <span>[ ▾ VER DETALLES Y REGLAS DEL ÍTEM ]</span>
-                        )}
-                      </div>
-
-                      {isExpanded && (
-                        <div 
-                          onClick={(e) => e.stopPropagation()} 
-                          className="pt-2.5 border-t border-[#262c3e] cursor-default select-text"
-                        >
-                          {renderItemDetails(att, 'attachments')}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* DRUGS */}
-          {filteredDrugs.length > 0 && (
-            <div className="space-y-2">
-              <h3 className="text-xs font-bold text-[#ec4899] font-mono-code flex items-center gap-1.5 uppercase tracking-wider">
-                <Pill className="w-3.5 h-3.5" /> Drogas & Fármacos ({filteredDrugs.length})
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                {filteredDrugs.map((drug: any) => {
-                  const isExpanded = expandedItemId === drug.id;
-                  return (
-                    <div
-                      key={drug.id}
-                      onClick={() => toggleExpand(drug.id)}
-                      className={`group bg-[#12141f] border rounded-xs chamfer-card space-y-2 cursor-pointer select-none p-3.5 transition-all hover:border-cyan-400/70 hover:bg-slate-900/95 ${
-                        isExpanded ? 'border-cyan-400/80 bg-slate-900/90 shadow-lg shadow-cyan-950/30' : 'border-[#262c3e]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={drug.name}>
-                              {drug.name}
-                            </h4>
-                            {renderSourceBookBadge(drug.sourceBook, drug.sourcePage)}
-                          </div>
-                        </div>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            acquireStock(drug, 'drugs', spendMoneyMode ? 'buy' : 'loot');
-                          }}
-                          className="px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 bg-[#181b2a] hover:bg-[#ec4899]/20 border border-[#262c3e] hover:border-[#ec4899] text-[#ec4899]"
-                        >
-                          {spendMoneyMode ? `💳 -${drug.cost} eb` : '🎁 Obtener'}
-                        </button>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-1 text-[10px] font-mono-code">
-                        <span className="px-1.5 py-0.2 bg-[#ec4899]/15 text-[#ec4899] rounded-xs border border-[#ec4899]/30">
-                          {drug.duration}
-                        </span>
-                        {drug.addictionDv > 0 && (
-                          <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#f43f5e] rounded-xs border border-[#262c3e]">
-                            DV {drug.addictionDv}
-                          </span>
-                        )}
-                        <span className="text-[#64748b] text-[10px]">{drug.cost} eb</span>
-                      </div>
-
-                      {/* Wide Bottom Interactive Bar */}
-                      <div
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleExpand(drug.id);
-                        }}
-                        className="w-full py-1.5 mt-2 bg-slate-900/80 border-t border-slate-800 group-hover:border-cyan-500/40 text-slate-400 group-hover:text-cyan-300 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors rounded-b-xs"
-                      >
-                        {isExpanded ? (
-                          <span>[ ▴ OCULTAR DETALLES ]</span>
-                        ) : (
-                          <span>[ ▾ VER DETALLES Y REGLAS DEL ÍTEM ]</span>
-                        )}
-                      </div>
-
-                      {isExpanded && (
-                        <div 
-                          onClick={(e) => e.stopPropagation()} 
-                          className="pt-2.5 border-t border-[#262c3e] cursor-default select-text"
-                        >
-                          {renderItemDetails(drug, 'drugs')}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* GEAR */}
-          {filteredGear.length > 0 && (
-            <div className="space-y-2">
-              <h3 className="text-xs font-bold text-[#94a3b8] font-mono-code flex items-center gap-1.5 uppercase tracking-wider">
-                <Package className="w-3.5 h-3.5" /> Equipo ({filteredGear.length})
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                {filteredGear.map((g: any) => {
-                  const isExpanded = expandedItemId === g.id;
-                  return (
-                    <div
-                      key={g.id}
-                      onClick={() => toggleExpand(g.id)}
-                      className={`group bg-[#12141f] border rounded-xs chamfer-card space-y-2 cursor-pointer select-none p-3.5 transition-all hover:border-cyan-400/70 hover:bg-slate-900/95 ${
-                        isExpanded ? 'border-cyan-400/80 bg-slate-900/90 shadow-lg shadow-cyan-950/30' : 'border-[#262c3e]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
-                        <GearImage id={g.id} className="w-12 h-12" />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={g.name}>
-                              {g.name}
-                            </h4>
-                            {renderSourceBookBadge(g.sourceBook, g.sourcePage)}
-                          </div>
-                        </div>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            acquireStock(g, 'gear', spendMoneyMode ? 'buy' : 'loot');
-                          }}
-                          className="px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 bg-[#181b2a] hover:bg-[#38bdf8]/20 border border-[#262c3e] hover:border-[#38bdf8] text-[#38bdf8]"
-                        >
-                          {spendMoneyMode ? `💳 -${g.cost} eb` : '🎁 Obtener'}
-                        </button>
-                      </div>
-                      <div className="flex items-center gap-1 text-[10px] font-mono-code">
-                        <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#64748b] rounded-xs border border-[#262c3e]">
-                          {g.costTier}
-                        </span>
-                        <span className="text-[#64748b] text-[10px]">{g.cost} eb</span>
-                      </div>
-
-                      {/* Wide Bottom Interactive Bar */}
-                      <div
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleExpand(g.id);
-                        }}
-                        className="w-full py-1.5 mt-2 bg-slate-900/80 border-t border-slate-800 group-hover:border-cyan-500/40 text-slate-400 group-hover:text-cyan-300 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors rounded-b-xs"
-                      >
-                        {isExpanded ? (
-                          <span>[ ▴ OCULTAR DETALLES ]</span>
-                        ) : (
-                          <span>[ ▾ VER DETALLES Y REGLAS DEL ÍTEM ]</span>
-                        )}
-                      </div>
-
-                      {isExpanded && (
-                        <div 
-                          onClick={(e) => e.stopPropagation()} 
-                          className="pt-2.5 border-t border-[#262c3e] cursor-default select-text"
-                        >
-                          {renderItemDetails(g, 'gear')}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+              {seeAll(s)}
+            </section>
+          ))}
         </div>
       ) : (
-        /* RENDER MODE: DENSE TABLE (1-LINE ROWS COMP/CON STYLE + EXPANDABLE DETAILS) */
+        /* TABLA DENSA: una fila por ítem, con detalle desplegable */
         <div className="bg-[#12141f] border border-[#262c3e] rounded-xs chamfer-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left font-mono-code text-xs">
@@ -2326,10 +2621,10 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                   <th
                     onClick={() => handleHeaderSortClick('sourceBook')}
                     className="py-2 px-2 cursor-pointer hover:text-white transition-colors select-none"
-                    title="Ordenar por Manual / Fuente (A→Z / Z→A)"
+                    title="Ordenar por PDF (A→Z / Z→A)"
                   >
                     <div className="flex items-center gap-1">
-                      <span>Manual</span>
+                      <span>PDF</span>
                       {sortBy === 'sourceBook' && (
                         <span className="text-[#38bdf8] font-bold">{sortDirection === 'asc' ? '▲' : '▼'}</span>
                       )}
@@ -2352,547 +2647,36 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1a1e2d]">
-                {/* Weapons in table */}
-                {filteredWeapons.map((w: any) => {
-                  const isEquipped = activeChar.equippedWeapons.some((ew) => ew.id === w.id);
-                  const isMelee = w.type === 'Melee' || !w.standardMag;
-                  const isExpanded = expandedItemId === w.id;
-                  return (
-                    <React.Fragment key={w.id}>
-                      <tr 
-                        onClick={() => toggleExpand(w.id)}
-                        className={`hover:bg-[#181b2a]/60 transition-colors cursor-pointer ${isExpanded ? 'bg-[#181b2a]/80' : ''}`}
-                      >
-                        <td className="py-1.5 px-3">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
-                            <WeaponImage id={w.id} className="w-14 h-7" />
-                            <div className="font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]" title={w.name}>
-                              {w.name}
-                            </div>
-                          </div>
-                          <div className="text-[10px] text-[#64748b] truncate max-w-[200px] pl-3.5">{w.skill}</div>
-                        </td>
-                        <td className="py-1.5 px-2">
-                          <span className="text-[10px] px-1.5 py-0.2 rounded-xs bg-[#f43f5e]/15 text-[#f43f5e] border border-[#f43f5e]/30 font-bold">
-                            Arma
-                          </span>
-                        </td>
-                        <td className="py-1.5 px-2">
-                          {renderSourceBookBadge(w.sourceBook, w.sourcePage)}
-                        </td>
-                        <td className="py-1.5 px-2 text-[11px] text-[#cbd5e1]">
-                          <span className="font-bold text-[#f43f5e] mr-2">{w.damage}</span>
-                          <span className="text-[#64748b] mr-2">
-                            <TacticalTooltip term="ROF">ROF {w.rof}</TacticalTooltip>
-                          </span>
-                          {!isMelee && (
-                            <span className="text-[#38bdf8] mr-2">
-                              <TacticalTooltip term="MAG">MAG {w.standardMag}</TacticalTooltip>
-                            </span>
-                          )}
-                          {w.altFireModes?.includes('Autofire') && <span className="text-[#f59e0b] font-bold mr-2">AUTO</span>}
-                        </td>
-                        <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
-                          {w.cost} eb
-                        </td>
-                        <td className="py-1.5 px-3 text-right">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleAcquire(w.id, w.name, w.cost, spendMoneyMode ? 'buy' : 'loot', () => equipWeaponFromCatalog(w as WeaponItem));
-                            }}
-                            className={`px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer ${
-                              isEquipped
-                                ? 'bg-[#10b981]/20 border border-[#10b981] text-[#10b981]'
-                                : spendMoneyMode
-                                  ? 'bg-[#10b981]/20 hover:bg-[#10b981] border border-[#10b981] text-[#10b981] hover:text-[#0b0e17]'
-                                  : 'bg-[#f43f5e]/20 hover:bg-[#f43f5e] border border-[#f43f5e] text-[#f43f5e] hover:text-white'
-                            }`}
-                          >
-                            {isEquipped ? '✓ Equipada' : spendMoneyMode ? `💳 -${w.cost} eb` : '🎁 Equipar'}
-                          </button>
-                        </td>
+                {sections.map((s) => (
+                  <React.Fragment key={s.key}>
+                    <tr className="bg-[#0f111a]">
+                      <td colSpan={6} className="px-3 py-2">{sectionTitle(s)}</td>
+                    </tr>
+                    {shownItems(s).map((item) => rowOf[s.category](item))}
+                    {s.items.length > shownItems(s).length && (
+                      <tr>
+                        <td colSpan={6} className="px-3 py-2">{seeAll(s)}</td>
                       </tr>
-                      {isExpanded && (
-                        <tr className="bg-[#0f111a] border-b border-[#262c3e]">
-                          <td colSpan={6} className="p-3">
-                            {renderItemDetails(w, 'weapons')}
-                          </td>
-                        </tr>
-                      )}
-                    </React.Fragment>
-                  );
-                })}
-
-                {/* Armor in table */}
-                {filteredArmor.map((a: any) => {
-                  const isHead = activeChar.headArmor.name.includes(a.name);
-                  const isBody = activeChar.bodyArmor.name.includes(a.name);
-                  const isExpanded = expandedItemId === a.id;
-                  return (
-                    <React.Fragment key={a.id}>
-                      <tr 
-                        onClick={() => toggleExpand(a.id)}
-                        className={`hover:bg-[#181b2a]/60 transition-colors cursor-pointer ${isExpanded ? 'bg-[#181b2a]/80' : ''}`}
-                      >
-                        <td className="py-1.5 px-3">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
-                            <GearImage id={a.id} className="w-8 h-8" />
-                            <div className="font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]" title={a.name}>
-                              {a.name}
-                            </div>
-                          </div>
-                          <div className="text-[10px] text-[#64748b] truncate max-w-[200px] pl-3.5">{a.description}</div>
-                        </td>
-                        <td className="py-1.5 px-2">
-                          <span className="text-[10px] px-1.5 py-0.2 rounded-xs bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/30 font-bold">
-                            Blindaje
-                          </span>
-                        </td>
-                        <td className="py-1.5 px-2">
-                          {renderSourceBookBadge(a.sourceBook, a.sourcePage)}
-                        </td>
-                        <td className="py-1.5 px-2 text-[11px] text-[#cbd5e1]">
-                          <span className="font-bold text-[#38bdf8] mr-2">
-                            <TacticalTooltip term="SP">SP {a.sp}</TacticalTooltip>
-                          </span>
-                          <span className={a.penalty < 0 ? 'text-[#f43f5e] mr-2 font-bold' : 'text-[#10b981] mr-2'}>
-                            Pen: {armorPenaltyLabel(a)}
-                          </span>
-                        </td>
-                        <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
-                          {a.cost} eb
-                        </td>
-                        <td className="py-1.5 px-3 text-right">
-                          <div className="inline-flex gap-1">
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleAcquire(a.id, `${a.name} (Cabeza)`, a.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(a as ArmorItem, 'head'));
-                              }}
-                              className={`px-1.5 py-0.5 rounded-xs text-[9px] font-bold ${
-                                isHead ? 'bg-[#10b981]/20 border border-[#10b981] text-[#10b981]' : 'bg-[#181b2a] border border-[#262c3e] text-[#38bdf8]'
-                              }`}
-                            >
-                              Cab
-                            </button>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleAcquire(a.id, `${a.name} (Cuerpo)`, a.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(a as ArmorItem, 'body'));
-                              }}
-                              className={`px-1.5 py-0.5 rounded-xs text-[9px] font-bold ${
-                                isBody ? 'bg-[#10b981]/20 border border-[#10b981] text-[#10b981]' : 'bg-[#181b2a] border border-[#262c3e] text-[#38bdf8]'
-                              }`}
-                            >
-                              Cuer
-                            </button>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleAcquire(a.id, `${a.name} (Ambos)`, a.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(a as ArmorItem, 'both'));
-                              }}
-                              className="px-1.5 py-0.5 bg-[#38bdf8]/20 hover:bg-[#38bdf8] border border-[#38bdf8] text-[#38bdf8] hover:text-[#0b0e17] rounded-xs text-[9px] font-bold"
-                            >
-                              Ambos
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                      {isExpanded && (
-                        <tr className="bg-[#0f111a] border-b border-[#262c3e]">
-                          <td colSpan={6} className="p-3">
-                            {renderItemDetails(a, 'armor')}
-                          </td>
-                        </tr>
-                      )}
-                    </React.Fragment>
-                  );
-                })}
-
-                {/* Cyberware in table */}
-                {filteredCyberware.map((c: any) => {
-                  const installCount = countInstalls(activeChar.installedCyberwareIds, c.id);
-                  const isInstalled = installCount > 0;
-                  const anotherCheck = canInstallAnother(activeChar.installedCyberwareIds, c.id, activeChar.stats);
-                  const isExpanded = expandedItemId === c.id;
-                  return (
-                    <React.Fragment key={c.id}>
-                      <tr 
-                        onClick={() => toggleExpand(c.id)}
-                        className={`hover:bg-[#181b2a]/60 transition-colors cursor-pointer ${isExpanded ? 'bg-[#181b2a]/80' : ''}`}
-                      >
-                        <td className="py-1.5 px-3">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
-                            <CyberwareIcon item={c} className="w-7 h-7" />
-                            <div className="font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]" title={c.name}>
-                              {c.name}
-                            </div>
-                          </div>
-                          <div className="text-[10px] text-[#64748b] truncate max-w-[200px] pl-3.5">{c.description}</div>
-                        </td>
-                        <td className="py-1.5 px-2">
-                          <CyberCategoryTooltip category={c.type || 'Cyberware'}>
-                            <span className="text-[10px] px-1.5 py-0.2 rounded-xs bg-[#a855f7]/15 text-[#a855f7] border border-[#a855f7]/30 font-bold cursor-help hover:border-[#a855f7]">
-                              {c.type}
-                            </span>
-                          </CyberCategoryTooltip>
-                        </td>
-                        <td className="py-1.5 px-2">
-                          {renderSourceBookBadge(c.sourceBook, c.sourcePage)}
-                        </td>
-                        <td className="py-1.5 px-2 text-[11px] text-[#cbd5e1]">
-                          <span className="text-[#f43f5e] mr-2">
-                            <TacticalTooltip term="HL">HL {c.humanityLoss}</TacticalTooltip>
-                          </span>
-                          <span className="text-[#64748b] mr-2">{c.install}</span>
-                        </td>
-                        <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
-                          {c.cost} eb
-                        </td>
-                        <td className="py-1.5 px-3 text-right">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              if (isInstalled) {
-                                toggleCyberwareInstall(c.id, c.humanityLoss ? parseHumanityLossAverage(String(c.humanityLoss)) : undefined);
-                                showFeedback(c.id, 'Ciberware desinstalado');
-                              } else {
-                                handleAcquire(c.id, c.name, c.cost, spendMoneyMode ? 'buy' : 'loot', () => toggleCyberwareInstall(c.id, c.humanityLoss ? parseHumanityLossAverage(String(c.humanityLoss)) : undefined));
-                              }
-                            }}
-                            className={`px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer ${
-                              isInstalled
-                                ? 'bg-[#f43f5e]/20 border border-[#f43f5e] text-[#f43f5e]'
-                                : spendMoneyMode
-                                  ? 'bg-[#10b981]/20 hover:bg-[#10b981] border border-[#10b981] text-[#10b981] hover:text-[#0b0e17]'
-                                  : 'bg-[#a855f7]/20 hover:bg-[#a855f7] border border-[#a855f7] text-[#a855f7] hover:text-white'
-                            }`}
-                          >
-                            {isInstalled ? (installCount > 1 ? `Desinstalar ×${installCount}` : 'Desinstalar') : spendMoneyMode ? `💳 -${c.cost} eb` : '🎁 + Instalar'}
-                          </button>
-                          {isInstalled && (
-                            <button
-                              disabled={!anotherCheck.ok}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleAcquire(c.id, c.name, c.cost, spendMoneyMode ? 'buy' : 'loot', () => {
-                                  installCyberwareAdvanced({
-                                    cyberwareId: c.id,
-                                    cyberwareName: c.name,
-                                    humanityLossAmount: c.humanityLoss ? parseHumanityLossAverage(String(c.humanityLoss)) : 7,
-                                    cost: 0,
-                                    spendMoney: false
-                                  });
-                                });
-                              }}
-                              className="ml-1 px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer bg-[#10b981]/20 hover:bg-[#10b981] border border-[#10b981] text-[#10b981] hover:text-[#0b0e17] disabled:opacity-40 disabled:cursor-not-allowed"
-                              title={anotherCheck.ok ? 'Instalar otra copia' : anotherCheck.reason}
-                            >
-                              Instalar otro
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                      {isExpanded && (
-                        <tr className="bg-[#0f111a] border-b border-[#262c3e]">
-                          <td colSpan={6} className="p-3">
-                            {renderItemDetails(c, 'cyberware')}
-                          </td>
-                        </tr>
-                      )}
-                    </React.Fragment>
-                  );
-                })}
-
-                {/* Programs in table */}
-                {filteredPrograms.map((p: any) => {
-                  const isExpanded = expandedItemId === p.id;
-                  return (
-                    <React.Fragment key={p.id}>
-                      <tr 
-                        onClick={() => toggleExpand(p.id)}
-                        className={`hover:bg-[#181b2a]/60 transition-colors cursor-pointer ${isExpanded ? 'bg-[#181b2a]/80' : ''}`}
-                      >
-                        <td className="py-1.5 px-3 font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
-                            <span>{p.name}</span>
-                          </div>
-                        </td>
-                        <td className="py-1.5 px-2">
-                          <span className="text-[10px] px-1.5 py-0.2 rounded-xs bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/30">
-                            {p.class}
-                          </span>
-                        </td>
-                        <td className="py-1.5 px-2">
-                          {renderSourceBookBadge(p.sourceBook, p.sourcePage)}
-                        </td>
-                        <td className="py-1.5 px-2 text-[11px] text-[#cbd5e1]">
-                          {p.atk !== undefined && <span className="mr-2 text-[#f43f5e]">ATK {p.atk}</span>}
-                          {p.def !== undefined && <span className="mr-2 text-[#38bdf8]">DEF {p.def}</span>}
-                          {p.rez !== undefined && <span className="mr-2 text-[#10b981]">REZ {p.rez}</span>}
-                          <span className="text-[#64748b] truncate">{p.description}</span>
-                        </td>
-                        <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
-                          {p.cost} eb
-                        </td>
-                        <td className="py-1.5 px-3 text-right">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              acquireStock(p, 'programs', spendMoneyMode ? 'buy' : 'loot');
-                            }}
-                            className="px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer bg-[#181b2a] hover:bg-[#10b981]/20 border border-[#262c3e] hover:border-[#10b981] text-[#10b981]"
-                          >
-                            {spendMoneyMode ? `💳 -${p.cost} eb` : '🎁 Obtener'}
-                          </button>
-                        </td>
-                      </tr>
-                      {isExpanded && (
-                        <tr className="bg-[#0f111a] border-b border-[#262c3e]">
-                          <td colSpan={6} className="p-3">
-                            {renderItemDetails(p, 'programs')}
-                          </td>
-                        </tr>
-                      )}
-                    </React.Fragment>
-                  );
-                })}
-
-                {/* Ammunition in table */}
-                {filteredAmmo.map((am: any) => {
-                  const isExpanded = expandedItemId === am.id;
-                  return (
-                    <React.Fragment key={am.id}>
-                      <tr 
-                        onClick={() => toggleExpand(am.id)}
-                        className={`hover:bg-[#181b2a]/60 transition-colors cursor-pointer ${isExpanded ? 'bg-[#181b2a]/80' : ''}`}
-                      >
-                        <td className="py-1.5 px-3 font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
-                            <AmmoHoverTooltip ammoIdOrName={am.name}>
-                              <span className="cursor-help hover:text-amber-300">{am.name}</span>
-                            </AmmoHoverTooltip>
-                          </div>
-                        </td>
-                        <td className="py-1.5 px-2">
-                          <span className="text-[10px] px-1.5 py-0.2 rounded-xs bg-[#f59e0b]/15 text-[#f59e0b] border border-[#f59e0b]/30">
-                            Munición
-                          </span>
-                        </td>
-                        <td className="py-1.5 px-2">
-                          {renderSourceBookBadge(am.sourceBook, am.sourcePage)}
-                        </td>
-                        <td className="py-1.5 px-2 text-[11px] text-[#94a3b8] truncate max-w-[300px]">
-                          {am.description}
-                        </td>
-                        <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
-                          {am.cost} eb
-                        </td>
-                        <td className="py-1.5 px-3 text-right">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              acquireStock(am, 'ammunition', spendMoneyMode ? 'buy' : 'loot');
-                            }}
-                            className="px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer bg-[#181b2a] hover:bg-[#f59e0b]/20 border border-[#262c3e] hover:border-[#f59e0b] text-[#f59e0b]"
-                          >
-                            {spendMoneyMode ? `💳 -${am.cost} eb` : '🎁 Obtener'}
-                          </button>
-                        </td>
-                      </tr>
-                      {isExpanded && (
-                        <tr className="bg-[#0f111a] border-b border-[#262c3e]">
-                          <td colSpan={6} className="p-3">
-                            {renderItemDetails(am, 'ammunition')}
-                          </td>
-                        </tr>
-                      )}
-                    </React.Fragment>
-                  );
-                })}
-
-                {/* Attachments in table */}
-                {filteredAttachments.map((att: any) => {
-                  const isExpanded = expandedItemId === att.id;
-                  return (
-                    <React.Fragment key={att.id}>
-                      <tr 
-                        onClick={() => toggleExpand(att.id)}
-                        className={`hover:bg-[#181b2a]/60 transition-colors cursor-pointer ${isExpanded ? 'bg-[#181b2a]/80' : ''}`}
-                      >
-                        <td className="py-1.5 px-3 font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
-                            <span>{att.name}</span>
-                          </div>
-                        </td>
-                        <td className="py-1.5 px-2">
-                          <span className="text-[10px] px-1.5 py-0.2 rounded-xs bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/30">
-                            Accesorio
-                          </span>
-                        </td>
-                        <td className="py-1.5 px-2">
-                          {renderSourceBookBadge(att.sourceBook, att.sourcePage)}
-                        </td>
-                        <td className="py-1.5 px-2 text-[11px] text-[#94a3b8] truncate max-w-[300px]">
-                          {att.slots} ranuras • {att.description}
-                        </td>
-                        <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
-                          {att.cost} eb
-                        </td>
-                        <td className="py-1.5 px-3 text-right">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              acquireStock(att, 'attachments', spendMoneyMode ? 'buy' : 'loot');
-                            }}
-                            className="px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer bg-[#181b2a] hover:bg-[#38bdf8]/20 border border-[#262c3e] hover:border-[#38bdf8] text-[#38bdf8]"
-                          >
-                            {spendMoneyMode ? `💳 -${att.cost} eb` : '🎁 Obtener'}
-                          </button>
-                        </td>
-                      </tr>
-                      {isExpanded && (
-                        <tr className="bg-[#0f111a] border-b border-[#262c3e]">
-                          <td colSpan={6} className="p-3">
-                            {renderItemDetails(att, 'attachments')}
-                          </td>
-                        </tr>
-                      )}
-                    </React.Fragment>
-                  );
-                })}
-
-                {/* Drugs in table */}
-                {filteredDrugs.map((d: any) => {
-                  const isExpanded = expandedItemId === d.id;
-                  return (
-                    <React.Fragment key={d.id}>
-                      <tr 
-                        onClick={() => toggleExpand(d.id)}
-                        className={`hover:bg-[#181b2a]/60 transition-colors cursor-pointer ${isExpanded ? 'bg-[#181b2a]/80' : ''}`}
-                      >
-                        <td className="py-1.5 px-3 font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
-                            <span>{d.name}</span>
-                          </div>
-                        </td>
-                        <td className="py-1.5 px-2">
-                          <span className="text-[10px] px-1.5 py-0.2 rounded-xs bg-[#ec4899]/15 text-[#ec4899] border border-[#ec4899]/30">
-                            Droga
-                          </span>
-                        </td>
-                        <td className="py-1.5 px-2">
-                          {renderSourceBookBadge(d.sourceBook, d.sourcePage)}
-                        </td>
-                        <td className="py-1.5 px-2 text-[11px] text-[#94a3b8] truncate max-w-[300px]">
-                          {d.duration} {d.addictionDv > 0 ? `• DV ${d.addictionDv}` : ''} • {d.primaryEffect}
-                        </td>
-                        <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
-                          {d.cost} eb
-                        </td>
-                        <td className="py-1.5 px-3 text-right">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              acquireStock(d, 'drugs', spendMoneyMode ? 'buy' : 'loot');
-                            }}
-                            className="px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer bg-[#181b2a] hover:bg-[#ec4899]/20 border border-[#262c3e] hover:border-[#ec4899] text-[#ec4899]"
-                          >
-                            {spendMoneyMode ? `💳 -${d.cost} eb` : '🎁 Obtener'}
-                          </button>
-                        </td>
-                      </tr>
-                      {isExpanded && (
-                        <tr className="bg-[#0f111a] border-b border-[#262c3e]">
-                          <td colSpan={6} className="p-3">
-                            {renderItemDetails(d, 'drugs')}
-                          </td>
-                        </tr>
-                      )}
-                    </React.Fragment>
-                  );
-                })}
-
-                {/* Gear in table */}
-                {filteredGear.map((g: any) => {
-                  const isExpanded = expandedItemId === g.id;
-                  return (
-                    <React.Fragment key={g.id}>
-                      <tr 
-                        onClick={() => toggleExpand(g.id)}
-                        className={`hover:bg-[#181b2a]/60 transition-colors cursor-pointer ${isExpanded ? 'bg-[#181b2a]/80' : ''}`}
-                      >
-                        <td className="py-1.5 px-3 font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
-                            <GearImage id={g.id} className="w-8 h-8" />
-                            <span>{g.name}</span>
-                          </div>
-                        </td>
-                        <td className="py-1.5 px-2">
-                          <span className="text-[10px] px-1.5 py-0.2 rounded-xs bg-[#64748b]/15 text-[#cbd5e1] border border-[#262c3e]">
-                            Equipo
-                          </span>
-                        </td>
-                        <td className="py-1.5 px-2">
-                          {renderSourceBookBadge(g.sourceBook, g.sourcePage)}
-                        </td>
-                        <td className="py-1.5 px-2 text-[11px] text-[#94a3b8] truncate max-w-[300px]">
-                          {g.description}
-                        </td>
-                        <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
-                          {g.cost} eb
-                        </td>
-                        <td className="py-1.5 px-3 text-right">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              acquireStock(g, 'gear', spendMoneyMode ? 'buy' : 'loot');
-                            }}
-                            className="px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer bg-[#181b2a] hover:bg-[#38bdf8]/20 border border-[#262c3e] hover:border-[#38bdf8] text-[#38bdf8]"
-                          >
-                            {spendMoneyMode ? `💳 -${g.cost} eb` : '🎁 Obtener'}
-                          </button>
-                        </td>
-                      </tr>
-                      {isExpanded && (
-                        <tr className="bg-[#0f111a] border-b border-[#262c3e]">
-                          <td colSpan={6} className="p-3">
-                            {renderItemDetails(g, 'gear')}
-                          </td>
-                        </tr>
-                      )}
-                    </React.Fragment>
-                  );
-                })}
+                    )}
+                  </React.Fragment>
+                ))}
               </tbody>
             </table>
           </div>
         </div>
       )}
 
-      {/* No results */}
-      {totalResults === 0 && (
+      {/* Sin resultados */}
+      {results.length === 0 && (
         <div className="bg-[#12141f] border border-[#262c3e] p-6 rounded-xs text-center space-y-1.5">
-          <p className="text-xs text-[#94a3b8] font-mono-code">
-            No se encontraron ítems para &ldquo;{searchQuery}&rdquo;.
-          </p>
-          <button
-            onClick={() => { setSearchQuery(''); setSelectedCategory('all'); }}
-            className="text-[11px] text-[#38bdf8] hover:underline font-mono-code cursor-pointer"
-          >
-            Restablecer filtros
+          <p className="text-xs text-[#94a3b8]">No hay ítems con estos filtros.</p>
+          <button type="button" onClick={() => setFilter(EMPTY_FILTER)} className="text-xs text-[#38bdf8] hover:underline cursor-pointer py-1">
+            Limpiar filtros
           </button>
         </div>
       )}
+          </div>
+          </div>
         </>
       ) : compendiumMode === 'vehicles' ? (
         /* [Claude Code · 2026-11-06] v5.13.0: vehículos del Core (pp.189-191) y de Black Chrome (pp.58-84) */
@@ -2981,7 +2765,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                         <h3 className="text-sm font-bold text-white font-tech uppercase tracking-wider">
                           {sys.title}
                         </h3>
-                        {renderSourceBookBadge(sys.sourceBook)}
+                        {renderBookBadge(sys.sourceBook)}
                         <span className="text-[10px] px-1.5 py-0.2 rounded-xs bg-[#0b0e17] text-slate-300 font-mono-code border border-[#20273a]">
                           Era: {sys.era.toUpperCase()}
                         </span>
