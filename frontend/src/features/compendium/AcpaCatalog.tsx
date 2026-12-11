@@ -103,7 +103,8 @@ function OnboardPicker({
   );
 }
 
-export function AcpaCatalog() {
+/** `only`: ids de fábrica que pasan los filtros de la Tienda (v5.51.0). */
+export function AcpaCatalog({ only }: { only: string[] }) {
   const [frame, setFrame] = useState<AcpaFrameId>('sigma');
   const [shell, setShell] = useState<AcpaShellId>('salvaged');
   const [tunings, setTunings] = useState<AcpaTunings>({ acceleration: 'A', hydraulics: 'A', maneuverability: 'A', weight: 'A' });
@@ -238,7 +239,7 @@ export function AcpaCatalog() {
       <section className="space-y-2" aria-label="ACPA de fábrica">
         <h3 className="text-sm font-bold font-mono-code text-[#f97316]">ACPA de fábrica (pp.138-142)</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-          {ACPA_PREBUILTS.map((p) => {
+          {ACPA_PREBUILTS.filter((p) => only.includes(p.id)).map((p) => {
             const s = prebuiltAcpaStats(p);
             const frameName = ACPA_FRAMES.find((f) => f.id === p.frame)?.name;
             const shellName = ACPA_SHELLS.find((x) => x.id === p.shell)?.name;

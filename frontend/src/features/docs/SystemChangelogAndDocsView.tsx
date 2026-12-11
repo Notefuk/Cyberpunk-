@@ -26,6 +26,23 @@ import {
 
 export const LOCAL_CHANGELOG_EXTENSIONS: VersionChangelogEntry[] = [
   {
+    version: 'v5.51.0',
+    date: '2026-12-11',
+    author: 'Claude Code',
+    phase: 'Codex',
+    category: 'Tienda',
+    title: 'Precio, era y requisitos en la Tienda',
+    summary: 'El panel de la Tienda suma precio y era. Cada ciberware avisa qué pieza base pide y si la tenés, sin bloquear la compra. Los vehículos y las ACPA ahora están en el mismo catálogo.',
+    highlights: [
+      'Precio por categoría del Core p.385, y Lo que puedo pagar según tu saldo.',
+      'Era: 2045, 2077 o todas.',
+      'Avisos como: Pide 2 Cybereye, tenés 1.',
+      '48 vehículos y 10 ACPA con los mismos filtros de PDF y precio.'
+    ],
+    filesTouched: ['frontend/src/data/cyberwareRequirements.ts', 'frontend/src/data/vehicleRows.ts', 'frontend/src/engine/cyberwareNeeds.ts', 'frontend/src/engine/catalogFilter.ts', 'frontend/src/engine/__tests__/cyberwareNeeds.test.ts', 'frontend/src/engine/__tests__/catalogFilter.test.ts', 'frontend/src/features/compendium/CatalogSidebar.tsx', 'frontend/src/features/compendium/CompendiumView.tsx', 'frontend/src/features/compendium/VehicleCatalogList.tsx', 'frontend/src/features/compendium/AcpaCatalog.tsx'],
+    metricsBadge: 'v5.51.0 • Tienda'
+  },
+  {
     version: 'v5.50.0',
     date: '2026-12-11',
     author: 'Claude Code',
@@ -2265,6 +2282,7 @@ export function SystemChangelogAndDocsView() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPhaseFilter, setSelectedPhaseFilter] = useState<string>('Todas');
   const [expandedVersions, setExpandedVersions] = useState<Record<string, boolean>>({
+    'v5.51.0': true,
     'v5.50.0': true,
     'v5.49.3': true,
     'v5.49.2': true,

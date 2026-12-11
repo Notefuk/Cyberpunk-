@@ -17,11 +17,9 @@ import {
   type CatalogCategory, type CatalogFilter, type CatalogSection
 } from '../../engine/catalogFilter';
 import { CatalogSidebar, type SidebarCategory } from './CatalogSidebar';
-import { VehicleCatalogList } from './VehicleCatalogList';
+import { cyberwareNotices } from '../../engine/cyberwareNeeds';
+import { VehicleCard } from './VehicleCatalogList';
 import { AcpaCatalog } from './AcpaCatalog';
-import { BLACK_CHROME_VEHICLES } from '../../data/blackChromeVehicles';
-import { INTERFACE_RED_VEHICLES } from '../../data/interfaceRedVehicles';
-import { CORE_VEHICLES } from '../../data/creation';
 import {
   getWeaponClassAndRebuildInfo,
   getAmmoTypeTooltip as getAmmoTooltipInfo,
@@ -52,7 +50,9 @@ import {
   Layers,
   Zap,
   CheckCircle2,
-  AlertTriangle
+  AlertTriangle,
+  Car,
+  Bot
 } from 'lucide-react';
 
 
@@ -79,13 +79,14 @@ const PREVIEW_ITEMS = 6;
 
 const CATEGORY_LABELS: Record<CatalogCategory, string> = {
   weapons: 'Armas', armor: 'Blindajes', cyberware: 'Ciberware', programs: 'Programas',
-  ammunition: 'Munición', attachments: 'Accesorios', drugs: 'Drogas', gear: 'Equipo'
+  ammunition: 'Munición', attachments: 'Accesorios', drugs: 'Drogas', gear: 'Equipo', vehicles: 'Vehículos', acpa: 'ACPA'
 };
 const CATEGORY_ICONS: Record<CatalogCategory, React.ReactNode> = {
   weapons: <Crosshair className="w-3.5 h-3.5 shrink-0" />, armor: <Shield className="w-3.5 h-3.5 shrink-0" />,
   cyberware: <Cpu className="w-3.5 h-3.5 shrink-0" />, programs: <Terminal className="w-3.5 h-3.5 shrink-0" />,
   ammunition: <Disc className="w-3.5 h-3.5 shrink-0" />, attachments: <Wrench className="w-3.5 h-3.5 shrink-0" />,
-  drugs: <Pill className="w-3.5 h-3.5 shrink-0" />, gear: <Package className="w-3.5 h-3.5 shrink-0" />
+  drugs: <Pill className="w-3.5 h-3.5 shrink-0" />, gear: <Package className="w-3.5 h-3.5 shrink-0" />,
+  vehicles: <Car className="w-3.5 h-3.5 shrink-0" />, acpa: <Bot className="w-3.5 h-3.5 shrink-0" />
 };
 const categoriesConfig: SidebarCategory[] = [
   { key: 'all', label: 'Todo', icon: <LayoutGrid className="w-3.5 h-3.5 shrink-0" /> },
@@ -305,12 +306,12 @@ const CyberCategoryTooltip: React.FC<{
 // v5.8.0 (plan 23): `initialCategory` para abrirlo desde Street Lab en la categoría de donde viene. [Claude Code · 2026-10-30]
 // v5.14.0 (plan 26): `initialSearch` para abrirlo desde un Night Market con el ítem ya buscado. [Claude Code · 2026-11-06]
 export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; initialSearch?: string }> = ({ initialCategory = 'all', initialSearch = '' }) => {
-  const [compendiumMode, setCompendiumMode] = useState<'items' | 'vehicles' | 'acpa' | 'systems'>('items'); // [Claude Code · 2026-11-06] v5.13.0: + vehículos; v5.26.0 [Claude Code · 2026-11-12]: + ACPA
+  const [compendiumMode, setCompendiumMode] = useState<'items' | 'systems'>('items'); // [Claude Code · 2026-11-06] v5.13.0: + vehículos; v5.26.0 [Claude Code · 2026-11-12]: + ACPA
   const [isBookSummaryExpanded, setIsBookSummaryExpanded] = useState<boolean>(false);
 
   // Search & Filters for Items
   // v5.50.0 (plan 36): filtros del panel lateral. [Claude Code · 2026-12-11]
-  const [filter, setFilter] = useState<CatalogFilter>({ ...EMPTY_FILTER, category: initialCategory, query: initialSearch });
+  const [savedFilter, setFilter] = useState<CatalogFilter>({ ...EMPTY_FILTER, category: initialCategory, query: initialSearch });
   const patchFilter = (patch: Partial<CatalogFilter>) => setFilter((f) => ({ ...f, ...patch }));
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>('cards');
@@ -456,13 +457,20 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
     }
   };
 
+  // "Lo que puedo pagar" sigue al saldo: después de una compra se vuelve a calcular.
+  const balance = activeChar.eurodollars ?? 0;
+  const filter = useMemo<CatalogFilter>(
+    () => (savedFilter.budget === null ? savedFilter : { ...savedFilter, budget: balance }),
+    [savedFilter, balance]
+  );
   const results = useMemo(() => filterCatalog(filter), [filter]);
   const counts = useMemo(() => countCatalog(filter), [filter]);
   const sections = useMemo(
     () => catalogSections(results, filter.category, CATEGORY_LABELS, (items, category) => sortItems(items, CATEGORY_LABELS[category])),
     [results, filter.category, sortItems]
   );
-  const activeFilters = (filter.category !== 'all' ? 1 : 0) + (filter.group ? 1 : 0) + filter.pdfs.length + (filter.query ? 1 : 0);
+  const activeFilters = (filter.category !== 'all' ? 1 : 0) + (filter.group ? 1 : 0) + filter.pdfs.length + filter.tiers.length +
+    (filter.era !== 'all' ? 1 : 0) + (filter.budget !== null ? 1 : 0) + (filter.query ? 1 : 0);
 
   // En "Todo", cada tipo muestra una fila de muestra y un botón para verlo entero: 815 tarjetas juntas tardan en abrir.
   const shownItems = (s: CatalogSection) => (filter.category === 'all' && results.length > 120 ? s.items.slice(0, PREVIEW_ITEMS) : s.items);
@@ -1080,6 +1088,19 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
     );
   };
 
+  // v5.51.0 (plan 36): qué pieza base pide un ciberware y si el personaje la tiene. No bloquea la compra. [Claude Code · 2026-12-11]
+  const needsCharacter = { installedCyberwareIds: activeChar.installedCyberwareIds, stats: activeChar.stats, isFbc: !!activeChar.fbcState };
+  const renderNotices = (id: string) => {
+    const notices = cyberwareNotices(id, needsCharacter);
+    return notices.length > 0 && (
+      <ul className="space-y-0.5 text-[11px]">
+        {notices.map((n) => (
+          <li key={n.text} className={n.ok ? 'text-[#94a3b8]' : 'text-[#f59e0b] font-bold'}>{n.ok ? '' : '⚠ '}{n.text}</li>
+        ))}
+      </ul>
+    );
+  };
+
   // Tarjeta y fila de cada tipo. Son las de siempre, separadas para poder agruparlas (v5.50.0).
   const cardOf: Record<CatalogCategory, (item: any) => React.ReactNode> = {
     weapons: (weapon) => {
@@ -1402,6 +1423,8 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               {cyber.install}
             </span>
           </div>
+
+          {renderNotices(cyber.id)}
 
           {/* Wide Bottom Interactive Bar */}
           <div
@@ -1762,8 +1785,31 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
           )}
         </div>
       );
-    }
+    },
+    vehicles: (v) => <VehicleCard key={v.id} row={v} />,
+    acpa: (a) => (
+      <div key={a.id} className="bg-[#10141f] border border-[#1b2336] p-3 rounded-xs space-y-1">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <h4 className="font-tech text-xs font-bold text-white">{a.name}</h4>
+          {renderPdfBadge(a.sourceBookTitle, a.sourcePage)}
+        </div>
+        <div className="text-[11px] text-[#f59e0b]">{a.cost.toLocaleString()} €$ · {a.costTier}</div>
+        <div className="text-[11px] text-[#cbd5e1]">{a.printedLine}</div>
+        <p className="text-[11px] text-[#94a3b8]">{a.description}</p>
+      </div>
+    )
   };
+
+  const simpleRow = (item: any, type: string, data: string) => (
+    <tr key={item.id} className="hover:bg-[#181b2a]/60 transition-colors">
+      <td className="py-1.5 px-3 font-bold text-[#f1f5f9] font-tech text-xs">{item.name}</td>
+      <td className="py-1.5 px-2 text-[11px] text-[#cbd5e1]">{type}</td>
+      <td className="py-1.5 px-2">{renderPdfBadge(item.sourceBookTitle, item.sourcePage)}</td>
+      <td className="py-1.5 px-2 text-[11px] text-[#cbd5e1]">{data}</td>
+      <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">{item.cost} eb</td>
+      <td className="py-1.5 px-3 text-right text-[11px] text-[#94a3b8]">Consulta</td>
+    </tr>
+  );
 
   const rowOf: Record<CatalogCategory, (item: any) => React.ReactNode> = {
     weapons: (w) => {
@@ -1958,6 +2004,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 <TacticalTooltip term="HL">HL {c.humanityLoss}</TacticalTooltip>
               </span>
               <span className="text-[#64748b] mr-2">{c.install}</span>
+              {renderNotices(c.id)}
             </td>
             <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
               {c.cost} eb
@@ -2271,15 +2318,17 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
           )}
         </React.Fragment>
       );
-    }
+    },
+    vehicles: (v) => simpleRow(v, v.baseType, `SDP ${v.sdp} · Plazas ${v.seats} · ${v.speed}`),
+    acpa: (a) => simpleRow(a, 'ACPA', a.printedLine)
   };
 
   return (
     <div className="space-y-4">
       {/* =====================================================================
-          CONMUTADOR PRINCIPAL DESTACADO: ITEMS (368) vs SISTEMAS Y REGLAS NUEVAS
+          Catálogo o sistemas y reglas nuevas. Vehículos y ACPA son tipos del catálogo desde v5.51.0.
       ===================================================================== */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2 bg-[#0c0f1a] p-1.5 rounded-xs border border-[#1e2337] shadow-lg">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#0c0f1a] p-1.5 rounded-xs border border-[#1e2337] shadow-lg">
         <button
           onClick={() => setCompendiumMode('items')}
           className={`flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xs text-xs font-mono-code font-bold transition-all cursor-pointer chamfer-btn ${
@@ -2292,27 +2341,6 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
           <span>📦 CATÁLOGO ({CATALOG.length} ÍTEMS)</span>
         </button>
         <button
-          onClick={() => setCompendiumMode('vehicles')}
-          className={`flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xs text-xs font-mono-code font-bold transition-all cursor-pointer chamfer-btn ${
-            compendiumMode === 'vehicles'
-              ? 'bg-[#f97316]/20 text-[#f97316] border border-[#f97316] shadow-md shadow-orange-950/60'
-              : 'bg-[#12141f] text-slate-400 hover:text-slate-200 border border-[#20273a]'
-          }`}
-        >
-          <span>🚗 VEHÍCULOS ({BLACK_CHROME_VEHICLES.length + INTERFACE_RED_VEHICLES.length + CORE_VEHICLES.vehicles.length}: CORE, BLACK CHROME E INTERFACE RED)</span>
-        </button>
-        {/* [Claude Code · 2026-11-12] v5.26.0: ACPA de Solo of Fortune 2045 (IR5 pp.133-142) */}
-        <button
-          onClick={() => setCompendiumMode('acpa')}
-          className={`flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xs text-xs font-mono-code font-bold transition-all cursor-pointer chamfer-btn ${
-            compendiumMode === 'acpa'
-              ? 'bg-[#facc15]/20 text-[#facc15] border border-[#facc15] shadow-md shadow-yellow-950/60'
-              : 'bg-[#12141f] text-slate-400 hover:text-slate-200 border border-[#20273a]'
-          }`}
-        >
-          <span>🦾 ACPA (ARMADOR Y LAS 10 DE INTERFACE RED VOL. 5)</span>
-        </button>
-        <button
           onClick={() => setCompendiumMode('systems')}
           className={`flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xs text-xs font-mono-code font-bold transition-all cursor-pointer chamfer-btn ${
             compendiumMode === 'systems'
@@ -2321,7 +2349,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
           }`}
         >
           <Cpu className="w-4 h-4 text-[#c084fc]" />
-          <span>⚙️ COMPENDIO DE SISTEMAS Y REGLAS NUEVAS (FBC / 2077 / DLCs)</span>
+          <span>⚙️ SISTEMAS Y REGLAS NUEVAS</span>
         </button>
       </div>
 
@@ -2334,7 +2362,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
             onClick={() => setFiltersOpen((v) => !v)}
             className="lg:hidden w-full min-h-[44px] px-3 rounded-xs border border-[#38bdf8] text-[#38bdf8] text-xs font-bold cursor-pointer"
           >
-            {filtersOpen ? 'Cerrar filtros' : 'Filtros: tipo y PDF'}{activeFilters > 0 ? ` (${activeFilters})` : ''}
+            {filtersOpen ? 'Cerrar filtros' : 'Filtros: tipo, PDF y precio'}{activeFilters > 0 ? ` (${activeFilters})` : ''}
           </button>
           <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-3 lg:items-start">
           <CatalogSidebar
@@ -2346,6 +2374,8 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
             onCategory={(category) => patchFilter({ category, group: null })}
             onGroup={(group) => patchFilter({ group })}
             onPdfs={(pdfs) => patchFilter({ pdfs })}
+            onPatch={patchFilter}
+            balance={balance}
             onClose={() => setFiltersOpen(false)}
           />
           <div className="space-y-3 min-w-0">
@@ -2483,6 +2513,21 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               {pdfInfo(title)?.pdf.short ?? title} ✕
             </button>
           ))}
+          {[
+            ...filter.tiers.map((x) => ({ key: x as string, label: x as string, clear: { tiers: filter.tiers.filter((y) => y !== x) } })),
+            ...(filter.era !== 'all' ? [{ key: 'era', label: `Era ${filter.era}`, clear: { era: 'all' as const } }] : []),
+            ...(filter.budget !== null ? [{ key: 'budget', label: `Hasta ${filter.budget} €$`, clear: { budget: null } }] : [])
+          ].map((x) => (
+            <button
+              key={x.key}
+              type="button"
+              onClick={() => patchFilter(x.clear)}
+              aria-label={`Quitar el filtro ${x.label}`}
+              className="px-2 py-1 rounded-xs border border-[#262c3e] bg-[#181b2a] text-[11px] text-[#cbd5e1] hover:border-[#38bdf8] cursor-pointer"
+            >
+              {x.label} ✕
+            </button>
+          ))}
           {activeFilters > 0 && (
             <button type="button" onClick={() => setFilter(EMPTY_FILTER)} className="text-[11px] text-[#38bdf8] hover:underline cursor-pointer py-1">
               Limpiar
@@ -2575,7 +2620,16 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
         </div>
       )}
 
-      {viewMode === 'cards' ? (
+      {filter.category === 'vehicles' && (
+        <p className="text-xs text-[#94a3b8]">
+          Acá se consultan. Para comprarlos o tomarlos del Family Motorpool del Nomad (Nomad Access, Black Chrome p.9), andá a Net y rol.
+        </p>
+      )}
+      {filter.category === 'acpa' ? (
+        <div className="bg-[#12141f] border border-[#262c3e] p-3 rounded-xs chamfer-card">
+          <AcpaCatalog only={results.map((r) => r.item.id)} />
+        </div>
+      ) : viewMode === 'cards' ? (
         <div className="space-y-6">
           {sections.map((s) => (
             <section key={s.key} className="space-y-2">
@@ -2678,19 +2732,6 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
           </div>
           </div>
         </>
-      ) : compendiumMode === 'vehicles' ? (
-        /* [Claude Code · 2026-11-06] v5.13.0: vehículos del Core (pp.189-191) y de Black Chrome (pp.58-84) */
-        <div className="bg-[#12141f] border border-[#262c3e] p-3 rounded-xs chamfer-card space-y-3">
-          <p className="text-[11px] font-mono-code text-[#94a3b8]">
-            Vehículos genéricos del Core (pp.189-191), los 31 de Black Chrome (pp.58-84), que son vehículos del Core con mejoras de serie, y los de los Interface RED: la bici (Spinning Your Wheels p.3) y el Zonda Metrocar (Interface RED Vol. 4 p.68).
-            Para comprarlos o tomarlos del Family Motorpool del Nomad (Nomad Access, Black Chrome p.9), andá a NET, ROLES &amp; VEHÍCULOS.
-          </p>
-          <VehicleCatalogList includeCore />
-        </div>
-      ) : compendiumMode === 'acpa' ? (
-        <div className="bg-[#12141f] border border-[#262c3e] p-3 rounded-xs chamfer-card">
-          <AcpaCatalog />
-        </div>
       ) : (
         /* =====================================================================
             COMPENDIO DE SISTEMAS Y REGLAS NUEVAS (FBC / 2077 / DLCs)

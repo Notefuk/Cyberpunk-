@@ -1,10 +1,19 @@
 // [Claude Code · 2026-12-11] v5.50.0 (plan 36): filtros, cantidades y grupos de la Tienda. Sin React.
 import pack from '../data/core-rules.cprpack.json';
+import { ACPA_FRAMES, ACPA_PREBUILTS } from '../data/acpaData';
 import { CATALOG_GROUPS, CYBER_PARTS, type CatalogGroup } from '../data/catalogGroups';
+import { BOOK_VEHICLE_ROWS, CORE_VEHICLE_ROWS, VEHICLE_CLASS_LABEL, type VehicleClass } from '../data/vehicleRows';
+import { priceTier, type PriceTier } from './creatorShop';
 
-export type CatalogCategory = keyof typeof CATALOG_GROUPS;
+/** Tipos que vienen de core-rules.cprpack.json. */
+export type PackCategory = keyof typeof CATALOG_GROUPS;
+/** v5.51.0: la Tienda suma vehículos y ACPA, que viven en sus propios archivos. */
+export type CatalogCategory = PackCategory | 'vehicles' | 'acpa';
 
-export const CATALOG_CATEGORIES: CatalogCategory[] = ['weapons', 'armor', 'cyberware', 'programs', 'ammunition', 'attachments', 'drugs', 'gear'];
+export const PACK_CATEGORIES: PackCategory[] = ['weapons', 'armor', 'cyberware', 'programs', 'ammunition', 'attachments', 'drugs', 'gear'];
+export const CATALOG_CATEGORIES: CatalogCategory[] = [...PACK_CATEGORIES, 'vehicles', 'acpa'];
+
+export type CatalogEra = '2045' | '2077';
 
 // Los ítems del pack tienen campos distintos por tipo; la vista ya los trata así.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -21,6 +30,8 @@ export interface CatalogEntry {
   isBase: boolean;
   /** `sourceBookTitle` del PDF. */
   pdf: string;
+  tier: PriceTier;
+  era: CatalogEra;
   text: string;
 }
 
@@ -30,24 +41,48 @@ export interface CatalogFilter {
   group: string | null;
   /** PDFs marcados. Vacío = todos. */
   pdfs: string[];
+  /** Categorías de precio marcadas (Core p.385). Vacío = todas. */
+  tiers: PriceTier[];
+  era: CatalogEra | 'all';
+  /** Saldo del personaje, con "Lo que puedo pagar" marcado. */
+  budget: number | null;
   query: string;
 }
 
-export const EMPTY_FILTER: CatalogFilter = { category: 'all', group: null, pdfs: [], query: '' };
+export const EMPTY_FILTER: CatalogFilter = { category: 'all', group: null, pdfs: [], tiers: [], era: 'all', budget: null, query: '' };
 
 export const partKey = (part: string): string => `part:${part}`;
 
-const groupsOf = (category: CatalogCategory): CatalogGroup[] => CATALOG_GROUPS[category];
+const VEHICLES: PackItem[] = [...CORE_VEHICLE_ROWS, ...BOOK_VEHICLE_ROWS].map((v) => ({ ...v }));
+const ACPAS: PackItem[] = ACPA_PREBUILTS.map((a) => ({
+  id: a.id, name: a.name, cost: a.printedCost, costTier: a.printedCostTier, frame: a.frame, description: a.description,
+  notes: [...a.onboardWeapons, ...a.onboardCyberware].join(', '), printedLine: a.printedLine, company: a.manufacturer,
+  sourceBookTitle: 'Interface RED Volume 5', sourcePage: a.sourcePage
+}));
+
+const GROUPS: Record<CatalogCategory, CatalogGroup[]> = {
+  ...(CATALOG_GROUPS as Record<PackCategory, CatalogGroup[]>),
+  vehicles: (Object.keys(VEHICLE_CLASS_LABEL) as VehicleClass[]).map((c) => ({
+    id: c, label: VEHICLE_CLASS_LABEL[c], ids: VEHICLES.filter((v) => v.vehicleClass === c).map((v) => v.id)
+  })),
+  acpa: ACPA_FRAMES.map((f) => ({ id: f.id as string, label: `Frame ${f.name}`, ids: ACPAS.filter((a) => a.frame === f.id).map((a) => a.id) }))
+    .filter((g) => g.ids.length > 0)
+};
+
+const groupsOf = (category: CatalogCategory): CatalogGroup[] => GROUPS[category];
+
+const itemsOf = (category: CatalogCategory): PackItem[] =>
+  category === 'vehicles' ? VEHICLES : category === 'acpa' ? ACPAS : (pack[category] as unknown as PackItem[]);
 
 /** Minúsculas y sin acentos, para que "oido" encuentre "Oídos". */
 const plain = (s: string): string => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-const SEARCH_FIELDS = ['name', 'skill', 'notes', 'type', 'class', 'description', 'primaryEffect', 'secondaryEffect'];
+const SEARCH_FIELDS = ['name', 'skill', 'notes', 'type', 'class', 'description', 'primaryEffect', 'secondaryEffect', 'company', 'baseType', 'summary', 'upgrades'];
 
 export const CATALOG: CatalogEntry[] = CATALOG_CATEGORIES.flatMap((category) => {
   const byId = new Map<string, CatalogGroup>();
   for (const g of groupsOf(category)) for (const id of g.ids) byId.set(id, g);
-  return (pack[category] as unknown as PackItem[]).map((item) => {
+  return itemsOf(category).map((item) => {
     const g = byId.get(item.id);
     const partLabel = CYBER_PARTS.find((p) => p.id === g?.part)?.label ?? '';
     return {
@@ -57,12 +92,14 @@ export const CATALOG: CatalogEntry[] = CATALOG_CATEGORIES.flatMap((category) => 
       part: g?.part,
       isBase: !!g?.bases?.includes(item.id),
       pdf: String(item.sourceBookTitle ?? ''),
+      tier: priceTier(item),
+      era: item.era === '2077' ? '2077' : '2045',
       text: plain([...SEARCH_FIELDS.map((f) => item[f] ?? ''), g?.label ?? '', partLabel].join(' '))
     };
   });
 });
 
-type Facet = 'category' | 'group' | 'pdfs';
+type Facet = 'category' | 'group' | 'pdfs' | 'tiers' | 'era';
 
 /** `skip`: filtro que no se aplica, para contar cuántos ítems daría cada opción de ese filtro. */
 export function matchesFilter(e: CatalogEntry, f: CatalogFilter, skip?: Facet): boolean {
@@ -71,6 +108,9 @@ export function matchesFilter(e: CatalogEntry, f: CatalogFilter, skip?: Facet): 
     if (skip !== 'group' && f.group && f.group !== e.group && f.group !== (e.part && partKey(e.part))) return false;
   }
   if (skip !== 'pdfs' && f.pdfs.length > 0 && !f.pdfs.includes(e.pdf)) return false;
+  if (skip !== 'tiers' && f.tiers.length > 0 && !f.tiers.includes(e.tier)) return false;
+  if (skip !== 'era' && f.era !== 'all' && e.era !== f.era) return false;
+  if (f.budget !== null && e.item.cost > f.budget) return false;
   const words = plain(f.query).split(/\s+/).filter(Boolean);
   return words.every((w) => e.text.includes(w));
 }
@@ -83,11 +123,13 @@ export interface CatalogCounts {
   category: Record<string, number>;
   group: Record<string, number>;
   pdfs: Record<string, number>;
+  tiers: Record<string, number>;
+  era: Record<string, number>;
 }
 
 /** Cantidad de cada opción del panel según el resto de los filtros puestos. */
 export function countCatalog(f: CatalogFilter): CatalogCounts {
-  const out: CatalogCounts = { category: { all: 0 }, group: {}, pdfs: {} };
+  const out: CatalogCounts = { category: { all: 0 }, group: {}, pdfs: {}, tiers: {}, era: { all: 0 } };
   const add = (rec: Record<string, number>, key: string) => { rec[key] = (rec[key] ?? 0) + 1; };
   for (const e of CATALOG) {
     if (matchesFilter(e, f, 'category')) {
@@ -99,6 +141,11 @@ export function countCatalog(f: CatalogFilter): CatalogCounts {
       if (e.part) add(out.group, partKey(e.part));
     }
     if (matchesFilter(e, f, 'pdfs')) add(out.pdfs, e.pdf);
+    if (matchesFilter(e, f, 'tiers')) add(out.tiers, e.tier);
+    if (matchesFilter(e, f, 'era')) {
+      add(out.era, 'all');
+      add(out.era, e.era);
+    }
   }
   return out;
 }

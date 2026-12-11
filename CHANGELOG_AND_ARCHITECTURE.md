@@ -119,6 +119,17 @@ cpr-omni-deck/
 
 ## 📜 Master Version Changelog
 
+### [v5.51.0] - 2026-12-11 (Precio, era y requisitos en la Tienda; vehículos y ACPA adentro) [Claude Code · 2026-12-11]
+* **Category**: interfaz. Plan 36, tercera y última parte. No cambian las fichas guardadas, los precios, las reglas del juego ni las de Firestore.
+* **What Changed**:
+  * Precio: las ocho categorías del Core p.385 y "Lo que puedo pagar", que sigue al saldo del personaje después de cada compra. Vale la categoría impresa en el libro: en 46 ítems, casi todos de Interface RED Vol. 5, no coincide con el precio.
+  * Era: Todas, 2045 o 2077.
+  * Requisitos: cada ciberware dice qué pieza base pide y cuántas tenés ("Pide 2 Cybereye: tenés 1"). Solo avisa; no bloquea la compra y no cuenta slots libres. Fuentes en `cyberwareRequirements.ts`.
+  * El Neuroport vale como Neural Link, dos Chipware Sockets, Chyron y Biomonitor (CEMK p.36). Con un FBC activo, la Tienda muestra lo que pide la pieza y no dice que falta.
+  * Los 48 vehículos (por Terrestre, Aéreo y Acuático) y las 10 ACPA de fábrica, con su armador, son dos tipos más del catálogo: 873 entradas. Los vehículos siguen siendo de consulta; se compran en el garaje.
+  * Interpretado: los Linear Frames de Black Chrome piden BODY 8 y dos Grafted Muscle solo si van internos; el aviso lo aclara.
+* **Files Modified**: `frontend/src/data/cyberwareRequirements.ts`, `frontend/src/data/vehicleRows.ts`, `frontend/src/engine/cyberwareNeeds.ts`, `frontend/src/engine/catalogFilter.ts`, `frontend/src/engine/__tests__/cyberwareNeeds.test.ts`, `frontend/src/engine/__tests__/catalogFilter.test.ts`, `frontend/src/features/compendium/CatalogSidebar.tsx`, `frontend/src/features/compendium/CompendiumView.tsx`, `frontend/src/features/compendium/VehicleCatalogList.tsx`, `frontend/src/features/compendium/AcpaCatalog.tsx`.
+
 ### [v5.50.0] - 2026-12-11 (La Tienda, por PDF, por pieza y por tipo) [Claude Code · 2026-12-11]
 * **Category**: interfaz. Plan 36, segunda parte. No cambian las fichas, los precios, las reglas del juego ni las de Firestore.
 * **What Changed**:

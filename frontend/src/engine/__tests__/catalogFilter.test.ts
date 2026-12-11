@@ -4,7 +4,7 @@ import pack from '../../data/core-rules.cprpack.json';
 import { CATALOG_GROUPS } from '../../data/catalogGroups';
 import { CATALOG_PDFS } from '../../data/catalogSources';
 import {
-  CATALOG, CATALOG_CATEGORIES, EMPTY_FILTER, catalogSections, countCatalog, filterCatalog, groupTree, partKey,
+  CATALOG, CATALOG_CATEGORIES, EMPTY_FILTER, PACK_CATEGORIES, catalogSections, countCatalog, filterCatalog, groupTree, partKey,
   type CatalogCategory, type CatalogFilter
 } from '../catalogFilter';
 
@@ -13,7 +13,7 @@ const LABELS = Object.fromEntries(CATALOG_CATEGORIES.map((c) => [c, c])) as Reco
 const asIs = <T,>(x: T[]) => x;
 
 describe('clasificación del catálogo', () => {
-  it.each(CATALOG_CATEGORIES)('%s: cada ítem está en un solo subtipo', (cat) => {
+  it.each(PACK_CATEGORIES)('%s: cada ítem está en un solo subtipo', (cat) => {
     const placed = CATALOG_GROUPS[cat].flatMap((g) => g.ids as string[]);
     expect(new Set(placed).size).toBe(placed.length);
     expect([...placed].sort()).toEqual(pack[cat].map((i) => i.id).sort());
@@ -59,7 +59,7 @@ describe('filtros', () => {
   });
 
   it('las cantidades dicen lo que da cada opción', () => {
-    const f: CatalogFilter = { category: 'cyberware', group: partKey('eyes'), pdfs: ['Cyberpunk RED Core Rulebook'], query: '' };
+    const f: CatalogFilter = { ...EMPTY_FILTER, category: 'cyberware', group: partKey('eyes'), pdfs: ['Cyberpunk RED Core Rulebook'] };
     const n = countCatalog(f);
     expect(n.category.weapons).toBe(find({ ...f, category: 'weapons', group: null }).length);
     expect(n.group[partKey('ears')]).toBe(find({ ...f, group: partKey('ears') }).length);
@@ -82,7 +82,7 @@ describe('bloques de resultados', () => {
   it('no pierde ítems al agrupar', () => {
     for (const c of CATALOG_CATEGORIES) {
       const s = catalogSections(find({ category: c }), c, LABELS, asIs);
-      expect(s.reduce((n, x) => n + x.items.length, 0)).toBe(pack[c].length);
+      expect(s.reduce((n, x) => n + x.items.length, 0)).toBe(CATALOG.filter((e) => e.category === c).length);
     }
   });
 
@@ -90,5 +90,26 @@ describe('bloques de resultados', () => {
     const tree = groupTree('cyberware');
     expect(tree.find((t) => t.key === partKey('eyes'))!.children).toHaveLength(0);
     expect(tree.find((t) => t.key === partKey('arms'))!.children.map((c) => c.key)).toEqual(['cyberarm', 'hands', 'fingers']);
+  });
+});
+
+describe('precio, era, vehículos y ACPA (v5.51.0)', () => {
+  it('suma los 48 vehículos y las 10 ACPA, todos con grupo', () => {
+    expect(find({ category: 'vehicles' })).toHaveLength(48);
+    expect(find({ category: 'acpa' })).toHaveLength(10);
+    expect(CATALOG.filter((e) => !e.group)).toEqual([]);
+    expect(find({ category: 'vehicles', group: 'sea' }).some((e) => e.item.id === 'ei-veh-dinghy')).toBe(true);
+    expect(find({ category: 'vehicles', pdfs: ['Interface RED Volume 4'] }).map((e) => e.item.id)).toEqual(['ir-veh-zonda-metrocar']);
+  });
+
+  it('precio: categorías del Core p.385 y lo que puedo pagar', () => {
+    expect(find({ tiers: ['Premium'], category: 'cyberware' }).every((e) => e.item.cost > 50 && e.item.cost <= 100)).toBe(true);
+    expect(find({ budget: 100 }).every((e) => e.item.cost <= 100)).toBe(true);
+    expect(find({ budget: 0 }).every((e) => e.item.cost === 0)).toBe(true);
+  });
+
+  it('era', () => {
+    expect(find({ era: '2045' }).length + find({ era: '2077' }).length).toBe(CATALOG.length);
+    expect(find({ era: '2077' })).toHaveLength(35);
   });
 });
