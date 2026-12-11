@@ -9,9 +9,9 @@
 
 **Mudanza a D** [Claude Code · 2026-12-03]: la carpeta de PDFs pasó de `C:\Users\TeseoHeracles\Documents\` a `D:\Documentos\CP RED TEST ANTIGRAVITY\`. Están los 79 PDFs de `docs/BIBLIOTECA.md`. El repo sigue en `C:\Users\TeseoHeracles\cpr-omni-deck`. Rutas corregidas en scripts, skills y docs (en `main`, PR #106, 9aa7922); los planes aprobados no se tocan y conservan la ruta vieja.
 
-**Última actualización**: [Claude Code · 2026-12-11] plan 36 aprobado y empezado.
+**Última actualización**: [Claude Code · 2026-12-11] v5.49.3 (arreglos de compra, plan 36) commiteada en `claude/plan36-compra`, sin pushear: falta OK de Giuliano.
 
-**Versión de la app**: v5.49.2 en `main` (ecfdd95, PR #110), en la beta (gh-pages e30079f) y en Firebase prod (solo hosting; las reglas no cambiaron).
+**Versión de la app**: v5.49.2 en `main` (ecfdd95), en la beta (gh-pages e30079f) y en Firebase prod. v5.49.3 solo en la rama `claude/plan36-compra`.
 
 **Plan activo**: 36, la Tienda por PDF, pieza y tipo (`docs/plans/plan36-tienda-catalogo.md`). El plan 34 (Night Market Index) está reservado y sin empezar.
 
@@ -29,7 +29,7 @@
   - Qué hacer más adelante con el arte de 2077 y de los libros en la web pública ("después vemos el tema").
 
 ## En curso (a cargo)
-- [Claude Code · 2026-12-11] Plan 36, rama `claude/plan36-compra`, sin pushear. Pasos: v5.49.3 (arreglos de compra) en curso; v5.50.0 (panel, PDFs, piezas, subtipos) pendiente; v5.51.0 (precio, era, requisitos, vehículos y ACPA) pendiente.
+- [Claude Code · 2026-12-11] Plan 36. Hecha la v5.49.3 (arreglos de compra) en `claude/plan36-compra`, pusheada: no — falta OK. Sigue la v5.50.0 (panel, PDFs, piezas, subtipos) en `claude/plan36-tienda`, que sale de esa rama; después la v5.51.0 (precio, era, requisitos, vehículos y ACPA).
 
 ## Último trabajo terminado
 - [Claude Code · 2026-12-04] v5.49.0 y v5.49.1, toda la app al estilo Night City, con imágenes: PR #107 y #108, beta y prod. Detalle en el CHANGELOG. Qué imágenes faltan: `docs/ideas/imagenes-locales.md`. Comparar clásica y Night City en local: http://localhost:5173/comparar. Detalle sin tocar: Precision Attack suma aunque el PJ ya no sea Solo, si le quedaron puntos puestos (`characterEngine.ts`, cerca de la línea 233).

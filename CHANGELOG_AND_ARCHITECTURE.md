@@ -119,6 +119,16 @@ cpr-omni-deck/
 
 ## 📜 Master Version Changelog
 
+### [v5.49.3] - 2026-12-11 (Lo que se compra en la Tienda llega a la ficha) [Claude Code · 2026-12-11]
+* **Category**: corrección. Plan 36, primera parte. No cambian las reglas del juego ni las de Firestore.
+* **What Changed**:
+  * Corregido: en la Tienda, comprar programas, munición, accesorios, drogas o equipo cobraba los €$ y no sumaba nada. Ahora usan `purchaseOrAcquireItem`: el ítem entra al inventario y la compra queda en los movimientos. Lo que se pagó antes no quedó registrado, así que no se puede devolver solo.
+  * Corregido: el filtro "2077 CEMK" mostraba 0 ítems. El catálogo los marca `cemk` y el filtro buscaba `cemk_2077`. Ahora muestra los 35.
+  * Corregido: la Tienda ya no cobra un Grafted Muscle que no se puede instalar por el tope de BODY (Core p.114).
+  * Munición: cada compra suma las unidades del libro. De a 10 las balas y flechas, de a 1 las granadas y cohetes (Core p.344); Junk 50 y Small Game 100 (Black Chrome+ p.3); explosivos y cargas de Interface RED Vol. 5, de a 1 (pp.121-127).
+  * Armas, blindaje y ciberware comprados en la Tienda también dejan su movimiento de €$.
+* **Files Modified**: `frontend/src/features/compendium/CompendiumView.tsx`, `frontend/src/store/useCharacterStore.ts`, `frontend/src/engine/ammoUnits.ts`, `frontend/src/engine/__tests__/shopPurchase.test.ts`.
+
 ### [v5.49.2] - 2026-12-05 (Las actualizaciones se ven enseguida) [Claude Code · 2026-12-05]
 * **Category**: publicación. No cambian las reglas del juego, las fichas ni las reglas de Firestore.
 * **What Changed**:

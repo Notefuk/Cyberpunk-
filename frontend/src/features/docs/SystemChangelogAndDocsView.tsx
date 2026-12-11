@@ -26,6 +26,22 @@ import {
 
 export const LOCAL_CHANGELOG_EXTENSIONS: VersionChangelogEntry[] = [
   {
+    version: 'v5.49.3',
+    date: '2026-12-11',
+    author: 'Claude Code',
+    phase: 'Codex',
+    category: 'Corrección',
+    title: 'Lo que comprás en la Tienda llega a la ficha',
+    summary: 'Comprar programas, munición, accesorios, drogas o equipo en la Tienda cobraba y no sumaba el ítem. Ya entra al Inventario y la compra queda en los movimientos de €$. Si pagaste algo que nunca te llegó, pedile al GM que te lo dé.',
+    highlights: [
+      'Los cinco tipos que fallaban entran al Inventario.',
+      'El filtro 2077 CEMK muestra sus 35 ítems; antes mostraba 0.',
+      'La munición suma las unidades que dice el libro: 10 balas, 1 granada, 50 de Junk y 100 de Small Game.'
+    ],
+    filesTouched: ['frontend/src/features/compendium/CompendiumView.tsx', 'frontend/src/store/useCharacterStore.ts', 'frontend/src/engine/ammoUnits.ts', 'frontend/src/engine/__tests__/shopPurchase.test.ts'],
+    metricsBadge: 'v5.49.3 • Compras'
+  },
+  {
     version: 'v5.49.2',
     date: '2026-12-05',
     author: 'Claude Code',
@@ -2232,6 +2248,7 @@ export function SystemChangelogAndDocsView() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPhaseFilter, setSelectedPhaseFilter] = useState<string>('Todas');
   const [expandedVersions, setExpandedVersions] = useState<Record<string, boolean>>({
+    'v5.49.3': true,
     'v5.49.2': true,
     'v5.49.1': true,
     'v5.49.0': true,

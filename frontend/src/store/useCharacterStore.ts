@@ -73,6 +73,7 @@ import {
 } from './persistence';
 import { capIpLog } from '../engine/ipLedger';
 import { addToInventory, type GiveItem } from '../engine/gmGive';
+import { ammoUnitsPerPurchase } from '../engine/ammoUnits';
 
 // v4.9.1 [Claude Code · 2026-10-22] Aplica un movimiento de IP a la ficha y lo registra en ipLog.
 function appendIpLog(c: CharacterSheet, kind: IpLogKind, delta: number, reason: string): CharacterSheet {
@@ -2210,8 +2211,7 @@ export const useCharacterStore = create<CharacterStoreState>()(
               const existingIndex = updatedInventory.findIndex(
                 (inv) => inv.catalogId === (item.id || item.name)
               );
-              const isGrenade = (item.name || '').toLowerCase().includes('grenade');
-              const qtyToAdd = (category === 'ammunition' && !isGrenade) ? 10 : 1;
+              const qtyToAdd = category === 'ammunition' ? ammoUnitsPerPurchase(item) : 1;
               if (existingIndex >= 0) {
                 updatedInventory[existingIndex] = {
                   ...updatedInventory[existingIndex],

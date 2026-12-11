@@ -9,6 +9,7 @@ import type { WeaponItem, ArmorItem } from '../../types/cyberpunk';
 import { RANGE_BRACKETS, getWeaponRangeProfile } from '../../data/rangeTables';
 import { getAutofireRulesSummary, parseHumanityLossAverage } from '../../engine/characterEngine';
 import { canInstallAnother, countInstalls } from '../../engine/cyberwareEffects';
+import { ammoUnitsPerPurchase } from '../../engine/ammoUnits';
 import { SOURCEBOOKS_CATALOG, EXPANSION_RULE_SYSTEMS } from '../../data/expansionRulesData';
 import { VehicleCatalogList } from './VehicleCatalogList';
 import { AcpaCatalog } from './AcpaCatalog';
@@ -110,6 +111,8 @@ export const TacticalTooltip: React.FC<{
 };
 
 /* Origin SourceBook Badge Helper */
+// v5.49.3: el catálogo marca CEMK como 'cemk' y los filtros usan 'cemk_2077'. [Claude Code · 2026-12-11]
+const bookIdOf = (item: { sourceBook?: string }): string => (item.sourceBook === 'cemk' ? 'cemk_2077' : item.sourceBook || 'core');
 // Plan 5: muestra la página del libro junto al badge cuando el ítem tiene sourcePage.
 export const renderSourceBookBadge = (sourceBook?: string, sourcePage?: number) => {
   const badge = renderSourceBookBadgeOnly(sourceBook);
@@ -123,7 +126,7 @@ export const renderSourceBookBadge = (sourceBook?: string, sourcePage?: number) 
 };
 
 const renderSourceBookBadgeOnly = (sourceBook?: string) => {
-  const book = sourceBook || 'core';
+  const book = bookIdOf({ sourceBook });
   switch (book) {
     case 'core':
       return (
@@ -326,7 +329,8 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
   const equipArmorFromCatalog = useCharacterStore((state) => state.equipArmorFromCatalog);
   const toggleCyberwareInstall = useCharacterStore((state) => state.toggleCyberwareInstall);
   const installCyberwareAdvanced = useCharacterStore((state) => state.installCyberwareAdvanced);
-  const updateCharacterMeta = useCharacterStore((state) => state.updateCharacterMeta);
+  const addEurodollarTransaction = useCharacterStore((state) => state.addEurodollarTransaction);
+  const purchaseOrAcquireItem = useCharacterStore((state) => state.purchaseOrAcquireItem);
 
   const activeChar = getActiveCharacter();
 
@@ -356,12 +360,20 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
     callback: () => void
   ): boolean => {
     const currentEb = activeChar.eurodollars ?? 0;
+    // v5.49.3: no cobrar un implante que no se puede instalar (tope de BODY, Core p.114). [Claude Code · 2026-12-11]
+    if (coreData.cyberware.some((c) => c.id === itemId)) {
+      const check = canInstallAnother(activeChar.installedCyberwareIds, itemId, activeChar.stats);
+      if (!check.ok) {
+        showFeedback(itemId, check.reason ?? 'No se puede instalar', true);
+        return false;
+      }
+    }
     if (mode === 'buy' && cost > 0) {
       if (currentEb < cost) {
         showFeedback(itemId, `Fondos insuficientes: tienes ${currentEb} €$, necesitas ${cost} €$`, true);
         return false;
       }
-      updateCharacterMeta({ eurodollars: currentEb - cost });
+      addEurodollarTransaction(`Compra: ${itemName}`, -cost);
     }
     callback();
     showFeedback(
@@ -371,6 +383,15 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
         : `¡${itemName} obtenido (Loot / 0 €$)!`
     );
     return true;
+  };
+
+  // v5.49.3 (plan 36): programas, munición, accesorios, drogas y equipo van al inventario.
+  // Antes se cobraban y no llegaban a la ficha. [Claude Code · 2026-12-11]
+  const acquireStock = (item: any, category: CompendiumCategory, mode: 'buy' | 'loot') => {
+    if (category === 'all') return;
+    const res = purchaseOrAcquireItem({ item, category, spendMoney: mode === 'buy' });
+    const units = category === 'ammunition' ? ammoUnitsPerPurchase(item) : 1;
+    showFeedback(item.id, res.success ? `${units > 1 ? `x${units} ` : ''}${res.message} Está en tu Inventario.` : res.message, !res.success);
   };
 
   const getVisualTypeForWeapon = (w: any): 'pistol' | 'rifle' | 'smg' | 'shotgun' | 'melee' | 'heavy' => {
@@ -410,7 +431,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
       dlc: 0
     };
     allCatalogItems.forEach((item: any) => {
-      const sb = (item.sourceBook || 'core') as string;
+      const sb = bookIdOf(item);
       if (counts[sb] !== undefined) {
         counts[sb]++;
       } else {
@@ -423,7 +444,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
   // Pre-filter catalog by selected book
   const bookFilteredItems = useMemo(() => {
     const filterByBook = (items: any[] = []) =>
-      items.filter((item: any) => selectedBookFilter === 'all' || (item.sourceBook || 'core') === selectedBookFilter);
+      items.filter((item: any) => selectedBookFilter === 'all' || bookIdOf(item) === selectedBookFilter);
 
     return {
       weapons: filterByBook(coreData.weapons),
@@ -1064,7 +1085,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                handleAcquire(item.id, item.name, item.cost, 'buy', () => {});
+                acquireStock(item, category, 'buy');
               }}
               className="px-2.5 py-1 bg-[#10b981]/20 hover:bg-[#10b981] border border-[#10b981] text-[#10b981] hover:text-[#0b0e17] rounded-xs text-[10px] font-bold transition-all cursor-pointer flex items-center gap-1 active:scale-95"
               title={`Comprar dosis por ${item.cost} €$`}
@@ -1074,7 +1095,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                handleAcquire(item.id, item.name, item.cost, 'loot', () => {});
+                acquireStock(item, category, 'loot');
               }}
               className="px-2.5 py-1 bg-[#38bdf8]/20 hover:bg-[#38bdf8] border border-[#38bdf8] text-[#38bdf8] hover:text-[#0b0e17] rounded-xs text-[10px] font-bold transition-all cursor-pointer flex items-center gap-1 active:scale-95"
               title="Obtener dosis gratis (Loot / 0 €$)"
@@ -1116,7 +1137,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                handleAcquire(item.id, item.name, item.cost, 'buy', () => {});
+                acquireStock(item, category, 'buy');
               }}
               className="px-2.5 py-1 bg-[#10b981]/20 hover:bg-[#10b981] border border-[#10b981] text-[#10b981] hover:text-[#0b0e17] rounded-xs text-[10px] font-bold transition-all cursor-pointer flex items-center gap-1 active:scale-95"
               title={`Comprar por ${item.cost} €$`}
@@ -1126,7 +1147,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                handleAcquire(item.id, item.name, item.cost, 'loot', () => {});
+                acquireStock(item, category, 'loot');
               }}
               className="px-2.5 py-1 bg-[#38bdf8]/20 hover:bg-[#38bdf8] border border-[#38bdf8] text-[#38bdf8] hover:text-[#0b0e17] rounded-xs text-[10px] font-bold transition-all cursor-pointer flex items-center gap-1 active:scale-95"
               title="Obtener gratis (Loot / 0 €$)"
@@ -1164,7 +1185,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
           <button
             onClick={(e) => {
               e.stopPropagation();
-              handleAcquire(item.id, item.name, item.cost, 'buy', () => {});
+              acquireStock(item, category, 'buy');
             }}
             className="px-2.5 py-1 bg-[#10b981]/20 hover:bg-[#10b981] border border-[#10b981] text-[#10b981] hover:text-[#0b0e17] rounded-xs text-[10px] font-bold transition-all cursor-pointer flex items-center gap-1 active:scale-95"
             title={`Comprar por ${item.cost} €$`}
@@ -1174,7 +1195,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
           <button
             onClick={(e) => {
               e.stopPropagation();
-              handleAcquire(item.id, item.name, item.cost, 'loot', () => {});
+              acquireStock(item, category, 'loot');
             }}
             className="px-2.5 py-1 bg-[#38bdf8]/20 hover:bg-[#38bdf8] border border-[#38bdf8] text-[#38bdf8] hover:text-[#0b0e17] rounded-xs text-[10px] font-bold transition-all cursor-pointer flex items-center gap-1 active:scale-95"
             title="Obtener gratis (Loot / 0 €$)"
@@ -1912,7 +1933,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleAcquire(prog.id, prog.name, prog.cost, spendMoneyMode ? 'buy' : 'loot', () => {});
+                            acquireStock(prog, 'programs', spendMoneyMode ? 'buy' : 'loot');
                           }}
                           className="px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 bg-[#181b2a] hover:bg-[#10b981]/20 border border-[#262c3e] hover:border-[#10b981] text-[#10b981]"
                         >
@@ -2002,7 +2023,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleAcquire(ammo.id, ammo.name, ammo.cost, spendMoneyMode ? 'buy' : 'loot', () => {});
+                            acquireStock(ammo, 'ammunition', spendMoneyMode ? 'buy' : 'loot');
                           }}
                           className="px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 bg-[#181b2a] hover:bg-[#f59e0b]/20 border border-[#262c3e] hover:border-[#f59e0b] text-[#f59e0b]"
                         >
@@ -2075,7 +2096,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleAcquire(att.id, att.name, att.cost, spendMoneyMode ? 'buy' : 'loot', () => {});
+                            acquireStock(att, 'attachments', spendMoneyMode ? 'buy' : 'loot');
                           }}
                           className="px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 bg-[#181b2a] hover:bg-[#38bdf8]/20 border border-[#262c3e] hover:border-[#38bdf8] text-[#38bdf8]"
                         >
@@ -2148,7 +2169,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleAcquire(drug.id, drug.name, drug.cost, spendMoneyMode ? 'buy' : 'loot', () => {});
+                            acquireStock(drug, 'drugs', spendMoneyMode ? 'buy' : 'loot');
                           }}
                           className="px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 bg-[#181b2a] hover:bg-[#ec4899]/20 border border-[#262c3e] hover:border-[#ec4899] text-[#ec4899]"
                         >
@@ -2227,7 +2248,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleAcquire(g.id, g.name, g.cost, spendMoneyMode ? 'buy' : 'loot', () => {});
+                            acquireStock(g, 'gear', spendMoneyMode ? 'buy' : 'loot');
                           }}
                           className="px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 bg-[#181b2a] hover:bg-[#38bdf8]/20 border border-[#262c3e] hover:border-[#38bdf8] text-[#38bdf8]"
                         >
@@ -2623,7 +2644,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              handleAcquire(p.id, p.name, p.cost, spendMoneyMode ? 'buy' : 'loot', () => {});
+                              acquireStock(p, 'programs', spendMoneyMode ? 'buy' : 'loot');
                             }}
                             className="px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer bg-[#181b2a] hover:bg-[#10b981]/20 border border-[#262c3e] hover:border-[#10b981] text-[#10b981]"
                           >
@@ -2677,7 +2698,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              handleAcquire(am.id, am.name, am.cost, spendMoneyMode ? 'buy' : 'loot', () => {});
+                              acquireStock(am, 'ammunition', spendMoneyMode ? 'buy' : 'loot');
                             }}
                             className="px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer bg-[#181b2a] hover:bg-[#f59e0b]/20 border border-[#262c3e] hover:border-[#f59e0b] text-[#f59e0b]"
                           >
@@ -2729,7 +2750,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              handleAcquire(att.id, att.name, att.cost, spendMoneyMode ? 'buy' : 'loot', () => {});
+                              acquireStock(att, 'attachments', spendMoneyMode ? 'buy' : 'loot');
                             }}
                             className="px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer bg-[#181b2a] hover:bg-[#38bdf8]/20 border border-[#262c3e] hover:border-[#38bdf8] text-[#38bdf8]"
                           >
@@ -2781,7 +2802,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              handleAcquire(d.id, d.name, d.cost, spendMoneyMode ? 'buy' : 'loot', () => {});
+                              acquireStock(d, 'drugs', spendMoneyMode ? 'buy' : 'loot');
                             }}
                             className="px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer bg-[#181b2a] hover:bg-[#ec4899]/20 border border-[#262c3e] hover:border-[#ec4899] text-[#ec4899]"
                           >
@@ -2834,7 +2855,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              handleAcquire(g.id, g.name, g.cost, spendMoneyMode ? 'buy' : 'loot', () => {});
+                              acquireStock(g, 'gear', spendMoneyMode ? 'buy' : 'loot');
                             }}
                             className="px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer bg-[#181b2a] hover:bg-[#38bdf8]/20 border border-[#262c3e] hover:border-[#38bdf8] text-[#38bdf8]"
                           >
