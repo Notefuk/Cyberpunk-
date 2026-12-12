@@ -31,7 +31,8 @@ export interface CatalogEntry {
   isBase: boolean;
   /** `sourceBookTitle` del PDF. */
   pdf: string;
-  tier: PriceTier;
+  /** null: no se vende (v5.52.0). */
+  tier: PriceTier | null;
   era: CatalogEra;
   text: string;
 }
@@ -70,7 +71,7 @@ const GROUPS: Record<CatalogCategory, CatalogGroup[]> = {
     .filter((g) => g.ids.length > 0)
 };
 
-const groupsOf = (category: CatalogCategory): CatalogGroup[] => GROUPS[category];
+const groupsOf = (catalog: Catalog, category: CatalogCategory): CatalogGroup[] => catalog.groups[category] ?? [];
 
 const itemsOf = (category: CatalogCategory): PackItem[] =>
   category === 'vehicles' ? VEHICLES : category === 'acpa' ? ACPAS : (pack[category] as unknown as PackItem[]).filter(isForSale);
@@ -80,10 +81,28 @@ const plain = (s: string): string => s.normalize('NFD').replace(/[̀-ͯ]/g, '').
 
 const SEARCH_FIELDS = ['name', 'skill', 'notes', 'type', 'class', 'description', 'primaryEffect', 'secondaryEffect', 'company', 'baseType', 'summary', 'upgrades'];
 
-export const CATALOG: CatalogEntry[] = CATALOG_CATEGORIES.flatMap((category) => {
+/** v5.52.0 (plan 37): lo que tiene precio y se puede comprar. Las piezas Iconic y las que no tienen precio fijo, no. [Claude Code · 2026-12-12] */
+export const canBuyItem = (item: { cost: number; notForSale?: boolean; iconic?: boolean }): boolean => !item.notForSale && !item.iconic;
+
+/** Un catálogo entero. Hay dos y no se mezclan: el oficial y el homebrew (engine/homebrewCatalog.ts). */
+export interface Catalog {
+  entries: CatalogEntry[];
+  categories: CatalogCategory[];
+  groups: Partial<Record<CatalogCategory, CatalogGroup[]>>;
+}
+
+export function buildCatalog(
+  categories: CatalogCategory[],
+  itemsOf: (category: CatalogCategory) => PackItem[],
+  groups: Catalog['groups']
+): Catalog {
+  return { categories, groups, entries: categories.flatMap((category) => buildEntries(category, itemsOf(category), groups[category] ?? [])) };
+}
+
+function buildEntries(category: CatalogCategory, items: PackItem[], groups: CatalogGroup[]): CatalogEntry[] {
   const byId = new Map<string, CatalogGroup>();
-  for (const g of groupsOf(category)) for (const id of g.ids) byId.set(id, g);
-  return itemsOf(category).map((item) => {
+  for (const g of groups) for (const id of g.ids) byId.set(id, g);
+  return items.map((item) => {
     const g = byId.get(item.id);
     const partLabel = CYBER_PARTS.find((p) => p.id === g?.part)?.label ?? '';
     return {
@@ -93,12 +112,15 @@ export const CATALOG: CatalogEntry[] = CATALOG_CATEGORIES.flatMap((category) => 
       part: g?.part,
       isBase: !!g?.bases?.includes(item.id),
       pdf: String(item.sourceBookTitle ?? ''),
-      tier: priceTier(item),
+      tier: canBuyItem(item) ? priceTier(item) : null,
       era: item.era === '2077' ? '2077' : '2045',
       text: plain([...SEARCH_FIELDS.map((f) => item[f] ?? ''), g?.label ?? '', partLabel].join(' '))
     };
   });
-});
+}
+
+export const OFFICIAL_CATALOG: Catalog = buildCatalog(CATALOG_CATEGORIES, itemsOf, GROUPS);
+export const CATALOG: CatalogEntry[] = OFFICIAL_CATALOG.entries;
 
 type Facet = 'category' | 'group' | 'pdfs' | 'tiers' | 'era';
 
@@ -109,15 +131,15 @@ export function matchesFilter(e: CatalogEntry, f: CatalogFilter, skip?: Facet): 
     if (skip !== 'group' && f.group && f.group !== e.group && f.group !== (e.part && partKey(e.part))) return false;
   }
   if (skip !== 'pdfs' && f.pdfs.length > 0 && !f.pdfs.includes(e.pdf)) return false;
-  if (skip !== 'tiers' && f.tiers.length > 0 && !f.tiers.includes(e.tier)) return false;
+  if (skip !== 'tiers' && f.tiers.length > 0 && !(e.tier && f.tiers.includes(e.tier))) return false;
   if (skip !== 'era' && f.era !== 'all' && e.era !== f.era) return false;
-  if (f.budget !== null && e.item.cost > f.budget) return false;
+  if (f.budget !== null && (e.tier === null || e.item.cost > f.budget)) return false;
   const words = plain(f.query).split(/\s+/).filter(Boolean);
   return words.every((w) => e.text.includes(w));
 }
 
-export function filterCatalog(f: CatalogFilter): CatalogEntry[] {
-  return CATALOG.filter((e) => matchesFilter(e, f));
+export function filterCatalog(f: CatalogFilter, catalog: Catalog = OFFICIAL_CATALOG): CatalogEntry[] {
+  return catalog.entries.filter((e) => matchesFilter(e, f));
 }
 
 export interface CatalogCounts {
@@ -129,10 +151,10 @@ export interface CatalogCounts {
 }
 
 /** Cantidad de cada opción del panel según el resto de los filtros puestos. */
-export function countCatalog(f: CatalogFilter): CatalogCounts {
+export function countCatalog(f: CatalogFilter, catalog: Catalog = OFFICIAL_CATALOG): CatalogCounts {
   const out: CatalogCounts = { category: { all: 0 }, group: {}, pdfs: {}, tiers: {}, era: { all: 0 } };
   const add = (rec: Record<string, number>, key: string) => { rec[key] = (rec[key] ?? 0) + 1; };
-  for (const e of CATALOG) {
+  for (const e of catalog.entries) {
     if (matchesFilter(e, f, 'category')) {
       add(out.category, 'all');
       add(out.category, e.category);
@@ -142,7 +164,7 @@ export function countCatalog(f: CatalogFilter): CatalogCounts {
       if (e.part) add(out.group, partKey(e.part));
     }
     if (matchesFilter(e, f, 'pdfs')) add(out.pdfs, e.pdf);
-    if (matchesFilter(e, f, 'tiers')) add(out.tiers, e.tier);
+    if (e.tier && matchesFilter(e, f, 'tiers')) add(out.tiers, e.tier);
     if (matchesFilter(e, f, 'era')) {
       add(out.era, 'all');
       add(out.era, e.era);
@@ -158,18 +180,18 @@ export interface GroupNode {
 }
 
 /** Subtipos de un tipo, como árbol para el panel. El ciberware va por parte del cuerpo y, adentro, por pieza. */
-export function groupTree(category: CatalogCategory): GroupNode[] {
+export function groupTree(category: CatalogCategory, catalog: Catalog = OFFICIAL_CATALOG): GroupNode[] {
   const leaf = (g: CatalogGroup): GroupNode => ({ key: g.id, label: g.label, children: [] });
-  if (category !== 'cyberware') return groupsOf(category).map(leaf);
-  return CYBER_PARTS.map((p) => {
-    const pieces = groupsOf('cyberware').filter((g) => g.part === p.id);
+  if (category !== 'cyberware') return groupsOf(catalog, category).map(leaf);
+  return CYBER_PARTS.filter((p) => catalog === OFFICIAL_CATALOG || groupsOf(catalog, 'cyberware').some((g) => g.part === p.id)).map((p) => {
+    const pieces = groupsOf(catalog, 'cyberware').filter((g) => g.part === p.id);
     return { key: partKey(p.id), label: p.label, children: pieces.length > 1 ? pieces.map(leaf) : [] };
   });
 }
 
-export function groupLabel(category: CatalogCategory, key: string): string {
+export function groupLabel(category: CatalogCategory, key: string, catalog: Catalog = OFFICIAL_CATALOG): string {
   if (key.startsWith('part:')) return CYBER_PARTS.find((p) => partKey(p.id) === key)?.label ?? key;
-  return groupsOf(category).find((g) => g.id === key)?.label ?? key;
+  return groupsOf(catalog, category).find((g) => g.id === key)?.label ?? key;
 }
 
 export interface CatalogSection {
@@ -191,15 +213,16 @@ export function catalogSections(
   entries: CatalogEntry[],
   category: CatalogCategory | 'all',
   labels: Record<CatalogCategory, string>,
-  sort: (items: PackItem[], category: CatalogCategory) => PackItem[]
+  sort: (items: PackItem[], category: CatalogCategory) => PackItem[],
+  catalog: Catalog = OFFICIAL_CATALOG
 ): CatalogSection[] {
   if (category === 'all') {
-    return CATALOG_CATEGORIES.map((c) => ({
+    return catalog.categories.map((c) => ({
       key: c, category: c, group: null, label: labels[c], role: null,
       items: sort(entries.filter((e) => e.category === c).map((e) => e.item), c)
     })).filter((s) => s.items.length > 0);
   }
-  return groupsOf(category).flatMap((g): CatalogSection[] => {
+  return groupsOf(catalog, category).flatMap((g): CatalogSection[] => {
     const mine = entries.filter((e) => e.category === category && e.group === g.id);
     const block = (role: CatalogSection['role'], list: CatalogEntry[]): CatalogSection => ({
       key: `${g.id}${role ?? ''}`, category, group: g.id, label: g.label, role, items: sort(list.map((e) => e.item), category)

@@ -12,9 +12,11 @@ import { canInstallAnother, countInstalls } from '../../engine/cyberwareEffects'
 import { ammoUnitsPerPurchase } from '../../engine/ammoUnits';
 import { SOURCEBOOKS_CATALOG, EXPANSION_RULE_SYSTEMS } from '../../data/expansionRulesData';
 import { pdfInfo } from '../../data/catalogSources';
+import { CORGO77_TITLE, isHomebrewId } from '../../data/homebrew/homebrewIds';
+import { HomebrewBadge } from '../../components/HomebrewBadge';
 import {
-  CATALOG, CATALOG_CATEGORIES, EMPTY_FILTER, catalogSections, countCatalog, filterCatalog, groupLabel,
-  type CatalogCategory, type CatalogFilter, type CatalogSection
+  CATALOG, CATALOG_CATEGORIES, EMPTY_FILTER, OFFICIAL_CATALOG, canBuyItem, catalogSections, countCatalog, filterCatalog, groupLabel,
+  type Catalog, type CatalogCategory, type CatalogFilter, type CatalogSection
 } from '../../engine/catalogFilter';
 import { CatalogSidebar, type SidebarCategory } from './CatalogSidebar';
 import { cyberwareNotices } from '../../engine/cyberwareNeeds';
@@ -142,9 +144,18 @@ export const TacticalTooltip: React.FC<{
   );
 };
 
+/** v5.52.0 (plan 37): botón de compra. Sin precio o Iconic no se compra; en modo Loot se obtiene igual. [Claude Code · 2026-12-12] */
+const AcquireButton: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement> & { blocked: boolean }> = ({ blocked, children, ...rest }) =>
+  blocked
+    ? <span className="px-2 py-0.5 text-[10px] font-mono-code text-[#94a3b8] shrink-0" title="No se compra: se obtiene en modo Loot o lo da el GM">No se vende</span>
+    : <button {...rest}>{children}</button>;
+
+const priceText = (item: { cost: number; notForSale?: boolean; iconic?: boolean }): string => (canBuyItem(item) ? `${item.cost} eb` : 'Sin precio');
+
 /* Origin SourceBook Badge Helper */
 // v5.50.0 (plan 36): el sello dice el PDF real y la página, cuando está cargada. [Claude Code · 2026-12-11]
 const renderPdfBadge = (title?: string, page?: number) => {
+  if (title === CORGO77_TITLE) return <HomebrewBadge page={page} />;
   const info = pdfInfo(title);
   const color = info?.family.color ?? '#94a3b8';
   return (
@@ -228,10 +239,12 @@ const WeaponClassTooltip: React.FC<{
 
 const AmmoHoverTooltip: React.FC<{
   ammoIdOrName: string;
+  /** El texto oficial no vale para la munición homebrew, aunque el nombre se parezca. */
+  homebrew?: boolean;
   children: React.ReactNode;
   className?: string;
-}> = ({ ammoIdOrName, children, className = '' }) => {
-  const ammoInfo = getAmmoTooltipInfo(ammoIdOrName);
+}> = ({ ammoIdOrName, homebrew = false, children, className = '' }) => {
+  const ammoInfo = homebrew ? null : getAmmoTooltipInfo(ammoIdOrName);
   if (!ammoInfo) return <>{children}</>;
 
   return (
@@ -307,6 +320,10 @@ const CyberCategoryTooltip: React.FC<{
 // v5.14.0 (plan 26): `initialSearch` para abrirlo desde un Night Market con el ítem ya buscado. [Claude Code · 2026-11-06]
 export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; initialSearch?: string }> = ({ initialCategory = 'all', initialSearch = '' }) => {
   const [compendiumMode, setCompendiumMode] = useState<'items' | 'systems'>('items'); // [Claude Code · 2026-11-06] v5.13.0: + vehículos; v5.26.0 [Claude Code · 2026-11-12]: + ACPA
+  // v5.52.0 (plan 37): tienda homebrew aparte. Siempre abre en la oficial; la homebrew se descarga al tocarla. [Claude Code · 2026-12-12]
+  const [homebrew, setHomebrew] = useState<Catalog | null>(null);
+  const [homebrewState, setHomebrewState] = useState<'idle' | 'loading' | 'error'>('idle');
+  const catalog = homebrew ?? OFFICIAL_CATALOG;
   const [isBookSummaryExpanded, setIsBookSummaryExpanded] = useState<boolean>(false);
 
   // Search & Filters for Items
@@ -314,6 +331,25 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
   const [savedFilter, setFilter] = useState<CatalogFilter>({ ...EMPTY_FILTER, category: initialCategory, query: initialSearch });
   const patchFilter = (patch: Partial<CatalogFilter>) => setFilter((f) => ({ ...f, ...patch }));
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const openShop = async (which: 'official' | 'homebrew') => {
+    setCompendiumMode('items');
+    if ((which === 'homebrew') === (homebrew !== null)) return;
+    if (which === 'official') {
+      setHomebrew(null);
+    } else {
+      setHomebrewState('loading');
+      try {
+        const { HOMEBREW_CATALOG } = await import('../../engine/homebrewCatalog');
+        setHomebrew(HOMEBREW_CATALOG);
+      } catch {
+        setHomebrewState('error');
+        return;
+      }
+    }
+    setHomebrewState('idle');
+    setFilter(EMPTY_FILTER);
+    setExpandedItemId(null);
+  };
   const [viewMode, setViewMode] = useState<ViewMode>('cards');
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
   const [spendMoneyMode, setSpendMoneyMode] = useState<boolean>(true);
@@ -400,6 +436,10 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
 
   const getVisualTypeForWeapon = (w: any): 'pistol' | 'rifle' | 'smg' | 'shotgun' | 'melee' | 'heavy' => {
     if (w.type === 'Melee') return 'melee';
+    if (w.homebrew) {
+      const c = String(w.weaponClass ?? '');
+      return /SMG/.test(c) ? 'smg' : /Pistol/.test(c) ? 'pistol' : /Shotgun/.test(c) ? 'shotgun' : /Launcher/.test(c) ? 'heavy' : 'rifle';
+    }
     if (w.skill === 'Handgun') {
       return w.id.includes('smg') ? 'smg' : 'pistol';
     }
@@ -463,11 +503,11 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
     () => (savedFilter.budget === null ? savedFilter : { ...savedFilter, budget: balance }),
     [savedFilter, balance]
   );
-  const results = useMemo(() => filterCatalog(filter), [filter]);
-  const counts = useMemo(() => countCatalog(filter), [filter]);
+  const results = useMemo(() => filterCatalog(filter, catalog), [filter, catalog]);
+  const counts = useMemo(() => countCatalog(filter, catalog), [filter, catalog]);
   const sections = useMemo(
-    () => catalogSections(results, filter.category, CATEGORY_LABELS, (items, category) => sortItems(items, CATEGORY_LABELS[category])),
-    [results, filter.category, sortItems]
+    () => catalogSections(results, filter.category, CATEGORY_LABELS, (items, category) => sortItems(items, CATEGORY_LABELS[category]), catalog),
+    [results, filter.category, sortItems, catalog]
   );
   const activeFilters = (filter.category !== 'all' ? 1 : 0) + (filter.group ? 1 : 0) + filter.pdfs.length + filter.tiers.length +
     (filter.era !== 'all' ? 1 : 0) + (filter.budget !== null ? 1 : 0) + (filter.query ? 1 : 0);
@@ -516,7 +556,19 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
   }, [filter.pdfs]);
 
   /* Helper to render rich mechanical details */
-  const renderItemDetails = (item: any, category: CompendiumCategory) => {
+  const renderItemDetails = (item: any, category: CompendiumCategory) => (
+    <div className="space-y-2">
+      {item.homebrew && (
+        <p className="text-[11px] text-violet-300">
+          Homebrew de Corgopolis, no oficial. Los efectos especiales se aplican a mano en la mesa.
+        </p>
+      )}
+      {item.priceNote && <p className="text-[11px] text-[#f59e0b]">{item.priceNote}</p>}
+      {renderTypeDetails(item, category)}
+    </div>
+  );
+
+  const renderTypeDetails = (item: any, category: CompendiumCategory) => {
     if (category === 'weapons') {
       const isMelee = item.type === 'Melee' || !item.standardMag;
       const profile = getWeaponRangeProfile(item);
@@ -717,7 +769,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               Estado: <strong className={isEquipped ? 'text-[#10b981]' : 'text-[#94a3b8]'}>{isEquipped ? `Equipada (${equippedCount})` : 'No equipada'}</strong>
             </span>
             <div className="flex items-center gap-1.5">
-              <button
+              <AcquireButton blocked={!canBuyItem(item)}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleAcquire(item.id, item.name, item.cost, 'buy', () => equipWeaponFromCatalog(item as WeaponItem));
@@ -726,7 +778,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 title={`Comprar por ${item.cost} €$ y equipar`}
               >
                 💳 COMPRAR (-{item.cost} €$)
-              </button>
+              </AcquireButton>
               <button
                 onClick={(e) => {
                   e.stopPropagation();
@@ -770,7 +822,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
             <div className="flex flex-wrap items-center justify-between gap-1.5">
               <span className="text-[#10b981] font-bold text-[10px]">💳 COMPRAR (-{item.cost} €$):</span>
               <div className="flex gap-1">
-                <button
+                <AcquireButton blocked={!canBuyItem(item)}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleAcquire(item.id, `${item.name} (Cabeza)`, item.cost, 'buy', () => equipArmorFromCatalog(item as ArmorItem, 'head'));
@@ -778,8 +830,8 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                   className="px-2 py-0.5 bg-[#10b981]/15 hover:bg-[#10b981] border border-[#10b981] text-[#10b981] hover:text-[#0b0e17] rounded-xs text-[9px] font-bold transition-all cursor-pointer"
                 >
                   Cabeza
-                </button>
-                <button
+                </AcquireButton>
+                <AcquireButton blocked={!canBuyItem(item)}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleAcquire(item.id, `${item.name} (Cuerpo)`, item.cost, 'buy', () => equipArmorFromCatalog(item as ArmorItem, 'body'));
@@ -787,8 +839,8 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                   className="px-2 py-0.5 bg-[#10b981]/15 hover:bg-[#10b981] border border-[#10b981] text-[#10b981] hover:text-[#0b0e17] rounded-xs text-[9px] font-bold transition-all cursor-pointer"
                 >
                   Cuerpo
-                </button>
-                <button
+                </AcquireButton>
+                <AcquireButton blocked={!canBuyItem(item)}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleAcquire(item.id, `${item.name} (Ambos)`, item.cost, 'buy', () => equipArmorFromCatalog(item as ArmorItem, 'both'));
@@ -796,7 +848,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                   className="px-2 py-0.5 bg-[#10b981]/25 hover:bg-[#10b981] border border-[#10b981] text-[#10b981] hover:text-[#0b0e17] rounded-xs text-[9px] font-bold transition-all cursor-pointer"
                 >
                   Ambos
-                </button>
+                </AcquireButton>
               </div>
             </div>
 
@@ -885,7 +937,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 >
                   Desinstalar Ciberware
                 </button>
-                <button
+                <AcquireButton blocked={spendMoneyMode && !canBuyItem(item)}
                   disabled={!anotherCheck.ok}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -903,11 +955,11 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                   title={anotherCheck.ok ? 'Instalar otra copia' : anotherCheck.reason}
                 >
                   Instalar otro
-                </button>
+                </AcquireButton>
                 </>
               ) : (
                 <>
-                  <button
+                  <AcquireButton blocked={!canBuyItem(item)}
                     onClick={(e) => {
                       e.stopPropagation();
                       handleAcquire(item.id, item.name, item.cost, 'buy', () => toggleCyberwareInstall(item.id, item.humanityLoss ? parseHumanityLossAverage(String(item.humanityLoss)) : undefined));
@@ -916,7 +968,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                     title={`Comprar por ${item.cost} €$ e instalar`}
                   >
                     💳 COMPRAR (-{item.cost} €$)
-                  </button>
+                  </AcquireButton>
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
@@ -963,7 +1015,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
           </div>
 
           <div className="pt-2 border-t border-[#1e2337] flex flex-wrap items-center justify-end gap-1.5">
-            <button
+            <AcquireButton blocked={!canBuyItem(item)}
               onClick={(e) => {
                 e.stopPropagation();
                 acquireStock(item, category, 'buy');
@@ -972,7 +1024,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               title={`Comprar dosis por ${item.cost} €$`}
             >
               💳 COMPRAR (-{item.cost} €$)
-            </button>
+            </AcquireButton>
             <button
               onClick={(e) => {
                 e.stopPropagation();
@@ -995,6 +1047,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
             {item.description}
           </p>
 
+          {!item.homebrew && (
           <div className="bg-[#fbbf24]/10 border border-[#fbbf24]/30 rounded-xs p-2 text-[10px] space-y-1.5">
             <div className="flex items-center justify-between text-[#fbbf24] font-bold">
               <span>🎯 BALÍSTICA & COMPATIBILIDAD CANÓNICA</span>
@@ -1013,9 +1066,10 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               Pasa el cursor sobre la insignia superior para consultar las reglas completas de daño, efectos de estado, blindaje y armas compatibles.
             </p>
           </div>
+          )}
 
           <div className="pt-2 border-t border-[#1e2337] flex flex-wrap items-center justify-end gap-1.5">
-            <button
+            <AcquireButton blocked={!canBuyItem(item)}
               onClick={(e) => {
                 e.stopPropagation();
                 acquireStock(item, category, 'buy');
@@ -1024,7 +1078,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               title={`Comprar por ${item.cost} €$`}
             >
               💳 COMPRAR (-{item.cost} €$)
-            </button>
+            </AcquireButton>
             <button
               onClick={(e) => {
                 e.stopPropagation();
@@ -1056,14 +1110,14 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
           </div>
         )}
 
-        {category === 'attachments' && (
+        {category === 'attachments' && item.slots !== undefined && (
           <div className="text-[10px] text-[#94a3b8] bg-[#38bdf8]/10 border border-[#38bdf8]/30 p-2 rounded-xs">
             Ranuras requeridas: <strong className="text-[#38bdf8]">{item.slots}</strong>
           </div>
         )}
 
         <div className="pt-2 border-t border-[#1e2337] flex flex-wrap items-center justify-end gap-1.5">
-          <button
+          <AcquireButton blocked={!canBuyItem(item)}
             onClick={(e) => {
               e.stopPropagation();
               acquireStock(item, category, 'buy');
@@ -1072,7 +1126,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
             title={`Comprar por ${item.cost} €$`}
           >
             💳 COMPRAR (-{item.cost} €$)
-          </button>
+          </AcquireButton>
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -1130,13 +1184,13 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                   {renderPdfBadge(weapon.sourceBookTitle, weapon.sourcePage)}
                 </div>
                 <span className="text-[10px] text-[#f59e0b] font-mono-code">
-                  {weapon.cost} eb
+                  {priceText(weapon)}
                 </span>
               </div>
             </div>
 
             {/* Top-Right Quick Action Button */}
-            <button
+            <AcquireButton blocked={spendMoneyMode && !canBuyItem(weapon)}
               onClick={(e) => {
                 e.stopPropagation();
                 handleAcquire(
@@ -1168,7 +1222,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                   <span>{spendMoneyMode ? `💳 -${weapon.cost} eb` : '🎁 Equipar'}</span>
                 </>
               )}
-            </button>
+            </AcquireButton>
           </div>
 
           {/* Stat Pills in 1 Single Horizontal Strip with Tooltips */}
@@ -1248,13 +1302,13 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 {renderPdfBadge(armor.sourceBookTitle, armor.sourcePage)}
               </div>
               <span className="text-[10px] text-[#f59e0b] font-mono-code">
-                {armor.cost} eb
+                {priceText(armor)}
               </span>
             </div>
 
             {/* Quick Equip Buttons */}
             <div className="flex items-center gap-1 shrink-0 ml-auto">
-              <button
+              <AcquireButton blocked={spendMoneyMode && !canBuyItem(armor)}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleAcquire(armor.id, `${armor.name} (Cabeza)`, armor.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(armor as ArmorItem, 'head'));
@@ -1267,8 +1321,8 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 title="Equipar en Cabeza"
               >
                 Cab
-              </button>
-              <button
+              </AcquireButton>
+              <AcquireButton blocked={spendMoneyMode && !canBuyItem(armor)}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleAcquire(armor.id, `${armor.name} (Cuerpo)`, armor.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(armor as ArmorItem, 'body'));
@@ -1281,8 +1335,8 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 title="Equipar en Cuerpo"
               >
                 Cuer
-              </button>
-              <button
+              </AcquireButton>
+              <AcquireButton blocked={spendMoneyMode && !canBuyItem(armor)}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleAcquire(armor.id, `${armor.name} (Ambos)`, armor.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(armor as ArmorItem, 'both'));
@@ -1291,7 +1345,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 title="Equipar en Cabeza y Cuerpo"
               >
                 Ambos
-              </button>
+              </AcquireButton>
             </div>
           </div>
 
@@ -1360,12 +1414,12 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 {renderPdfBadge(cyber.sourceBookTitle, cyber.sourcePage)}
               </div>
               <span className="text-[10px] text-[#f59e0b] font-mono-code">
-                {cyber.cost} eb
+                {priceText(cyber)}
               </span>
             </div>
 
             <div className="flex items-center gap-1 shrink-0 ml-auto">
-            <button
+            <AcquireButton blocked={spendMoneyMode && !canBuyItem(cyber) && !isInstalled}
               onClick={(e) => {
                 e.stopPropagation();
                 if (isInstalled) {
@@ -1384,9 +1438,9 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               }`}
             >
               {isInstalled ? (installCount > 1 ? `Desinstalar ×${installCount}` : 'Desinstalar') : spendMoneyMode ? `💳 -${cyber.cost} eb` : '🎁 + Instalar'}
-            </button>
+            </AcquireButton>
             {isInstalled && (
-              <button
+              <AcquireButton blocked={spendMoneyMode && !canBuyItem(cyber)}
                 disabled={!anotherCheck.ok}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -1404,7 +1458,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 title={anotherCheck.ok ? 'Instalar otra copia' : anotherCheck.reason}
               >
                 Instalar otro
-              </button>
+              </AcquireButton>
             )}
             </div>
           </div>
@@ -1472,7 +1526,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 {renderPdfBadge(prog.sourceBookTitle, prog.sourcePage)}
               </div>
             </div>
-            <button
+            <AcquireButton blocked={spendMoneyMode && !canBuyItem(prog)}
               onClick={(e) => {
                 e.stopPropagation();
                 acquireStock(prog, 'programs', spendMoneyMode ? 'buy' : 'loot');
@@ -1480,7 +1534,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               className="px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 bg-[#181b2a] hover:bg-[#10b981]/20 border border-[#262c3e] hover:border-[#10b981] text-[#10b981]"
             >
               {spendMoneyMode ? `💳 -${prog.cost} eb` : '🎁 Obtener'}
-            </button>
+            </AcquireButton>
           </div>
 
           <div className="flex flex-wrap items-center gap-1 text-[10px] font-mono-code">
@@ -1543,7 +1597,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
           <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <AmmoHoverTooltip ammoIdOrName={ammo.name}>
+                <AmmoHoverTooltip ammoIdOrName={ammo.name} homebrew={isHomebrewId(ammo.id)}>
                   <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech cursor-help hover:text-amber-300" title={ammo.name}>
                     {ammo.name}
                   </h4>
@@ -1551,7 +1605,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 {renderPdfBadge(ammo.sourceBookTitle, ammo.sourcePage)}
               </div>
             </div>
-            <button
+            <AcquireButton blocked={spendMoneyMode && !canBuyItem(ammo)}
               onClick={(e) => {
                 e.stopPropagation();
                 acquireStock(ammo, 'ammunition', spendMoneyMode ? 'buy' : 'loot');
@@ -1559,13 +1613,13 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               className="px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 bg-[#181b2a] hover:bg-[#f59e0b]/20 border border-[#262c3e] hover:border-[#f59e0b] text-[#f59e0b]"
             >
               {spendMoneyMode ? `💳 -${ammo.cost} eb` : '🎁 Obtener'}
-            </button>
+            </AcquireButton>
           </div>
           <div className="flex items-center gap-1 text-[10px] font-mono-code">
             <span className="px-1.5 py-0.2 bg-[#f59e0b]/15 text-[#f59e0b] rounded-xs border border-[#f59e0b]/30">
               {ammo.costTier}
             </span>
-            <span className="text-[#64748b] text-[10px]">{ammo.cost} eb</span>
+            <span className="text-[#64748b] text-[10px]">{priceText(ammo)}</span>
           </div>
 
           {/* Wide Bottom Interactive Bar */}
@@ -1613,7 +1667,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 {renderPdfBadge(att.sourceBookTitle, att.sourcePage)}
               </div>
             </div>
-            <button
+            <AcquireButton blocked={spendMoneyMode && !canBuyItem(att)}
               onClick={(e) => {
                 e.stopPropagation();
                 acquireStock(att, 'attachments', spendMoneyMode ? 'buy' : 'loot');
@@ -1621,13 +1675,15 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               className="px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 bg-[#181b2a] hover:bg-[#38bdf8]/20 border border-[#262c3e] hover:border-[#38bdf8] text-[#38bdf8]"
             >
               {spendMoneyMode ? `💳 -${att.cost} eb` : '🎁 Obtener'}
-            </button>
+            </AcquireButton>
           </div>
           <div className="flex items-center gap-1 text-[10px] font-mono-code">
-            <span className="px-1.5 py-0.2 bg-[#38bdf8]/15 text-[#38bdf8] rounded-xs border border-[#38bdf8]/30">
-              {att.slots} ranuras
-            </span>
-            <span className="text-[#64748b] text-[10px]">{att.cost} eb</span>
+            {att.slots !== undefined && (
+              <span className="px-1.5 py-0.2 bg-[#38bdf8]/15 text-[#38bdf8] rounded-xs border border-[#38bdf8]/30">
+                {att.slots} ranuras
+              </span>
+            )}
+            <span className="text-[#64748b] text-[10px]">{priceText(att)}</span>
           </div>
 
           {/* Wide Bottom Interactive Bar */}
@@ -1675,7 +1731,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 {renderPdfBadge(drug.sourceBookTitle, drug.sourcePage)}
               </div>
             </div>
-            <button
+            <AcquireButton blocked={spendMoneyMode && !canBuyItem(drug)}
               onClick={(e) => {
                 e.stopPropagation();
                 acquireStock(drug, 'drugs', spendMoneyMode ? 'buy' : 'loot');
@@ -1683,7 +1739,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               className="px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 bg-[#181b2a] hover:bg-[#ec4899]/20 border border-[#262c3e] hover:border-[#ec4899] text-[#ec4899]"
             >
               {spendMoneyMode ? `💳 -${drug.cost} eb` : '🎁 Obtener'}
-            </button>
+            </AcquireButton>
           </div>
           <div className="flex flex-wrap items-center gap-1 text-[10px] font-mono-code">
             <span className="px-1.5 py-0.2 bg-[#ec4899]/15 text-[#ec4899] rounded-xs border border-[#ec4899]/30">
@@ -1694,7 +1750,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 DV {drug.addictionDv}
               </span>
             )}
-            <span className="text-[#64748b] text-[10px]">{drug.cost} eb</span>
+            <span className="text-[#64748b] text-[10px]">{priceText(drug)}</span>
           </div>
 
           {/* Wide Bottom Interactive Bar */}
@@ -1743,7 +1799,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 {renderPdfBadge(g.sourceBookTitle, g.sourcePage)}
               </div>
             </div>
-            <button
+            <AcquireButton blocked={spendMoneyMode && !canBuyItem(g)}
               onClick={(e) => {
                 e.stopPropagation();
                 acquireStock(g, 'gear', spendMoneyMode ? 'buy' : 'loot');
@@ -1751,13 +1807,13 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               className="px-2 py-0.5 rounded-xs text-[10px] font-mono-code font-bold transition-all cursor-pointer chamfer-btn shrink-0 active:scale-95 bg-[#181b2a] hover:bg-[#38bdf8]/20 border border-[#262c3e] hover:border-[#38bdf8] text-[#38bdf8]"
             >
               {spendMoneyMode ? `💳 -${g.cost} eb` : '🎁 Obtener'}
-            </button>
+            </AcquireButton>
           </div>
           <div className="flex items-center gap-1 text-[10px] font-mono-code">
             <span className="px-1.5 py-0.2 bg-[#181b2a] text-[#64748b] rounded-xs border border-[#262c3e]">
               {g.costTier}
             </span>
-            <span className="text-[#64748b] text-[10px]">{g.cost} eb</span>
+            <span className="text-[#64748b] text-[10px]">{priceText(g)}</span>
           </div>
 
           {/* Wide Bottom Interactive Bar */}
@@ -1806,7 +1862,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
       <td className="py-1.5 px-2 text-[11px] text-[#cbd5e1]">{type}</td>
       <td className="py-1.5 px-2">{renderPdfBadge(item.sourceBookTitle, item.sourcePage)}</td>
       <td className="py-1.5 px-2 text-[11px] text-[#cbd5e1]">{data}</td>
-      <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">{item.cost} eb</td>
+      <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">{priceText(item)}</td>
       <td className="py-1.5 px-3 text-right text-[11px] text-[#94a3b8]">Consulta</td>
     </tr>
   );
@@ -1853,10 +1909,10 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               {w.altFireModes?.includes('Autofire') && <span className="text-[#f59e0b] font-bold mr-2">AUTO</span>}
             </td>
             <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
-              {w.cost} eb
+              {priceText(w)}
             </td>
             <td className="py-1.5 px-3 text-right">
-              <button
+              <AcquireButton blocked={spendMoneyMode && !canBuyItem(w)}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleAcquire(w.id, w.name, w.cost, spendMoneyMode ? 'buy' : 'loot', () => equipWeaponFromCatalog(w as WeaponItem));
@@ -1870,7 +1926,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 }`}
               >
                 {isEquipped ? '✓ Equipada' : spendMoneyMode ? `💳 -${w.cost} eb` : '🎁 Equipar'}
-              </button>
+              </AcquireButton>
             </td>
           </tr>
           {isExpanded && (
@@ -1920,11 +1976,11 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               </span>
             </td>
             <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
-              {a.cost} eb
+              {priceText(a)}
             </td>
             <td className="py-1.5 px-3 text-right">
               <div className="inline-flex gap-1">
-                <button
+                <AcquireButton blocked={spendMoneyMode && !canBuyItem(a)}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleAcquire(a.id, `${a.name} (Cabeza)`, a.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(a as ArmorItem, 'head'));
@@ -1934,8 +1990,8 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                   }`}
                 >
                   Cab
-                </button>
-                <button
+                </AcquireButton>
+                <AcquireButton blocked={spendMoneyMode && !canBuyItem(a)}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleAcquire(a.id, `${a.name} (Cuerpo)`, a.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(a as ArmorItem, 'body'));
@@ -1945,8 +2001,8 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                   }`}
                 >
                   Cuer
-                </button>
-                <button
+                </AcquireButton>
+                <AcquireButton blocked={spendMoneyMode && !canBuyItem(a)}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleAcquire(a.id, `${a.name} (Ambos)`, a.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(a as ArmorItem, 'both'));
@@ -1954,7 +2010,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                   className="px-1.5 py-0.5 bg-[#38bdf8]/20 hover:bg-[#38bdf8] border border-[#38bdf8] text-[#38bdf8] hover:text-[#0b0e17] rounded-xs text-[9px] font-bold"
                 >
                   Ambos
-                </button>
+                </AcquireButton>
               </div>
             </td>
           </tr>
@@ -2007,10 +2063,10 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               {renderNotices(c.id)}
             </td>
             <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
-              {c.cost} eb
+              {priceText(c)}
             </td>
             <td className="py-1.5 px-3 text-right">
-              <button
+              <AcquireButton blocked={spendMoneyMode && !canBuyItem(c) && !isInstalled}
                 onClick={(e) => {
                   e.stopPropagation();
                   if (isInstalled) {
@@ -2029,9 +2085,9 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 }`}
               >
                 {isInstalled ? (installCount > 1 ? `Desinstalar ×${installCount}` : 'Desinstalar') : spendMoneyMode ? `💳 -${c.cost} eb` : '🎁 + Instalar'}
-              </button>
+              </AcquireButton>
               {isInstalled && (
-                <button
+                <AcquireButton blocked={spendMoneyMode && !canBuyItem(c)}
                   disabled={!anotherCheck.ok}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -2049,7 +2105,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                   title={anotherCheck.ok ? 'Instalar otra copia' : anotherCheck.reason}
                 >
                   Instalar otro
-                </button>
+                </AcquireButton>
               )}
             </td>
           </tr>
@@ -2092,10 +2148,10 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               <span className="text-[#64748b] truncate">{p.description}</span>
             </td>
             <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
-              {p.cost} eb
+              {priceText(p)}
             </td>
             <td className="py-1.5 px-3 text-right">
-              <button
+              <AcquireButton blocked={spendMoneyMode && !canBuyItem(p)}
                 onClick={(e) => {
                   e.stopPropagation();
                   acquireStock(p, 'programs', spendMoneyMode ? 'buy' : 'loot');
@@ -2103,7 +2159,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 className="px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer bg-[#181b2a] hover:bg-[#10b981]/20 border border-[#262c3e] hover:border-[#10b981] text-[#10b981]"
               >
                 {spendMoneyMode ? `💳 -${p.cost} eb` : '🎁 Obtener'}
-              </button>
+              </AcquireButton>
             </td>
           </tr>
           {isExpanded && (
@@ -2127,7 +2183,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
             <td className="py-1.5 px-3 font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]">
               <div className="flex items-center gap-1.5">
                 <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
-                <AmmoHoverTooltip ammoIdOrName={am.name}>
+                <AmmoHoverTooltip ammoIdOrName={am.name} homebrew={isHomebrewId(am.id)}>
                   <span className="cursor-help hover:text-amber-300">{am.name}</span>
                 </AmmoHoverTooltip>
               </div>
@@ -2144,10 +2200,10 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               {am.description}
             </td>
             <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
-              {am.cost} eb
+              {priceText(am)}
             </td>
             <td className="py-1.5 px-3 text-right">
-              <button
+              <AcquireButton blocked={spendMoneyMode && !canBuyItem(am)}
                 onClick={(e) => {
                   e.stopPropagation();
                   acquireStock(am, 'ammunition', spendMoneyMode ? 'buy' : 'loot');
@@ -2155,7 +2211,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 className="px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer bg-[#181b2a] hover:bg-[#f59e0b]/20 border border-[#262c3e] hover:border-[#f59e0b] text-[#f59e0b]"
               >
                 {spendMoneyMode ? `💳 -${am.cost} eb` : '🎁 Obtener'}
-              </button>
+              </AcquireButton>
             </td>
           </tr>
           {isExpanded && (
@@ -2191,13 +2247,13 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               {renderPdfBadge(att.sourceBookTitle, att.sourcePage)}
             </td>
             <td className="py-1.5 px-2 text-[11px] text-[#94a3b8] truncate max-w-[300px]">
-              {att.slots} ranuras • {att.description}
+              {att.slots !== undefined ? `${att.slots} ranuras • ` : ''}{att.description}
             </td>
             <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
-              {att.cost} eb
+              {priceText(att)}
             </td>
             <td className="py-1.5 px-3 text-right">
-              <button
+              <AcquireButton blocked={spendMoneyMode && !canBuyItem(att)}
                 onClick={(e) => {
                   e.stopPropagation();
                   acquireStock(att, 'attachments', spendMoneyMode ? 'buy' : 'loot');
@@ -2205,7 +2261,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 className="px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer bg-[#181b2a] hover:bg-[#38bdf8]/20 border border-[#262c3e] hover:border-[#38bdf8] text-[#38bdf8]"
               >
                 {spendMoneyMode ? `💳 -${att.cost} eb` : '🎁 Obtener'}
-              </button>
+              </AcquireButton>
             </td>
           </tr>
           {isExpanded && (
@@ -2244,10 +2300,10 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               {d.duration} {d.addictionDv > 0 ? `• DV ${d.addictionDv}` : ''} • {d.primaryEffect}
             </td>
             <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
-              {d.cost} eb
+              {priceText(d)}
             </td>
             <td className="py-1.5 px-3 text-right">
-              <button
+              <AcquireButton blocked={spendMoneyMode && !canBuyItem(d)}
                 onClick={(e) => {
                   e.stopPropagation();
                   acquireStock(d, 'drugs', spendMoneyMode ? 'buy' : 'loot');
@@ -2255,7 +2311,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 className="px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer bg-[#181b2a] hover:bg-[#ec4899]/20 border border-[#262c3e] hover:border-[#ec4899] text-[#ec4899]"
               >
                 {spendMoneyMode ? `💳 -${d.cost} eb` : '🎁 Obtener'}
-              </button>
+              </AcquireButton>
             </td>
           </tr>
           {isExpanded && (
@@ -2295,10 +2351,10 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               {g.description}
             </td>
             <td className="py-1.5 px-2 text-right text-[#f59e0b] font-bold">
-              {g.cost} eb
+              {priceText(g)}
             </td>
             <td className="py-1.5 px-3 text-right">
-              <button
+              <AcquireButton blocked={spendMoneyMode && !canBuyItem(g)}
                 onClick={(e) => {
                   e.stopPropagation();
                   acquireStock(g, 'gear', spendMoneyMode ? 'buy' : 'loot');
@@ -2306,7 +2362,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 className="px-2 py-0.5 rounded-xs text-[10px] font-bold transition-all cursor-pointer bg-[#181b2a] hover:bg-[#38bdf8]/20 border border-[#262c3e] hover:border-[#38bdf8] text-[#38bdf8]"
               >
                 {spendMoneyMode ? `💳 -${g.cost} eb` : '🎁 Obtener'}
-              </button>
+              </AcquireButton>
             </td>
           </tr>
           {isExpanded && (
@@ -2328,20 +2384,35 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
       {/* =====================================================================
           Catálogo o sistemas y reglas nuevas. Vehículos y ACPA son tipos del catálogo desde v5.51.0.
       ===================================================================== */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#0c0f1a] p-1.5 rounded-xs border border-[#1e2337] shadow-lg">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-[#0c0f1a] p-1.5 rounded-xs border border-[#1e2337] shadow-lg">
         <button
-          onClick={() => setCompendiumMode('items')}
+          onClick={() => openShop('official')}
+          aria-pressed={compendiumMode === 'items' && !homebrew}
           className={`flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xs text-xs font-mono-code font-bold transition-all cursor-pointer chamfer-btn ${
-            compendiumMode === 'items'
+            compendiumMode === 'items' && !homebrew
               ? 'bg-[#38bdf8]/20 text-[#38bdf8] border border-[#38bdf8] shadow-md shadow-cyan-950/60'
               : 'bg-[#12141f] text-slate-400 hover:text-slate-200 border border-[#20273a]'
           }`}
         >
           <Package className="w-4 h-4 text-[#38bdf8]" />
-          <span>📦 CATÁLOGO ({CATALOG.length} ÍTEMS)</span>
+          <span>OFICIAL ({CATALOG.length} ÍTEMS)</span>
+        </button>
+        <button
+          onClick={() => openShop('homebrew')}
+          aria-pressed={compendiumMode === 'items' && !!homebrew}
+          disabled={homebrewState === 'loading'}
+          data-testid="shop-homebrew"
+          className={`flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xs text-xs font-mono-code font-bold transition-all cursor-pointer chamfer-btn ${
+            compendiumMode === 'items' && homebrew
+              ? 'bg-violet-950/70 text-violet-200 border border-dashed border-violet-400'
+              : 'bg-[#12141f] text-slate-400 hover:text-slate-200 border border-[#20273a]'
+          }`}
+        >
+          <span>🧪 {homebrewState === 'loading' ? 'CARGANDO…' : 'HOMEBREW'}</span>
         </button>
         <button
           onClick={() => setCompendiumMode('systems')}
+          aria-pressed={compendiumMode === 'systems'}
           className={`flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xs text-xs font-mono-code font-bold transition-all cursor-pointer chamfer-btn ${
             compendiumMode === 'systems'
               ? 'bg-[#a855f7]/20 text-[#c084fc] border border-[#a855f7] shadow-md shadow-purple-950/60'
@@ -2353,6 +2424,16 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
         </button>
       </div>
 
+      {homebrewState === 'error' && (
+        <p role="alert" className="text-xs text-[#f43f5e]">No se pudo abrir la tienda homebrew. Revisá la conexión y probá de nuevo.</p>
+      )}
+      {compendiumMode === 'items' && homebrew && (
+        <p className="text-xs leading-relaxed text-violet-200 bg-violet-950/40 border border-dashed border-violet-400 rounded-xs p-3" data-testid="homebrew-notice">
+          <strong>Esto no es oficial.</strong> Es Corgo's 77 Collection V3, hecho por Corgopolis bajo la Homebrew Content Policy de
+          R. Talsorian Games, que no lo aprobó. El balance puede ser distinto al de los libros: hablalo con tu GM antes de usarlo.
+        </p>
+      )}
+
       {compendiumMode === 'items' ? (
         <>
           <button
@@ -2362,11 +2443,12 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
             onClick={() => setFiltersOpen((v) => !v)}
             className="lg:hidden w-full min-h-[44px] px-3 rounded-xs border border-[#38bdf8] text-[#38bdf8] text-xs font-bold cursor-pointer"
           >
-            {filtersOpen ? 'Cerrar filtros' : 'Filtros: tipo, PDF y precio'}{activeFilters > 0 ? ` (${activeFilters})` : ''}
+            {filtersOpen ? 'Cerrar filtros' : homebrew ? 'Filtros: tipo y precio' : 'Filtros: tipo, PDF y precio'}{activeFilters > 0 ? ` (${activeFilters})` : ''}
           </button>
           <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-3 lg:items-start">
           <CatalogSidebar
-            categories={categoriesConfig}
+            catalog={catalog}
+            categories={categoriesConfig.filter((c) => c.key === 'all' || catalog.categories.includes(c.key))}
             filter={filter}
             counts={counts}
             open={filtersOpen}
@@ -2499,7 +2581,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
         <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#1c2030]">
           <h2 className="text-sm font-bold text-white font-tech">
             {filter.category === 'all' ? 'Todo el catálogo' : CATEGORY_LABELS[filter.category]}
-            {filter.category !== 'all' && filter.group ? ` › ${groupLabel(filter.category, filter.group)}` : ''}
+            {filter.category !== 'all' && filter.group ? ` › ${groupLabel(filter.category, filter.group, catalog)}` : ''}
             <span className="text-[#94a3b8] font-normal"> · {results.length} {results.length === 1 ? 'ítem' : 'ítems'}</span>
           </h2>
           {filter.pdfs.map((title) => (

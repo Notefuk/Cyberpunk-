@@ -2,7 +2,7 @@
 // v5.51.0: precio (Core p.385) y era.
 import type { ReactNode } from 'react';
 import { PDF_FAMILIES, type PdfFamily } from '../../data/catalogSources';
-import { groupTree, type CatalogCategory, type CatalogCounts, type CatalogEra, type CatalogFilter, type GroupNode } from '../../engine/catalogFilter';
+import { OFFICIAL_CATALOG, groupTree, type Catalog, type CatalogCategory, type CatalogCounts, type CatalogEra, type CatalogFilter, type GroupNode } from '../../engine/catalogFilter';
 import { PRICE_TIERS } from '../../engine/creatorShop';
 
 export interface SidebarCategory {
@@ -104,7 +104,9 @@ function FamilyBlock({ family, filter, counts, onPdfs }: {
   );
 }
 
-export function CatalogSidebar({ categories, filter, counts, open, total, balance, onCategory, onGroup, onPdfs, onPatch, onClose }: {
+export function CatalogSidebar({ catalog = OFFICIAL_CATALOG, categories, filter, counts, open, total, balance, onCategory, onGroup, onPdfs, onPatch, onClose }: {
+  /** v5.52.0 (plan 37): el homebrew es un solo PDF de 2077, así que no lleva esos dos filtros. [Claude Code · 2026-12-12] */
+  catalog?: Catalog;
   categories: SidebarCategory[];
   filter: CatalogFilter;
   counts: CatalogCounts;
@@ -133,12 +135,12 @@ export function CatalogSidebar({ categories, filter, counts, open, total, balanc
             return (
               <div key={c.key}>
                 <Row label={c.label} count={counts.category[c.key] ?? 0} icon={c.icon} active={on && !filter.group} onClick={() => onCategory(c.key)} />
-                {on && c.key !== 'all' && <GroupRows nodes={groupTree(c.key)} filter={filter} counts={counts} onGroup={onGroup} depth={1} />}
+                {on && c.key !== 'all' && <GroupRows nodes={groupTree(c.key, catalog)} filter={filter} counts={counts} onGroup={onGroup} depth={1} />}
               </div>
             );
           })}
         </section>
-        <section aria-label="PDF" className="mt-3 pt-3 border-t border-[#262c3e] sm:mt-0 sm:pt-0 sm:border-t-0 lg:mt-3 lg:pt-3 lg:border-t">
+        {catalog === OFFICIAL_CATALOG && <section aria-label="PDF" className="mt-3 pt-3 border-t border-[#262c3e] sm:mt-0 sm:pt-0 sm:border-t-0 lg:mt-3 lg:pt-3 lg:border-t">
           <div className="flex items-center justify-between px-2 pb-1">
             <h3 className={TITLE}>PDF</h3>
             {filter.pdfs.length > 0 && (
@@ -148,7 +150,7 @@ export function CatalogSidebar({ categories, filter, counts, open, total, balanc
             )}
           </div>
           {PDF_FAMILIES.map((f) => <FamilyBlock key={f.id} family={f} filter={filter} counts={counts} onPdfs={onPdfs} />)}
-        </section>
+        </section>}
         <section aria-label="Precio" className="mt-3 pt-3 border-t border-[#262c3e]">
           <h3 className={`${TITLE} px-2 pb-1`}>Precio en €$</h3>
           <Check
@@ -172,12 +174,12 @@ export function CatalogSidebar({ categories, filter, counts, open, total, balanc
           })}
           <p className="px-2 pt-1 text-[10px] text-[#94a3b8]">Si el libro imprime la categoría, vale esa, aunque el precio sea otro.</p>
         </section>
-        <section aria-label="Era" className="mt-3 pt-3 border-t border-[#262c3e]">
+        {catalog === OFFICIAL_CATALOG && <section aria-label="Era" className="mt-3 pt-3 border-t border-[#262c3e]">
           <h3 className={`${TITLE} px-2 pb-1`}>Era</h3>
           {ERAS.map((e) => (
             <Row key={e.key} label={e.label} count={counts.era[e.key] ?? 0} active={filter.era === e.key} onClick={() => onPatch({ era: e.key })} />
           ))}
-        </section>
+        </section>}
       </div>
       <button
         type="button"

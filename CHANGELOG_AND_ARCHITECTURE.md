@@ -119,6 +119,17 @@ cpr-omni-deck/
 
 ## 📜 Master Version Changelog
 
+### [v5.52.0] - 2026-12-12 (Tienda homebrew: armas, accesorios, mods y munición de Corgo's 77) [Claude Code · 2026-12-12]
+* **Category**: contenido nuevo, homebrew no oficial (plan 37, paso 1 de 4). No cambia las fichas guardadas ni las reglas de Firestore.
+* **What Changed**:
+  * La Tienda tiene tres botones: Oficial, Homebrew y Sistemas y reglas nuevas. Siempre abre en Oficial, que sigue en 865 ítems. El catálogo homebrew se descarga recién al tocar su botón.
+  * Homebrew trae 309 ítems de Corgo's 77 Collection V3, pp.8-54: 151 armas (133 y 18 variantes, Ironfakes y Darkhounds), 144 accesorios y mods, y 14 municiones. Cada uno lleva el sello violeta y la página del PDF; arriba hay un aviso de que no es oficial.
+  * Las armas tiran con su daño, ROF, cargador, automático y tabla de rango (Interface RED Vol. 5 p.113). Nuevo: el daño "menos el más bajo" saca esos dados del total y de la Critical Injury, y las escopetas que solo tiran Shells usan DV 13 hasta 6 m.
+  * Siete mejoras no tienen precio fijo en el PDF (dependen de lo que cuesta el arma): se muestran con su regla de costo, no se compran y entran con Loot.
+  * Sello homebrew en Inventario, Ficha y Combate. Bestiario del GM: botones Todos, Oficial y Homebrew (33).
+  * Interpretado: los efectos especiales van escritos y se aplican a mano. Los accesorios de fábrica que la app ya conoce sí dan su efecto. Las Machine Guns sin skill ni daño impresos usan Autofire, 2d6 y la tabla Battle Rifle, como la Chaingun de Interface RED. Si el PDF no dice un dato de una variante, se usa el del arma original. Los ejemplos armados de las pp.22-23 no van.
+* **Files Modified**: `data/homebrew-src/corgo77/weapons.json`, `data/homebrew-src/corgo77/attachments.json`, `data/homebrew-src/corgo77/ammunition.json`, `scripts/gen_homebrew.py`, `frontend/src/data/homebrew/corgo77.json`, `frontend/src/data/homebrew/corgo77Groups.ts`, `frontend/src/data/homebrew/homebrewIds.ts`, `frontend/src/engine/homebrewCatalog.ts`, `frontend/src/engine/catalogFilter.ts`, `frontend/src/engine/combatEngine.ts`, `frontend/src/engine/ammoUnits.ts`, `frontend/src/data/rangeTables.ts`, `frontend/src/components/HomebrewBadge.tsx`, `frontend/src/features/compendium/CompendiumView.tsx`, `frontend/src/features/compendium/CatalogSidebar.tsx`, `frontend/src/features/gm/EnemiesCompendiumPanel.tsx`, `frontend/src/features/nightcity/NightCityInventory.tsx`, `frontend/src/engine/__tests__/homebrewCatalog.test.ts`.
+
 ### [v5.51.1] - 2026-12-11 (Categorías de precio según el libro, y sin piezas de Folio a la venta) [Claude Code · 2026-12-11]
 * **Category**: corrección. No cambia las fichas guardadas ni las reglas de Firestore.
 * **What Changed**:

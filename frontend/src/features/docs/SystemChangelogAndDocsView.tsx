@@ -26,6 +26,23 @@ import {
 
 export const LOCAL_CHANGELOG_EXTENSIONS: VersionChangelogEntry[] = [
   {
+    version: 'v5.52.0',
+    date: '2026-12-12',
+    author: 'Claude Code',
+    phase: 'Codex',
+    category: 'Tienda',
+    title: 'Tienda homebrew: las armas de Corgo\'s 77',
+    summary: 'La Tienda suma un botón Homebrew con 309 ítems de Corgo\'s 77 Collection V3, hecho por la comunidad y no oficial. Va aparte del catálogo oficial y siempre con su sello violeta.',
+    highlights: [
+      '151 armas, 144 accesorios y mods, y 14 municiones, con la página del PDF.',
+      'Las armas se compran, se equipan y tiran con sus propios números. Los efectos especiales se aplican a mano.',
+      'Lo que no tiene precio fijo no se compra: entra con Loot.',
+      'El bestiario del GM se filtra por Todos, Oficial u Homebrew.'
+    ],
+    filesTouched: ['data/homebrew-src/corgo77/weapons.json', 'data/homebrew-src/corgo77/attachments.json', 'data/homebrew-src/corgo77/ammunition.json', 'scripts/gen_homebrew.py', 'frontend/src/data/homebrew/corgo77.json', 'frontend/src/data/homebrew/corgo77Groups.ts', 'frontend/src/data/homebrew/homebrewIds.ts', 'frontend/src/engine/homebrewCatalog.ts', 'frontend/src/engine/catalogFilter.ts', 'frontend/src/engine/combatEngine.ts', 'frontend/src/engine/ammoUnits.ts', 'frontend/src/data/rangeTables.ts', 'frontend/src/components/HomebrewBadge.tsx', 'frontend/src/features/compendium/CompendiumView.tsx', 'frontend/src/features/compendium/CatalogSidebar.tsx', 'frontend/src/features/gm/EnemiesCompendiumPanel.tsx', 'frontend/src/features/nightcity/NightCityInventory.tsx', 'frontend/src/engine/__tests__/homebrewCatalog.test.ts'],
+    metricsBadge: 'v5.52.0 • Homebrew'
+  },
+  {
     version: 'v5.51.1',
     date: '2026-12-11',
     author: 'Claude Code',
@@ -2298,6 +2315,7 @@ export function SystemChangelogAndDocsView() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPhaseFilter, setSelectedPhaseFilter] = useState<string>('Todas');
   const [expandedVersions, setExpandedVersions] = useState<Record<string, boolean>>({
+    'v5.52.0': true,
     'v5.51.1': true,
     'v5.51.0': true,
     'v5.50.0': true,

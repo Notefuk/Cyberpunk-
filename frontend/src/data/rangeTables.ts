@@ -221,6 +221,12 @@ for (const [key, [name, dvs]] of Object.entries(IR5_SINGLE_SHOT)) {
   };
 }
 
+// v5.52.0 (plan 37): escopetas de Corgo's 77 que solo tiran Shells: DV 13 en un área de 6 x 6 m (Core p.173). [Claude Code · 2026-12-12]
+WEAPON_RANGE_PROFILES.c77_shell_only = {
+  name: 'Shotgun Shell, 6 x 6 m (Core p.173)',
+  dvs: Object.fromEntries(RANGE_BRACKETS.map((b, i) => [b.range, i === 0 ? 13 : null])),
+};
+
 /** Lee "Autofire (Machine Gun 5)", "Autofire (SMG 4)" o "Autofire (4)" (Core). */
 export function parseAutofireMode(altFireModes: string | undefined): { table: AutofireTableId | null; max: number } | null {
   const m = /Autofire\s*\((?:\s*(Machine Pistol|Machine Gun|SMG|Assault Rifle)\s*)?(\d+)\)/i.exec(altFireModes ?? '');

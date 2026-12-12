@@ -9,9 +9,9 @@
 
 **Mudanza a D** [Claude Code · 2026-12-03]: la carpeta de PDFs pasó de `C:\Users\TeseoHeracles\Documents\` a `D:\Documentos\CP RED TEST ANTIGRAVITY\`. Están los 79 PDFs de `docs/BIBLIOTECA.md`. El repo sigue en `C:\Users\TeseoHeracles\cpr-omni-deck`. Rutas corregidas en scripts, skills y docs (en `main`, PR #106, 9aa7922); los planes aprobados no se tocan y conservan la ruta vieja.
 
-**Última actualización**: [Claude Code · 2026-12-12] Plan 37 en curso (v5.52.0). v5.49.3 a v5.51.1 commiteadas, sin pushear: falta OK de Giuliano.
+**Última actualización**: [Claude Code · 2026-12-12] v5.52.0 cerrada (plan 37, paso 1 de 4). v5.49.3 a v5.52.0 commiteadas, sin pushear: falta OK de Giuliano.
 
-**Versión de la app**: v5.49.2 en `main` (ecfdd95), en la beta (gh-pages e30079f) y en Firebase prod. v5.49.3 a v5.51.1 en `claude/plan36-tienda`.
+**Versión de la app**: v5.49.2 en `main` (ecfdd95), en la beta (gh-pages e30079f) y en Firebase prod. v5.49.3 a v5.51.1 en `claude/plan36-tienda`; v5.52.0 en `claude/plan37-homebrew`.
 
 **Plan activo**: 37, la tienda homebrew con todo Corgo's 77 (`docs/plans/plan37-tienda-homebrew.md`), en `claude/plan37-homebrew`, que sale de `claude/plan36-tienda`. El plan 34 (Night Market Index) está reservado y sin empezar.
 
@@ -29,7 +29,7 @@
   - Qué hacer más adelante con el arte de 2077 y de los libros en la web pública ("después vemos el tema").
 
 ## En curso (a cargo)
-- [Claude Code · 2026-12-12] Plan 37, v5.52.0. Hecho: armas, accesorios, mods y munición (pp.8-54) en `data/homebrew-src/corgo77/*.json`; `scripts/gen_homebrew.py` los valida y genera `frontend/src/data/homebrew/` (no se edita a mano). Falta: botones Oficial / Homebrew en `CompendiumView.tsx`, sello, filtro del bestiario, perfil de rango `c77_shell_only`, daño "menos el más bajo" en `createDamageRoll`, tests y cierre. Después: v5.53.0 (pp.55-85), v5.54.0 (pp.86-120, p.154 y reglas) y v5.55.0 (Iconics, pp.121-152).
+- [Claude Code · 2026-12-12] Plan 37 en `claude/plan37-homebrew`, pusheada: no — falta OK. Hecho: v5.52.0 (pp.7-54; tienda, sello, filtro del bestiario). Los JSON de `data/homebrew-src/corgo77/` se editan a mano; `python -X utf8 scripts/gen_homebrew.py` los valida y genera `frontend/src/data/homebrew/`. Sigue: v5.53.0 con armaduras, equipo, drogas, ciberware, FBC y netrunning (pp.55-85); ahí hay que sumar el índice de ciberware homebrew a `KNOWN_CYBERWARE_IDS` (`store/persistence.ts`), `PACK_CYBERWARE_BY_ID` (`useCharacterStore.ts`), `allCyberware` (`CyberwareRipperdocView.tsx`) y el chequeo de `handleAcquire` (`CompendiumView.tsx`). Después v5.54.0 (pp.86-120, p.154 y reglas) y v5.55.0 (Iconics, pp.121-152). Desvío: 56 armas que también están en 2077 usan la imagen que la app ya tenía, en vez del dibujo genérico.
 - [Claude Code · 2026-12-11] Plan 36 terminado: v5.49.3 (compras que cobraban sin dar el ítem), v5.50.0 (panel, PDFs, piezas y subtipos), v5.51.0 (precio, era, requisitos, vehículos y ACPA) y v5.51.1 (categorías de precio y 8 piezas de Folio fuera de las tiendas, decidido por Giuliano). Todo en `claude/plan36-tienda`, pusheada: no — falta OK. Falta publicar. Desvíos: las armas exóticas van en su clase y no aparte; en el celular el panel se despliega en la página, no en una ventana; los PDFs están en `data/catalogSources.ts` y los subtipos en `data/catalogGroups.ts`. "Dar ítem" del GM sigue ofreciendo las 8 piezas de Folio.
 
 ## Último trabajo terminado

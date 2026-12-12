@@ -19,6 +19,7 @@
    "autofireMaxMult": 3,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Heavy Pistol",
    "preinstalledAttachments": [
     "att-smart-rebuild"
    ],
@@ -47,6 +48,7 @@
    "slots": 1,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Heavy Pistol",
    "preinstalledAttachments": [
     "att-tech-rebuild"
    ],
@@ -75,6 +77,7 @@
    "slots": 1,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 14 (13-25m) | DV 19 (26-50m) | DV 20 (51-100m) | DV 22 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Very Heavy Pistol",
    "preinstalledAttachments": [
     "att-ir-nv-scope",
     "att-silencer"
@@ -103,6 +106,7 @@
    "slots": 2,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Very Heavy Pistol",
    "notes": "Very Heavy Pistol. 2 ranuras libres. La munición Armor-Piercing para esta arma cuesta 20 €$ cada 10 y no sirve en otras.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -127,6 +131,7 @@
    "slots": 0,
    "dvTable": "DV 12 (0-6m) | DV 14 (7-12m) | DV 20 (13-25m) | DV 26 (26-50m) | DV 35 (51-100m) | N/A (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "poor",
+   "weaponClass": "Very Heavy Pistol",
    "notes": "Very Heavy Pistol de mala calidad. Trae: Pistol Snub Barrel. Sin ranuras libres. Solo usa su propia munición (10 €$ cada 2 balas), que no baja la armadura ni causa Critical Injuries. Podés gastar una bala más para hacer 5d6.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -153,6 +158,7 @@
    "autofireMaxMult": 3,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "poor",
+   "weaponClass": "Medium Pistol",
    "notes": "Medium Pistol de mala calidad. Trae: Efficient Autosear, Pistol Autosear. 2 ranuras libres. En Single Shot gasta 3 balas. Si sacás 1 al disparar, se destruye sin arreglo. Si pasa en Autofire, además te explota en la mano: Crushed Fingers. Con una Cyberhand no sufrís Crushed Fingers, pero sí su Bonus Damage. No acepta Rebuilds ni Smartgun Link.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -179,6 +185,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Medium Pistol",
    "preinstalledAttachments": [
     "att-extended-mag",
     "att-power-rebuild"
@@ -208,6 +215,7 @@
    "slots": 2,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 14 (13-25m) | DV 19 (26-50m) | DV 20 (51-100m) | DV 22 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Heavy Pistol",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -236,6 +244,7 @@
    "slots": 3,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Heavy Pistol",
    "notes": "Heavy Pistol. 3 ranuras libres. Aimed Shot: hace 4d6.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -260,6 +269,7 @@
    "slots": 2,
    "dvTable": "DV 12 (0-6m) | DV 14 (7-12m) | DV 20 (13-25m) | DV 26 (26-50m) | DV 35 (51-100m) | N/A (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "poor",
+   "weaponClass": "Heavy Pistol",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -290,6 +300,7 @@
    "autofireMaxMult": 3,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Medium Pistol",
    "preinstalledAttachments": [
     "att-tech-rebuild"
    ],
@@ -320,6 +331,7 @@
    "autofireMaxMult": 3,
    "dvTable": "DV 12 (0-6m) | DV 14 (7-12m) | DV 20 (13-25m) | DV 26 (26-50m) | DV 35 (51-100m) | N/A (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Heavy Pistol",
    "preinstalledAttachments": [
     "att-tech-rebuild"
    ],
@@ -348,6 +360,7 @@
    "slots": 1,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Medium Pistol",
    "preinstalledAttachments": [
     "att-smartgun-link"
    ],
@@ -377,6 +390,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Very Heavy Pistol",
    "preinstalledAttachments": [
     "att-smart-rebuild"
    ],
@@ -405,6 +419,7 @@
    "slots": 1,
    "dvTable": "DV 12 (0-6m) | DV 14 (7-12m) | DV 20 (13-25m) | DV 26 (26-50m) | DV 35 (51-100m) | N/A (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Heavy Pistol",
    "preinstalledAttachments": [
     "att-smart-rebuild"
    ],
@@ -433,6 +448,7 @@
    "slots": 2,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 14 (13-25m) | DV 19 (26-50m) | DV 20 (51-100m) | DV 22 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Very Heavy Pistol",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -463,6 +479,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Medium Pistol",
    "preinstalledAttachments": [
     "att-extended-mag"
    ],
@@ -490,6 +507,7 @@
    "slots": 3,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 14 (13-25m) | DV 19 (26-50m) | DV 20 (51-100m) | DV 22 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Very Heavy Pistol",
    "notes": "Very Heavy Pistol de Calidad Excelente. 3 ranuras libres. No acepta accesorios de capacidad ni Pistol Autosear. Podés gastar una bala más para quitar 1 SP adicional a la armadura. A dos manos hace Aimed Shots con ROF 2. Aimed Shot: hace 5d6. Al tirar daño, los 5 cuentan como 6 para causar Critical Injuries. Trae un cierre biométrico: solo dispara con una llave válida. Sin BODY 11 o un Cyberarm, dispararla te causa Broken Arm.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -514,6 +532,7 @@
    "slots": 2,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Medium Pistol",
    "notes": "Medium Pistol de Calidad Excelente. Trae: Zenith. Mods: Compatibility Rework. 2 ranuras libres. El primer Single Shot de cada combate tiene +1 (Zenith). Acepta accesorios bajo cañón y bayonetas (Compatibility Rework). No acepta accesorios de capacidad.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -538,6 +557,7 @@
    "slots": 0,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 14 (13-25m) | DV 19 (26-50m) | DV 20 (51-100m) | DV 22 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Very Heavy Pistol",
    "preinstalledAttachments": [
     "att-silencer"
    ],
@@ -565,6 +585,7 @@
    "slots": 2,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Very Heavy Pistol",
    "notes": "Very Heavy Pistol. Trae: Laser Sight. 2 ranuras libres. No acepta accesorios de capacidad ni Pistol Autosear. Todos sus ataques tienen -2. Más allá de 6 m hace 3d6. El Laser Sight se prende o se apaga con 1 Acción. Prendido y a dos manos cuenta como de Calidad Excelente, pero tenés -2 a Stealth (-4 ante quien vea infrarrojo). Pide BODY 6 o un Cyberarm, salvo que esté montada.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -591,6 +612,7 @@
    "autofireMaxMult": 3,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Heavy Pistol",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -619,6 +641,7 @@
    "slots": 1,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Heavy Pistol",
    "preinstalledAttachments": [
     "att-tech-rebuild"
    ],
@@ -647,6 +670,7 @@
    "slots": 1,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 14 (13-25m) | DV 19 (26-50m) | DV 20 (51-100m) | DV 22 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Medium Pistol",
    "preinstalledAttachments": [
     "att-tech-rebuild"
    ],
@@ -677,6 +701,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 14 (13-25m) | DV 19 (26-50m) | DV 20 (51-100m) | DV 22 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Very Heavy Pistol",
    "preinstalledAttachments": [
     "att-ir-nv-scope",
     "att-power-rebuild"
@@ -706,6 +731,7 @@
    "slots": 1,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 14 (13-25m) | DV 19 (26-50m) | DV 20 (51-100m) | DV 22 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Very Heavy Pistol",
    "preinstalledAttachments": [
     "att-tech-rebuild"
    ],
@@ -734,6 +760,7 @@
    "slots": 2,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "poor",
+   "weaponClass": "Very Heavy Pistol",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -762,6 +789,7 @@
    "slots": 0,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 14 (13-25m) | DV 19 (26-50m) | DV 20 (51-100m) | DV 22 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Medium Pistol",
    "preinstalledAttachments": [
     "att-ir-nv-scope",
     "att-tech-rebuild"
@@ -791,6 +819,7 @@
    "slots": 2,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Heavy Pistol",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -821,6 +850,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Heavy Pistol",
    "preinstalledAttachments": [
     "att-smart-rebuild"
    ],
@@ -851,6 +881,7 @@
    "autofireMaxMult": 3,
    "dvTable": "DV 13 (0-6m) | DV 13 (7-12m) | DV 14 (13-25m) | DV 21 (26-50m) | DV 27 (51-100m) | DV 30 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Heavy SMG",
    "preinstalledAttachments": [
     "att-tech-rebuild"
    ],
@@ -881,6 +912,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 15 (13-25m) | DV 20 (26-50m) | DV 25 (51-100m) | DV 25 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Heavy SMG",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -911,6 +943,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 16 (0-6m) | DV 15 (7-12m) | DV 13 (13-25m) | DV 15 (26-50m) | DV 20 (51-100m) | DV 25 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "SMG",
    "preinstalledAttachments": [
     "att-drum-mag",
     "att-silencer",
@@ -943,6 +976,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 16 (0-6m) | DV 15 (7-12m) | DV 13 (13-25m) | DV 15 (26-50m) | DV 20 (51-100m) | DV 25 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Heavy SMG",
    "preinstalledAttachments": [
     "att-extended-mag"
    ],
@@ -972,6 +1006,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 13 (0-6m) | DV 13 (7-12m) | DV 14 (13-25m) | DV 21 (26-50m) | DV 27 (51-100m) | DV 30 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Heavy SMG",
    "preinstalledAttachments": [
     "att-smart-rebuild"
    ],
@@ -1002,6 +1037,7 @@
    "autofireMaxMult": 3,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 15 (13-25m) | DV 20 (26-50m) | DV 25 (51-100m) | DV 25 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "poor",
+   "weaponClass": "Heavy SMG",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -1032,6 +1068,7 @@
    "autofireMaxMult": 3,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 15 (13-25m) | DV 20 (26-50m) | DV 25 (51-100m) | DV 25 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "poor",
+   "weaponClass": "SMG",
    "preinstalledAttachments": [
     "att-silencer"
    ],
@@ -1061,6 +1098,7 @@
    "autofireMaxMult": 3,
    "dvTable": "DV 13 (0-6m) | DV 13 (7-12m) | DV 14 (13-25m) | DV 21 (26-50m) | DV 27 (51-100m) | DV 30 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "poor",
+   "weaponClass": "SMG",
    "notes": "SMG de mala calidad. Sin ranuras libres. Viene con 36 balas Basic. No se pueden sacar ni cambiar sin destruirla.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -1087,6 +1125,7 @@
    "autofireMaxMult": 3,
    "dvTable": "DV 13 (0-6m) | DV 13 (7-12m) | DV 14 (13-25m) | DV 21 (26-50m) | DV 27 (51-100m) | DV 30 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Heavy SMG",
    "preinstalledAttachments": [
     "att-power-rebuild",
     "att-smartgun-link"
@@ -1118,6 +1157,7 @@
    "autofireMaxMult": 3,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 15 (13-25m) | DV 20 (26-50m) | DV 25 (51-100m) | DV 25 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Heavy SMG",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -1148,6 +1188,7 @@
    "autofireMaxMult": 3,
    "dvTable": "DV 13 (0-6m) | DV 13 (7-12m) | DV 14 (13-25m) | DV 21 (26-50m) | DV 27 (51-100m) | DV 30 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "SMG",
    "preinstalledAttachments": [
     "att-smart-rebuild"
    ],
@@ -1178,6 +1219,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 15 (13-25m) | DV 20 (26-50m) | DV 25 (51-100m) | DV 25 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Heavy SMG",
    "preinstalledAttachments": [
     "att-smart-rebuild"
    ],
@@ -1208,6 +1250,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 15 (13-25m) | DV 20 (26-50m) | DV 25 (51-100m) | DV 25 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Heavy SMG",
    "preinstalledAttachments": [
     "att-extended-mag",
     "att-power-rebuild",
@@ -1240,6 +1283,7 @@
    "autofireMaxMult": 3,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 15 (13-25m) | DV 20 (26-50m) | DV 25 (51-100m) | DV 25 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "SMG",
    "notes": "SMG. Trae: Foregrip. 3 ranuras libres. Tiene 1 ranura más de lo normal. A dos manos cuenta como de Calidad Excelente (Foregrip).",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -1266,6 +1310,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 13 (0-6m) | DV 13 (7-12m) | DV 14 (13-25m) | DV 21 (26-50m) | DV 27 (51-100m) | DV 30 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "SMG",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -1296,6 +1341,7 @@
    "autofireMaxMult": 3,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 15 (13-25m) | DV 20 (26-50m) | DV 25 (51-100m) | DV 25 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "SMG",
    "preinstalledAttachments": [
     "att-tech-rebuild"
    ],
@@ -1326,6 +1372,7 @@
    "autofireMaxMult": 5,
    "dvTable": "DV 13 (0-6m) | DV 13 (7-12m) | DV 14 (13-25m) | DV 21 (26-50m) | DV 27 (51-100m) | DV 30 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "SMG",
    "notes": "SMG de Calidad Excelente. Trae: SMG Cyclic Internals (Machine Pistol 4), SMG Short Barrel. Mods: Upsized Power. 1 ranura libre. No se puede silenciar. Pide BODY 10, salvo que esté montada (Upsized Power).",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -1352,6 +1399,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 13 (0-6m) | DV 13 (7-12m) | DV 14 (13-25m) | DV 21 (26-50m) | DV 27 (51-100m) | DV 30 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Heavy SMG",
    "notes": "Heavy SMG. Trae: Sling. 3 ranuras libres. Autofire gasta 5 balas. Toda su munición funciona también como Explosive, con su -2 al ataque y sin Aimed Shots. En Autofire, sin BODY 11 o un Cyberarm, te causa Crushed Fingers.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -1378,6 +1426,7 @@
    "autofireMaxMult": 3,
    "dvTable": "DV 13 (0-6m) | N/A (7-12m) | N/A (13-25m) | N/A (26-50m) | N/A (51-100m) | N/A (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Shotgun",
    "preinstalledAttachments": [
     "att-smart-rebuild"
    ],
@@ -1407,6 +1456,7 @@
    "slots": 2,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "poor",
+   "weaponClass": "Shotgun",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -1435,6 +1485,7 @@
    "slots": 0,
    "dvTable": "DV 14 (0-6m) | DV 16 (7-12m) | DV 15 (13-25m) | DV 18 (26-50m) | DV 25 (51-100m) | DV 28 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "poor",
+   "weaponClass": "Shotgun",
    "notes": "Shotgun de mala calidad. Sin ranuras libres. No hace Aimed Shots. Usa cartuchos de combustible (50 €$ cada uno), que funcionan como Slugs Armor-Piercing sin Critical Injuries. Si hacen daño, prenden fuego al blanco (Deadly on Fire, 6 HP por turno). Con un 1 no se traba: te prende fuego a vos (Mildly on Fire, 2 HP por turno).",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -1460,6 +1511,7 @@
    "slots": 2,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Shotgun",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -1489,6 +1541,7 @@
    "slots": 2,
    "dvTable": "DV 13 (0-6m) | N/A (7-12m) | N/A (13-25m) | N/A (26-50m) | N/A (51-100m) | N/A (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Shotgun",
    "preinstalledAttachments": [
     "att-drum-mag"
    ],
@@ -1517,6 +1570,7 @@
    "slots": 1,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Shotgun",
    "preinstalledAttachments": [
     "att-smart-rebuild"
    ],
@@ -1546,6 +1600,7 @@
    "slots": 2,
    "dvTable": "DV 12 (0-6m) | DV 14 (7-12m) | DV 23 (13-25m) | DV 27 (26-50m) | DV 32 (51-100m) | N/A (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Shotgun",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -1576,6 +1631,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 14 (0-6m) | DV 16 (7-12m) | DV 15 (13-25m) | DV 18 (26-50m) | DV 25 (51-100m) | DV 28 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Shotgun",
    "preinstalledAttachments": [
     "att-power-rebuild",
     "att-smartgun-link"
@@ -1606,6 +1662,7 @@
    "slots": 2,
    "dvTable": "DV 14 (0-6m) | DV 16 (7-12m) | DV 15 (13-25m) | DV 18 (26-50m) | DV 25 (51-100m) | DV 28 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "poor",
+   "weaponClass": "Shotgun",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -1635,6 +1692,7 @@
    "slots": 1,
    "dvTable": "DV 12 (0-6m) | DV 14 (7-12m) | DV 23 (13-25m) | DV 27 (26-50m) | DV 32 (51-100m) | N/A (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "poor",
+   "weaponClass": "Shotgun",
    "preinstalledAttachments": [
     "att-smart-rebuild"
    ],
@@ -1664,6 +1722,7 @@
    "slots": 1,
    "dvTable": "DV 14 (0-6m) | DV 16 (7-12m) | DV 15 (13-25m) | DV 18 (26-50m) | DV 25 (51-100m) | DV 28 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Shotgun",
    "preinstalledAttachments": [
     "att-tech-rebuild"
    ],
@@ -1693,6 +1752,7 @@
    "slots": 2,
    "dvTable": "DV 12 (0-6m) | DV 14 (7-12m) | DV 23 (13-25m) | DV 27 (26-50m) | DV 32 (51-100m) | N/A (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Shotgun",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -1722,6 +1782,7 @@
    "slots": 1,
    "dvTable": "DV 13 (0-6m) | N/A (7-12m) | N/A (13-25m) | N/A (26-50m) | N/A (51-100m) | N/A (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "poor",
+   "weaponClass": "Shotgun",
    "preinstalledAttachments": [
     "att-tech-rebuild"
    ],
@@ -1752,6 +1813,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 12 (0-6m) | DV 14 (7-12m) | DV 23 (13-25m) | DV 27 (26-50m) | DV 32 (51-100m) | N/A (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Shotgun",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -1780,6 +1842,7 @@
    "slots": 1,
    "dvTable": "DV 18 (0-6m) | DV 16 (7-12m) | DV 16 (13-25m) | DV 14 (26-50m) | DV 14 (51-100m) | DV 19 (101-200m) | DV 24 (201-400m) | DV 29 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Assault Rifle",
    "preinstalledAttachments": [
     "att-power-rebuild",
     "att-smartgun-link"
@@ -1809,6 +1872,7 @@
    "slots": 2,
    "dvTable": "DV 18 (0-6m) | DV 16 (7-12m) | DV 16 (13-25m) | DV 14 (26-50m) | DV 14 (51-100m) | DV 19 (101-200m) | DV 24 (201-400m) | DV 29 (401-800m)",
    "quality": "standard",
+   "weaponClass": "Assault Rifle",
    "notes": "Assault Rifle. Trae: Battle Barrel. 2 ranuras libres. Tiene 1 ranura menos de lo normal. Cada disparo gasta 3 balas. Quita 1 SP más a la armadura: 2 con munición normal, 3 con Armor-Piercing. Con menos de 3 balas no dispara.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -1835,6 +1899,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 16 (0-6m) | DV 15 (7-12m) | DV 13 (13-25m) | DV 15 (26-50m) | DV 20 (51-100m) | DV 25 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "poor",
+   "weaponClass": "Assault Rifle",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -1863,6 +1928,7 @@
    "slots": 0,
    "dvTable": "DV 16 (0-6m) | DV 15 (7-12m) | DV 13 (13-25m) | DV 15 (26-50m) | DV 20 (51-100m) | DV 25 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Assault Rifle",
    "preinstalledAttachments": [
     "att-tech-rebuild"
    ],
@@ -1893,6 +1959,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 17 (0-6m) | DV 16 (7-12m) | DV 15 (13-25m) | DV 13 (26-50m) | DV 15 (51-100m) | DV 20 (101-200m) | DV 25 (201-400m) | DV 30 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Assault Rifle",
    "preinstalledAttachments": [
     "att-extended-mag",
     "att-smart-rebuild"
@@ -1922,6 +1989,7 @@
    "slots": 1,
    "dvTable": "DV 20 (0-6m) | DV 18 (7-12m) | DV 17 (13-25m) | DV 15 (26-50m) | DV 14 (51-100m) | DV 18 (101-200m) | DV 21 (201-400m) | DV 27 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Assault Rifle",
    "preinstalledAttachments": [
     "att-smart-rebuild"
    ],
@@ -1950,6 +2018,7 @@
    "slots": 1,
    "dvTable": "DV 16 (0-6m) | DV 15 (7-12m) | DV 13 (13-25m) | DV 15 (26-50m) | DV 20 (51-100m) | DV 25 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Assault Rifle",
    "preinstalledAttachments": [
     "att-extended-mag"
    ],
@@ -1979,6 +2048,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 17 (0-6m) | DV 16 (7-12m) | DV 15 (13-25m) | DV 13 (26-50m) | DV 15 (51-100m) | DV 20 (101-200m) | DV 25 (201-400m) | DV 30 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Assault Rifle",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -2009,6 +2079,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 18 (0-6m) | DV 16 (7-12m) | DV 16 (13-25m) | DV 14 (26-50m) | DV 14 (51-100m) | DV 19 (101-200m) | DV 24 (201-400m) | DV 29 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Assault Rifle",
    "preinstalledAttachments": [
     "att-underbarrel-gl",
     "att-ir-nv-scope",
@@ -2041,6 +2112,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 16 (0-6m) | DV 15 (7-12m) | DV 13 (13-25m) | DV 15 (26-50m) | DV 20 (51-100m) | DV 25 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Assault Rifle",
    "notes": "Assault Rifle. Trae: Carbine Barrel. 3 ranuras libres.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -2067,6 +2139,7 @@
    "autofireMaxMult": 3,
    "dvTable": "DV 16 (0-6m) | DV 15 (7-12m) | DV 13 (13-25m) | DV 15 (26-50m) | DV 20 (51-100m) | DV 25 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Assault Rifle",
    "preinstalledAttachments": [
     "att-tech-rebuild"
    ],
@@ -2097,6 +2170,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 16 (0-6m) | DV 15 (7-12m) | DV 13 (13-25m) | DV 15 (26-50m) | DV 20 (51-100m) | DV 25 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Assault Rifle",
    "preinstalledAttachments": [
     "att-smart-rebuild"
    ],
@@ -2127,6 +2201,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 18 (0-6m) | DV 16 (7-12m) | DV 16 (13-25m) | DV 14 (26-50m) | DV 14 (51-100m) | DV 19 (101-200m) | DV 24 (201-400m) | DV 29 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Assault Rifle",
    "preinstalledAttachments": [
     "att-drum-mag",
     "att-ir-nv-scope",
@@ -2158,6 +2233,7 @@
    "slots": 2,
    "dvTable": "DV 20 (0-6m) | DV 18 (7-12m) | DV 17 (13-25m) | DV 15 (26-50m) | DV 14 (51-100m) | DV 18 (101-200m) | DV 21 (201-400m) | DV 27 (401-800m)",
    "quality": "standard",
+   "weaponClass": "Assault Rifle",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -2188,6 +2264,7 @@
    "autofireMaxMult": 3,
    "dvTable": "DV 20 (0-6m) | DV 18 (7-12m) | DV 17 (13-25m) | DV 15 (26-50m) | DV 14 (51-100m) | DV 18 (101-200m) | DV 21 (201-400m) | DV 27 (401-800m)",
    "quality": "poor",
+   "weaponClass": "Assault Rifle",
    "preinstalledAttachments": [
     "att-extended-mag",
     "att-power-rebuild"
@@ -2219,6 +2296,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 16 (0-6m) | DV 15 (7-12m) | DV 13 (13-25m) | DV 15 (26-50m) | DV 20 (51-100m) | DV 25 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Assault Rifle",
    "preinstalledAttachments": [
     "att-silencer"
    ],
@@ -2248,6 +2326,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 17 (0-6m) | DV 16 (7-12m) | DV 15 (13-25m) | DV 13 (26-50m) | DV 15 (51-100m) | DV 20 (101-200m) | DV 25 (201-400m) | DV 30 (401-800m)",
    "quality": "standard",
+   "weaponClass": "Assault Rifle",
    "notes": "Assault Rifle. 4 ranuras libres. Tiene 1 ranura más de lo normal. A la vista, -2 a Wardrobe and Style.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -2272,6 +2351,7 @@
    "slots": 2,
    "dvTable": "DV 20 (0-6m) | DV 18 (7-12m) | DV 17 (13-25m) | DV 15 (26-50m) | DV 14 (51-100m) | DV 18 (101-200m) | DV 21 (201-400m) | DV 27 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Assault Rifle",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -2302,6 +2382,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 18 (0-6m) | DV 16 (7-12m) | DV 16 (13-25m) | DV 14 (26-50m) | DV 14 (51-100m) | DV 19 (101-200m) | DV 24 (201-400m) | DV 29 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Assault Rifle",
    "preinstalledAttachments": [
     "att-extended-mag",
     "att-silencer",
@@ -2333,6 +2414,7 @@
    "slots": 0,
    "dvTable": "DV 20 (0-6m) | DV 18 (7-12m) | DV 17 (13-25m) | DV 15 (26-50m) | DV 14 (51-100m) | DV 18 (101-200m) | DV 21 (201-400m) | DV 27 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Assault Rifle",
    "preinstalledAttachments": [
     "att-silencer",
     "att-sniping-scope",
@@ -2365,6 +2447,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 18 (0-6m) | DV 16 (7-12m) | DV 16 (13-25m) | DV 14 (26-50m) | DV 14 (51-100m) | DV 19 (101-200m) | DV 24 (201-400m) | DV 29 (401-800m)",
    "quality": "standard",
+   "weaponClass": "Machine Gun",
    "notes": "Machine Gun exótica. Trae: Bipod. Sin ranuras libres. Solo usa Expansive Ammunition, y solo en Autofire y Suppressive Fire. Todos sus ataques tienen -2. Si dispara dos veces en 2 rondas, pasa a mala calidad hasta que la ventiles con 1 Acción. En Autofire alcanza con un solo 6 para causar una Critical Injury. Un Tech necesita Maker 8 para modificarla o fabricarla.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -2391,6 +2474,7 @@
    "autofireMaxMult": 3,
    "dvTable": "DV 18 (0-6m) | DV 16 (7-12m) | DV 16 (13-25m) | DV 14 (26-50m) | DV 14 (51-100m) | DV 19 (101-200m) | DV 24 (201-400m) | DV 29 (401-800m)",
    "quality": "standard",
+   "weaponClass": "Machine Gun",
    "preinstalledAttachments": [
     "att-underbarrel-gl",
     "att-power-rebuild"
@@ -2422,6 +2506,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 18 (0-6m) | DV 16 (7-12m) | DV 16 (13-25m) | DV 14 (26-50m) | DV 14 (51-100m) | DV 19 (101-200m) | DV 24 (201-400m) | DV 29 (401-800m)",
    "quality": "standard",
+   "weaponClass": "Machine Gun",
    "notes": "Machine Gun. Trae: Bipod. 2 ranuras libres. Solo dispara en Autofire y Suppressive Fire. Recargar lleva 2 Acciones. Sin montar y sin BODY 10 o un par de Cyberarms, MOVE -2 con el arma en mano. Un Nomad puede recibirla al instalar su primer Vehicle Heavy Weapon Mount.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -2448,6 +2533,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 18 (0-6m) | DV 16 (7-12m) | DV 16 (13-25m) | DV 14 (26-50m) | DV 14 (51-100m) | DV 19 (101-200m) | DV 24 (201-400m) | DV 29 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Machine Gun",
    "preinstalledAttachments": [
     "att-smart-rebuild"
    ],
@@ -2478,6 +2564,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 20 (0-6m) | DV 18 (7-12m) | DV 17 (13-25m) | DV 15 (26-50m) | DV 14 (51-100m) | DV 18 (101-200m) | DV 21 (201-400m) | DV 27 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Machine Gun",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -2508,6 +2595,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 18 (0-6m) | DV 16 (7-12m) | DV 16 (13-25m) | DV 14 (26-50m) | DV 14 (51-100m) | DV 19 (101-200m) | DV 24 (201-400m) | DV 29 (401-800m)",
    "quality": "standard",
+   "weaponClass": "Machine Gun",
    "preinstalledAttachments": [
     "att-extended-mag",
     "att-ir-nv-scope"
@@ -2538,6 +2626,7 @@
    "autofireMaxMult": 5,
    "dvTable": "DV 18 (0-6m) | DV 16 (7-12m) | DV 16 (13-25m) | DV 14 (26-50m) | DV 14 (51-100m) | DV 19 (101-200m) | DV 24 (201-400m) | DV 29 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Machine Gun",
    "preinstalledAttachments": [
     "att-smart-rebuild"
    ],
@@ -2568,6 +2657,7 @@
    "autofireMaxMult": 5,
    "dvTable": "DV 18 (0-6m) | DV 16 (7-12m) | DV 16 (13-25m) | DV 14 (26-50m) | DV 14 (51-100m) | DV 19 (101-200m) | DV 24 (201-400m) | DV 29 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Machine Gun",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -2598,6 +2688,7 @@
    "autofireMaxMult": 3,
    "dvTable": "DV 17 (0-6m) | DV 16 (7-12m) | DV 15 (13-25m) | DV 13 (26-50m) | DV 15 (51-100m) | DV 20 (101-200m) | DV 25 (201-400m) | DV 30 (401-800m)",
    "quality": "standard",
+   "weaponClass": "Machine Gun",
    "notes": "Machine Gun. 4 ranuras libres. Tiene 1 ranura más de lo normal. Recargar lleva 2 Acciones.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -2624,6 +2715,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 18 (0-6m) | DV 16 (7-12m) | DV 16 (13-25m) | DV 14 (26-50m) | DV 14 (51-100m) | DV 19 (101-200m) | DV 24 (201-400m) | DV 29 (401-800m)",
    "quality": "poor",
+   "weaponClass": "Machine Gun",
    "preinstalledAttachments": [
     "att-sniping-scope"
    ],
@@ -2653,6 +2745,7 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 18 (0-6m) | DV 16 (7-12m) | DV 16 (13-25m) | DV 14 (26-50m) | DV 14 (51-100m) | DV 19 (101-200m) | DV 24 (201-400m) | DV 29 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Machine Gun",
    "preinstalledAttachments": [
     "att-drum-mag",
     "att-smartgun-link"
@@ -2681,6 +2774,7 @@
    "slots": 0,
    "dvTable": "DV 21 (0-6m) | DV 20 (7-12m) | DV 19 (13-25m) | DV 18 (26-50m) | DV 17 (51-100m) | DV 17 (101-200m) | DV 19 (201-400m) | DV 24 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Sniper Rifle",
    "preinstalledAttachments": [
     "att-extended-mag",
     "att-power-rebuild",
@@ -2713,6 +2807,7 @@
    "slots": 0,
    "dvTable": "DV 20 (0-6m) | DV 18 (7-12m) | DV 17 (13-25m) | DV 15 (26-50m) | DV 14 (51-100m) | DV 18 (101-200m) | DV 21 (201-400m) | DV 27 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Sniper Rifle",
    "preinstalledAttachments": [
     "att-power-rebuild",
     "att-smartgun-link",
@@ -2743,6 +2838,7 @@
    "slots": 2,
    "dvTable": "DV 30 (0-6m) | DV 30 (7-12m) | DV 28 (13-25m) | DV 22 (26-50m) | DV 15 (51-100m) | DV 15 (101-200m) | DV 16 (201-400m) | DV 17 (401-800m)",
    "quality": "standard",
+   "weaponClass": "Sniper Rifle",
    "notes": "Sniper Rifle. Trae: Bipod, Sniper Rifle Rechamber. 2 ranuras libres. Solo usa una Armor-Piercing modificada (100 €$ cada bala), que también funciona como Burrowing. Contra coberturas, su munición pasa el daño a quien esté detrás, como un explosivo. Sin BODY 13, BODY 11 y Prone, o estar montada, dispararla te tira Prone y te causa Broken Ribs. No se puede silenciar.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -2767,6 +2863,7 @@
    "slots": 0,
    "dvTable": "DV 30 (0-6m) | DV 30 (7-12m) | DV 28 (13-25m) | DV 22 (26-50m) | DV 15 (51-100m) | DV 15 (101-200m) | DV 16 (201-400m) | DV 17 (401-800m)",
    "quality": "standard",
+   "weaponClass": "Sniper Rifle",
    "preinstalledAttachments": [
     "att-sniping-scope"
    ],
@@ -2794,6 +2891,7 @@
    "slots": 1,
    "dvTable": "DV 16 (0-6m) | DV 15 (7-12m) | DV 13 (13-25m) | DV 15 (26-50m) | DV 20 (51-100m) | DV 25 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Sniper Rifle",
    "preinstalledAttachments": [
     "att-underbarrel-gl"
    ],
@@ -2821,6 +2919,7 @@
    "slots": 2,
    "dvTable": "DV 21 (0-6m) | DV 20 (7-12m) | DV 19 (13-25m) | DV 18 (26-50m) | DV 17 (51-100m) | DV 17 (101-200m) | DV 19 (201-400m) | DV 24 (401-800m)",
    "quality": "standard",
+   "weaponClass": "Sniper Rifle",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -2849,6 +2948,7 @@
    "slots": 1,
    "dvTable": "DV 20 (0-6m) | DV 18 (7-12m) | DV 17 (13-25m) | DV 15 (26-50m) | DV 14 (51-100m) | DV 18 (101-200m) | DV 21 (201-400m) | DV 27 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Sniper Rifle",
    "preinstalledAttachments": [
     "att-tech-rebuild"
    ],
@@ -2877,6 +2977,7 @@
    "slots": 1,
    "dvTable": "DV 30 (0-6m) | DV 25 (7-12m) | DV 25 (13-25m) | DV 20 (26-50m) | DV 15 (51-100m) | DV 16 (101-200m) | DV 17 (201-400m) | DV 20 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Sniper Rifle",
    "preinstalledAttachments": [
     "att-sniping-scope",
     "att-power-rebuild"
@@ -2906,6 +3007,7 @@
    "slots": 1,
    "dvTable": "DV 30 (0-6m) | DV 30 (7-12m) | DV 28 (13-25m) | DV 22 (26-50m) | DV 15 (51-100m) | DV 15 (101-200m) | DV 16 (201-400m) | DV 17 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Sniper Rifle",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -2934,6 +3036,7 @@
    "slots": 1,
    "dvTable": "DV 30 (0-6m) | DV 25 (7-12m) | DV 25 (13-25m) | DV 20 (26-50m) | DV 15 (51-100m) | DV 16 (101-200m) | DV 17 (201-400m) | DV 20 (401-800m)",
    "quality": "poor",
+   "weaponClass": "Sniper Rifle",
    "preinstalledAttachments": [
     "att-sniping-scope"
    ],
@@ -2961,6 +3064,7 @@
    "slots": 0,
    "dvTable": "DV 30 (0-6m) | DV 25 (7-12m) | DV 25 (13-25m) | DV 20 (26-50m) | DV 15 (51-100m) | DV 16 (101-200m) | DV 17 (201-400m) | DV 20 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Sniper Rifle",
    "preinstalledAttachments": [
     "att-smart-rebuild",
     "att-sniping-scope"
@@ -2990,6 +3094,7 @@
    "slots": 1,
    "dvTable": "DV 30 (0-6m) | DV 25 (7-12m) | DV 25 (13-25m) | DV 20 (26-50m) | DV 15 (51-100m) | DV 16 (101-200m) | DV 17 (201-400m) | DV 20 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Sniper Rifle",
    "preinstalledAttachments": [
     "att-tech-rebuild"
    ],
@@ -3018,6 +3123,7 @@
    "slots": 0,
    "dvTable": "DV 30 (0-6m) | DV 30 (7-12m) | DV 28 (13-25m) | DV 22 (26-50m) | DV 15 (51-100m) | DV 15 (101-200m) | DV 16 (201-400m) | DV 17 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Sniper Rifle",
    "preinstalledAttachments": [
     "att-smartgun-link",
     "att-sniping-scope",
@@ -3048,6 +3154,7 @@
    "slots": 0,
    "dvTable": "DV 21 (0-6m) | DV 20 (7-12m) | DV 19 (13-25m) | DV 18 (26-50m) | DV 17 (51-100m) | DV 17 (101-200m) | DV 19 (201-400m) | DV 24 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Sniper Rifle",
    "preinstalledAttachments": [
     "att-silencer",
     "att-sniping-scope"
@@ -3076,6 +3183,7 @@
    "slots": 0,
    "dvTable": "DV 30 (0-6m) | DV 30 (7-12m) | DV 28 (13-25m) | DV 22 (26-50m) | DV 15 (51-100m) | DV 15 (101-200m) | DV 16 (201-400m) | DV 17 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Sniper Rifle",
    "preinstalledAttachments": [
     "att-smartgun-link",
     "att-sniping-scope"
@@ -3104,6 +3212,7 @@
    "slots": 0,
    "dvTable": "DV 17 (0-6m) | DV 15 (7-12m) | DV 13 (13-25m) | DV 15 (26-50m) | DV 17 (51-100m) | DV 20 (101-200m) | DV 22 (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Bow",
    "preinstalledAttachments": [
     "att-power-rebuild",
     "att-smartgun-link"
@@ -3133,6 +3242,7 @@
    "slots": 3,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 15 (13-25m) | DV 17 (26-50m) | DV 20 (51-100m) | DV 22 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "poor",
+   "weaponClass": "Bow",
    "notes": "Bow de mala calidad. Trae: Reinforced String. 3 ranuras libres. Con BODY 11, si causa una Critical Injury tirás dos veces en la tabla y elegís una. Pide BODY 8 o un Cyberarm.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -3157,6 +3267,7 @@
    "slots": 0,
    "dvTable": "DV 17 (0-6m) | DV 15 (7-12m) | DV 13 (13-25m) | DV 15 (26-50m) | DV 17 (51-100m) | DV 20 (101-200m) | DV 22 (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Crossbow",
    "preinstalledAttachments": [
     "att-tech-rebuild"
    ],
@@ -3185,6 +3296,7 @@
    "slots": 0,
    "dvTable": "DV 13 (0-6m) | DV 14 (7-12m) | DV 16 (13-25m) | DV 21 (26-50m) | DV 22 (51-100m) | N/A (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "poor",
+   "weaponClass": "Crossbow",
    "preinstalledAttachments": [
     "att-tech-rebuild"
    ],
@@ -3213,6 +3325,7 @@
    "slots": 1,
    "dvTable": "DV 13 (0-6m) | DV 14 (7-12m) | DV 16 (13-25m) | DV 21 (26-50m) | DV 22 (51-100m) | N/A (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Bow",
    "notes": "Bow. Trae: Laser Sight, Zenith. 1 ranura libre. El Laser Sight se prende o se apaga con 1 Acción. Prendido y a dos manos cuenta como de Calidad Excelente, pero tenés -2 a Stealth (-4 ante quien vea infrarrojo). El primer Single Shot de cada combate tiene +1 (Zenith).",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -3237,6 +3350,7 @@
    "slots": 0,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 15 (13-25m) | DV 17 (26-50m) | DV 20 (51-100m) | DV 22 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Bow",
    "preinstalledAttachments": [
     "att-power-rebuild",
     "att-smartgun-link"
@@ -3266,6 +3380,7 @@
    "slots": 1,
    "dvTable": "DV 13 (0-6m) | DV 14 (7-12m) | DV 16 (13-25m) | DV 21 (26-50m) | DV 22 (51-100m) | N/A (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Crossbow",
    "preinstalledAttachments": [
     "att-extended-mag",
     "att-ir-nv-scope"
@@ -3294,6 +3409,7 @@
    "slots": 2,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 15 (13-25m) | DV 17 (26-50m) | DV 20 (51-100m) | DV 22 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "poor",
+   "weaponClass": "Crossbow",
    "notes": "Crossbow de mala calidad. Trae: Foregrip, Reinforced String. Mods: Upsized Power. 2 ranuras libres. No hace Aimed Shots. A dos manos cuenta como de Calidad Excelente, pero igual se traba con un 1 (Foregrip). Pide BODY 12, salvo que esté montada (Upsized Power).",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -3318,6 +3434,7 @@
    "slots": 0,
    "dvTable": "DV 17 (0-6m) | DV 16 (7-12m) | DV 15 (13-25m) | DV 13 (26-50m) | DV 15 (51-100m) | DV 20 (101-200m) | DV 25 (201-400m) | DV 30 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Crossbow",
    "preinstalledAttachments": [
     "att-extended-mag",
     "att-ir-nv-scope",
@@ -3348,6 +3465,7 @@
    "slots": 2,
    "dvTable": "DV 16 (0-6m) | DV 15 (7-12m) | DV 15 (13-25m) | DV 17 (26-50m) | DV 20 (51-100m) | DV 22 (101-200m) | DV 25 (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Grenade Launcher",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
@@ -3377,6 +3495,7 @@
    "slots": 0,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 15 (13-25m) | DV 20 (26-50m) | DV 25 (51-100m) | DV 25 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Grenade Launcher",
    "preinstalledAttachments": [
     "att-smart-rebuild"
    ],
@@ -3406,6 +3525,7 @@
    "slots": 1,
    "dvTable": "DV 30 (0-6m) | DV 25 (7-12m) | DV 25 (13-25m) | DV 20 (26-50m) | DV 17 (51-100m) | DV 20 (101-200m) | DV 20 (201-400m) | DV 20 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Rocket Launcher",
    "preinstalledAttachments": [
     "att-smart-rebuild"
    ],
@@ -3435,6 +3555,7 @@
    "slots": 0,
    "dvTable": "DV 30 (0-6m) | DV 25 (7-12m) | DV 25 (13-25m) | DV 20 (26-50m) | DV 15 (51-100m) | DV 16 (101-200m) | DV 17 (201-400m) | DV 20 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Rocket Launcher",
    "preinstalledAttachments": [
     "att-extended-mag",
     "att-silencer",
@@ -3465,6 +3586,7 @@
    "slots": 2,
    "dvTable": "DV 17 (0-6m) | DV 16 (7-12m) | DV 15 (13-25m) | DV 15 (26-50m) | DV 20 (51-100m) | DV 20 (101-200m) | DV 25 (201-400m) | DV 30 (401-800m)",
    "quality": "standard",
+   "weaponClass": "Rocket Launcher",
    "notes": "Rocket Launcher. Trae: Long Scope. 2 ranuras libres. El cargador lleva hasta 5 tipos de munición a la vez y elegís cuál disparar. Recargar lleva 3 Acciones.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -3490,6 +3612,7 @@
    "slots": 1,
    "dvTable": "DV 30 (0-6m) | DV 25 (7-12m) | DV 25 (13-25m) | DV 20 (26-50m) | DV 17 (51-100m) | DV 20 (101-200m) | DV 20 (201-400m) | DV 20 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Rocket Launcher",
    "preinstalledAttachments": [
     "att-ir-nv-scope",
     "att-sniping-scope",
@@ -3514,7 +3637,9 @@
    "concealable": false,
    "cost": 1000,
    "costTier": "Very Expensive",
+   "slots": 0,
    "quality": "standard",
+   "weaponClass": "Heavy Melee",
    "notes": "Heavy Melee. Con 1 Acción la encendés; sigue así hasta que la sueltes, la guardes o la apagues con otra Acción. Encendida es una Very Heavy Melee de una mano que quita 2 SP más a la armadura, 3 en total. Si sacás 1 al atacar, el motor falla y se apaga.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -3533,7 +3658,9 @@
    "concealable": false,
    "cost": 500,
    "costTier": "Expensive",
+   "slots": 0,
    "quality": "standard",
+   "weaponClass": "Heavy Melee",
    "notes": "Heavy Melee. Lanzada, el SP del blanco vale la mitad, pero no puede ser uno de los dos ataques de ROF 2. Con BODY 8, sus Critical Injuries hacen 5 más de Bonus Damage. Con BODY 8, lanzada hace 4d6.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -3552,7 +3679,9 @@
    "concealable": false,
    "cost": 500,
    "costTier": "Expensive",
+   "slots": 0,
    "quality": "standard",
+   "weaponClass": "Heavy Melee",
    "notes": "Heavy Melee. Si dejaría al blanco en menos de 1 HP, queda Unconscious con 1 HP. Una vez por ronda, si el daño pasa la armadura, aplica el efecto de EMP Ammunition: Cybertech DV13 (DV15 con Aimed Shot), y apaga 1 pieza de ciberware (2 si causa una Critical Injury).",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -3571,7 +3700,9 @@
    "concealable": false,
    "cost": 750,
    "costTier": "Expensive",
+   "slots": 0,
    "quality": "standard",
+   "weaponClass": "Very Heavy Melee",
    "notes": "Very Heavy Melee. Pide BODY 9.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -3590,7 +3721,9 @@
    "concealable": false,
    "cost": 10000,
    "costTier": "Super Luxury",
+   "slots": 0,
    "quality": "excellent",
+   "weaponClass": "Very Heavy Melee",
    "notes": "Very Heavy Melee de Calidad Excelente. Con la llave biométrica, cedés tu Move Action para activar la vibración. Dura hasta que la sueltes o la apagues sin Acción. Activa, ataca a través de Thin Cover, ignora la armadura de menos de SP 15 y quita 1 SP más.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -3609,7 +3742,9 @@
    "concealable": true,
    "cost": 500,
    "costTier": "Expensive",
+   "slots": 0,
    "quality": "standard",
+   "weaponClass": "Medium Melee",
    "notes": "Medium Melee. Trae un cartucho para 4 dosis de Poison, Biotoxin o Neurotoxin. Al hacer daño podés inyectar una dosis sin gastar Acción; se aplica aparte del daño. Cambiar el cartucho cuesta una Acción de recarga.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -3628,7 +3763,9 @@
    "concealable": true,
    "cost": 500,
    "costTier": "Expensive",
+   "slots": 0,
    "quality": "excellent",
+   "weaponClass": "Medium Melee",
    "notes": "Medium Melee de Calidad Excelente. Se lanza hasta 30 m con la tabla Shortbow; el SP del blanco vale la mitad y puede ser uno de los dos ataques de ROF 2.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -3647,7 +3784,9 @@
    "concealable": false,
    "cost": 500,
    "costTier": "Expensive",
+   "slots": 0,
    "quality": "standard",
+   "weaponClass": "Very Heavy Melee",
    "notes": "Very Heavy Melee. Trae: Long Handle. Alcance cuerpo a cuerpo: 4 m. Pide BODY 11. Con BODY 13 hace 5d6, y el blanco tira Athletics DV15 o cae Prone.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -3666,7 +3805,9 @@
    "concealable": false,
    "cost": 500,
    "costTier": "Expensive",
+   "slots": 0,
    "quality": "poor",
+   "weaponClass": "Very Heavy Melee",
    "notes": "Very Heavy Melee de mala calidad. Con BODY 9, sus Critical Injuries hacen 5 más de Bonus Damage.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -3685,7 +3826,9 @@
    "concealable": true,
    "cost": 250,
    "costTier": "Premium",
+   "slots": 0,
    "quality": "standard",
+   "weaponClass": "Heavy Melee",
    "notes": "Heavy Melee. Lanzada, el SP del blanco vale la mitad y puede ser uno de los dos ataques de ROF 2.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
@@ -3710,7 +3853,8 @@
    "slots": 0,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "poor",
-   "notes": "Very Heavy Pistol exótica de mala calidad. Ironfake: copia trucha de Arasaka Tamayura. Sin ranuras libres. La munición Armor-Piercing para esta arma cuesta 10 €$ cada 10 y no sirve en otras. La puede usar aunque sea exótica.",
+   "weaponClass": "Very Heavy Pistol",
+   "notes": "Very Heavy Pistol exótica de mala calidad. Ironfake: copia trucha de Arasaka Tamayura. No se consigue pagando el doble sin Fixer. Sin ranuras libres. La munición Armor-Piercing para esta arma cuesta 10 €$ cada 10 y no sirve en otras. La puede usar aunque sea exótica.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
@@ -3734,7 +3878,8 @@
    "slots": 0,
    "dvTable": "DV 18 (0-6m) | DV 16 (7-12m) | DV 16 (13-25m) | DV 14 (26-50m) | DV 14 (51-100m) | DV 19 (101-200m) | DV 24 (201-400m) | DV 29 (401-800m)",
    "quality": "poor",
-   "notes": "Assault Rifle exótica de mala calidad. Ironfake: copia trucha de Arasaka Nowaki. Trae: Battle Barrel. Sin ranuras libres. Cada disparo gasta 3 balas. Quita 1 SP más a la armadura.",
+   "weaponClass": "Assault Rifle",
+   "notes": "Assault Rifle exótica de mala calidad. Ironfake: copia trucha de Arasaka Nowaki. No se consigue pagando el doble sin Fixer. Trae: Battle Barrel. Sin ranuras libres. Cada disparo gasta 3 balas. Quita 1 SP más a la armadura.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
@@ -3760,11 +3905,12 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 15 (13-25m) | DV 20 (26-50m) | DV 25 (51-100m) | DV 25 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "poor",
+   "weaponClass": "Heavy SMG",
    "preinstalledAttachments": [
     "att-smart-rebuild"
    ],
    "rebuild2077": "smart",
-   "notes": "Heavy SMG exótica de mala calidad. Ironfake: copia trucha de Kang Tao G-58 Dian. Trae: Autoloader, Smart Rebuild, SMG Cyclic Internals (SMG 4). Sin ranuras libres. Con 1 Acción se pliega o se despliega. Plegada se oculta, pero no dispara.",
+   "notes": "Heavy SMG exótica de mala calidad. Ironfake: copia trucha de Kang Tao G-58 Dian. No se consigue pagando el doble sin Fixer. Trae: Autoloader, Smart Rebuild, SMG Cyclic Internals (SMG 4). Sin ranuras libres. Con 1 Acción se pliega o se despliega. Plegada se oculta, pero no dispara.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
@@ -3788,7 +3934,8 @@
    "slots": 0,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "poor",
-   "notes": "Heavy Pistol exótica de mala calidad. Ironfake: copia trucha de Constitutional Arms Unity. Sin ranuras libres. Aimed Shot: hace 4d6.",
+   "weaponClass": "Heavy Pistol",
+   "notes": "Heavy Pistol exótica de mala calidad. Ironfake: copia trucha de Constitutional Arms Unity. No se consigue pagando el doble sin Fixer. Sin ranuras libres. Aimed Shot: hace 4d6.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
@@ -3812,11 +3959,12 @@
    "slots": 0,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 14 (13-25m) | DV 19 (26-50m) | DV 20 (51-100m) | DV 22 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "poor",
+   "weaponClass": "Heavy Pistol",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
    "rebuild2077": "power",
-   "notes": "Heavy Pistol exótica de mala calidad. Ironfake: copia trucha de Constitutional Arms Liberty. Trae: Pistol Long Barrel, Power Rebuild. Sin ranuras libres. Aimed Shot: hace 4d6.",
+   "notes": "Heavy Pistol exótica de mala calidad. Ironfake: copia trucha de Constitutional Arms Liberty. No se consigue pagando el doble sin Fixer. Trae: Pistol Long Barrel, Power Rebuild. Sin ranuras libres. Aimed Shot: hace 4d6.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
@@ -3841,7 +3989,8 @@
    "slots": 0,
    "dvTable": "DV 17 (0-6m) | DV 16 (7-12m) | DV 15 (13-25m) | DV 15 (26-50m) | DV 20 (51-100m) | DV 20 (101-200m) | DV 25 (201-400m) | DV 30 (401-800m)",
    "quality": "poor",
-   "notes": "Rocket Launcher exótica de mala calidad. Ironfake: copia trucha de Techtronika T40 Uragan. Trae: Long Scope. Sin ranuras libres. El cargador lleva hasta 5 tipos de munición a la vez y elegís cuál disparar. Recargar lleva 3 Acciones.",
+   "weaponClass": "Rocket Launcher",
+   "notes": "Rocket Launcher exótica de mala calidad. Ironfake: copia trucha de Techtronika T40 Uragan. No se consigue pagando el doble sin Fixer. Trae: Long Scope. Sin ranuras libres. El cargador lleva hasta 5 tipos de munición a la vez y elegís cuál disparar. Recargar lleva 3 Acciones.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
@@ -3865,11 +4014,12 @@
    "slots": 0,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 14 (13-25m) | DV 19 (26-50m) | DV 20 (51-100m) | DV 22 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "poor",
+   "weaponClass": "Medium Pistol",
    "preinstalledAttachments": [
     "att-tech-rebuild"
    ],
    "rebuild2077": "tech",
-   "notes": "Medium Pistol exótica de mala calidad. Ironfake: copia trucha de Militech Ticon. Trae: Pistol Long Barrel, Tech Rebuild. Sin ranuras libres. Cada disparo gasta 3 balas. Cargada, baja a ROF 1 y hace 4d6. +2 a Conceal/Reveal Object para ocultarla en la ropa.",
+   "notes": "Medium Pistol exótica de mala calidad. Ironfake: copia trucha de Militech Ticon. No se consigue pagando el doble sin Fixer. Trae: Pistol Long Barrel, Tech Rebuild. Sin ranuras libres. Cada disparo gasta 3 balas. Cargada, baja a ROF 1 y hace 4d6. +2 a Conceal/Reveal Object para ocultarla en la ropa.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
@@ -3895,11 +4045,12 @@
    "autofireMaxMult": 5,
    "dvTable": "DV 18 (0-6m) | DV 16 (7-12m) | DV 16 (13-25m) | DV 14 (26-50m) | DV 14 (51-100m) | DV 19 (101-200m) | DV 24 (201-400m) | DV 29 (401-800m)",
    "quality": "poor",
+   "weaponClass": "Machine Gun",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
    "rebuild2077": "power",
-   "notes": "Machine Gun exótica de mala calidad. Ironfake: copia trucha de Militech Mk. 31 HMG. Trae: Power Rebuild. Sin ranuras libres. Solo dispara en Autofire y Suppressive Fire, que gastan 20 balas. Pide BODY 12, salvo que esté montada. Con menos de BODY 14, MOVE -2 con el arma en mano. Recargar lleva 3 Acciones.",
+   "notes": "Machine Gun exótica de mala calidad. Ironfake: copia trucha de Militech Mk. 31 HMG. No se consigue pagando el doble sin Fixer. Trae: Power Rebuild. Sin ranuras libres. Solo dispara en Autofire y Suppressive Fire, que gastan 20 balas. Pide BODY 12, salvo que esté montada. Con menos de BODY 14, MOVE -2 con el arma en mano. Recargar lleva 3 Acciones.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
@@ -3924,11 +4075,12 @@
    "slots": 0,
    "dvTable": "DV 14 (0-6m) | DV 16 (7-12m) | DV 15 (13-25m) | DV 18 (26-50m) | DV 25 (51-100m) | DV 28 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "poor",
+   "weaponClass": "Shotgun",
    "preinstalledAttachments": [
     "att-tech-rebuild"
    ],
    "rebuild2077": "tech",
-   "notes": "Shotgun exótica de mala calidad. Ironfake: copia trucha de Rostović DB-2 Satara. Trae: Tech Rebuild. Sin ranuras libres. No acepta accesorios de capacidad. Cada cañón puede llevar una munición distinta y elegís cuál disparar.",
+   "notes": "Shotgun exótica de mala calidad. Ironfake: copia trucha de Rostović DB-2 Satara. No se consigue pagando el doble sin Fixer. Trae: Tech Rebuild. Sin ranuras libres. No acepta accesorios de capacidad. Cada cañón puede llevar una munición distinta y elegís cuál disparar.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
@@ -3953,12 +4105,13 @@
    "slots": 2,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Shotgun",
    "preinstalledAttachments": [
     "att-extended-mag",
     "att-power-rebuild"
    ],
    "rebuild2077": "power",
-   "notes": "Shotgun. Darkhound: versión de BARGHEST de Constitutional Arms M2038 Tactician. Su munición cuesta el doble. Trae: Extended Magazine, Power Rebuild, Shotgun Rechamber, Sling, Tactical Light. 2 ranuras libres. Quita 1 SP más cuando baja la armadura.",
+   "notes": "Shotgun. Darkhound: versión de BARGHEST de Constitutional Arms M2038 Tactician. Su munición cuesta el doble y solo sirve en ella. Trae: Extended Magazine, Power Rebuild, Shotgun Rechamber, Sling, Tactical Light. 2 ranuras libres. Quita 1 SP más cuando baja la armadura.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
@@ -3983,11 +4136,12 @@
    "slots": 2,
    "dvTable": "DV 12 (0-6m) | DV 14 (7-12m) | DV 23 (13-25m) | DV 27 (26-50m) | DV 32 (51-100m) | N/A (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Shotgun",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
    "rebuild2077": "power",
-   "notes": "Shotgun. Darkhound: versión de BARGHEST de Militech Crusher (Circa 207x). Su munición cuesta el doble. Trae: Power Rebuild, Shotgun Choke, Shotgun Rechamber, Sling, Tactical Light. 2 ranuras libres. Quita 1 SP más cuando baja la armadura.",
+   "notes": "Shotgun. Darkhound: versión de BARGHEST de Militech Crusher (Circa 207x). Su munición cuesta el doble y solo sirve en ella. Trae: Power Rebuild, Shotgun Choke, Shotgun Rechamber, Sling, Tactical Light. 2 ranuras libres. Quita 1 SP más cuando baja la armadura.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
@@ -4013,11 +4167,12 @@
    "autofireMaxMult": 3,
    "dvTable": "DV 13 (0-6m) | DV 15 (7-12m) | DV 20 (13-25m) | DV 25 (26-50m) | DV 30 (51-100m) | DV 35 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Heavy Pistol",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
    "rebuild2077": "power",
-   "notes": "Heavy Pistol. Darkhound: versión de BARGHEST de Militech M-10AF Lexington. Su munición cuesta el doble. Trae: Auto-Compensator, Pistol Autosear, Power Rebuild. 2 ranuras libres. Quita 1 SP más cuando baja la armadura.",
+   "notes": "Heavy Pistol. Darkhound: versión de BARGHEST de Militech M-10AF Lexington. Su munición cuesta el doble y solo sirve en ella. Trae: Auto-Compensator, Pistol Autosear, Power Rebuild. 2 ranuras libres. Quita 1 SP más cuando baja la armadura.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
@@ -4043,11 +4198,12 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 13 (0-6m) | DV 13 (7-12m) | DV 14 (13-25m) | DV 21 (26-50m) | DV 27 (51-100m) | DV 30 (101-200m) | N/A (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "SMG",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
    "rebuild2077": "power",
-   "notes": "SMG. Darkhound: versión de BARGHEST de Militech M221 Saratoga (Military). Su munición cuesta el doble. Trae: Foregrip, Folding Structure, Heavy Barrel, Power Rebuild, Sling, SMG Cyclic Internals, SMG Short Barrel. 1 ranura libre. A dos manos cuenta como de Calidad Excelente (Foregrip). La munición Armor-Piercing para esta arma cuesta 60 €$ cada 10. Quita 1 SP más cuando baja la armadura.",
+   "notes": "SMG. Darkhound: versión de BARGHEST de Militech M221 Saratoga (Military). Su munición cuesta el doble y solo sirve en ella. Trae: Foregrip, Folding Structure, Heavy Barrel, Power Rebuild, Sling, SMG Cyclic Internals, SMG Short Barrel. 1 ranura libre. A dos manos cuenta como de Calidad Excelente (Foregrip). La munición Armor-Piercing para esta arma cuesta 60 €$ cada 10. Quita 1 SP más cuando baja la armadura.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
@@ -4071,11 +4227,12 @@
    "slots": 1,
    "dvTable": "DV 15 (0-6m) | DV 13 (7-12m) | DV 14 (13-25m) | DV 19 (26-50m) | DV 20 (51-100m) | DV 22 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "standard",
+   "weaponClass": "Heavy Pistol",
    "preinstalledAttachments": [
     "att-tech-rebuild"
    ],
    "rebuild2077": "tech",
-   "notes": "Heavy Pistol. Darkhound: versión de BARGHEST de Militech M-76E Omaha. Su munición cuesta el doble. Trae: Pistol Long Barrel, Tech Rebuild, Zenith. 1 ranura libre. Una vez cargado, el Tech Rebuild dura hasta el final del turno en que dispares. Cargada, mantiene ROF 2 y gasta 3 balas por ataque. Quita 1 SP más cuando baja la armadura, o 2 SP más cargada.",
+   "notes": "Heavy Pistol. Darkhound: versión de BARGHEST de Militech M-76E Omaha. Su munición cuesta el doble y solo sirve en ella. Trae: Pistol Long Barrel, Tech Rebuild, Zenith. 1 ranura libre. Una vez cargado, el Tech Rebuild dura hasta el final del turno en que dispares. Cargada, mantiene ROF 2 y gasta 3 balas por ataque. Quita 1 SP más cuando baja la armadura, o 2 SP más cargada.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
@@ -4101,11 +4258,12 @@
    "autofireMaxMult": 4,
    "dvTable": "DV 17 (0-6m) | DV 16 (7-12m) | DV 15 (13-25m) | DV 13 (26-50m) | DV 15 (51-100m) | DV 20 (101-200m) | DV 25 (201-400m) | DV 30 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Assault Rifle",
    "preinstalledAttachments": [
     "att-power-rebuild"
    ],
    "rebuild2077": "power",
-   "notes": "Assault Rifle de Calidad Excelente. Darkhound: versión de BARGHEST de Militech M251s Ajax. Su munición cuesta el doble. Trae: Burst Mod Internals (Selective), Power Rebuild. 2 ranuras libres. Puede usar Burst Fire: gasta 2 balas más y la munición también funciona como Armor-Piercing. Quita 1 SP más cuando baja la armadura.",
+   "notes": "Assault Rifle de Calidad Excelente. Darkhound: versión de BARGHEST de Militech M251s Ajax. Su munición cuesta el doble y solo sirve en ella. Trae: Burst Mod Internals (Selective), Power Rebuild. 2 ranuras libres. Puede usar Burst Fire: gasta 2 balas más y la munición también funciona como Armor-Piercing. Quita 1 SP más cuando baja la armadura.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
@@ -4131,7 +4289,8 @@
    "autofireMaxMult": 3,
    "dvTable": "DV 16 (0-6m) | DV 15 (7-12m) | DV 13 (13-25m) | DV 15 (26-50m) | DV 20 (51-100m) | DV 25 (101-200m) | DV 30 (201-400m) | N/A (401-800m)",
    "quality": "standard",
-   "notes": "Assault Rifle. Darkhound: versión de BARGHEST de Nokota D5 Copperhead. Su munición cuesta el doble. Trae: Carbine Barrel, Constant Recoil System, Foregrip. 3 ranuras libres. A dos manos cuenta como de Calidad Excelente (Foregrip). Quita 1 SP más cuando baja la armadura.",
+   "weaponClass": "Assault Rifle",
+   "notes": "Assault Rifle. Darkhound: versión de BARGHEST de Nokota D5 Copperhead. Su munición cuesta el doble y solo sirve en ella. Trae: Carbine Barrel, Constant Recoil System, Foregrip. 3 ranuras libres. A dos manos cuenta como de Calidad Excelente (Foregrip). Quita 1 SP más cuando baja la armadura.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
@@ -4155,12 +4314,13 @@
    "slots": 1,
    "dvTable": "DV 30 (0-6m) | DV 25 (7-12m) | DV 25 (13-25m) | DV 20 (26-50m) | DV 15 (51-100m) | DV 16 (101-200m) | DV 17 (201-400m) | DV 20 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Sniper Rifle",
    "preinstalledAttachments": [
     "att-ir-nv-scope",
     "att-tech-rebuild"
    ],
    "rebuild2077": "tech",
-   "notes": "Sniper Rifle de Calidad Excelente. Darkhound: versión de BARGHEST de Tsunami Arms Nekomata. Su munición cuesta el doble. Trae: Infrared Nightvision Scope, Sniper Rifle Rechamber, Tech Rebuild. 1 ranura libre. Su Tech Rebuild deja ver siluetas a través de una capa de Thin o Thick Cover. Cargada, dispara a través de una capa de Thin o Thick Cover. Quita 1 SP más cuando baja la armadura, o 2 SP más cargada.",
+   "notes": "Sniper Rifle de Calidad Excelente. Darkhound: versión de BARGHEST de Tsunami Arms Nekomata. Su munición cuesta el doble y solo sirve en ella. Trae: Infrared Nightvision Scope, Sniper Rifle Rechamber, Tech Rebuild. 1 ranura libre. Su Tech Rebuild deja ver siluetas a través de una capa de Thin o Thick Cover. Cargada, dispara a través de una capa de Thin o Thick Cover. Quita 1 SP más cuando baja la armadura, o 2 SP más cargada.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
@@ -4184,12 +4344,13 @@
    "slots": 2,
    "dvTable": "DV 18 (0-6m) | DV 16 (7-12m) | DV 16 (13-25m) | DV 14 (26-50m) | DV 14 (51-100m) | DV 19 (101-200m) | DV 24 (201-400m) | DV 29 (401-800m)",
    "quality": "excellent",
+   "weaponClass": "Assault Rifle",
    "preinstalledAttachments": [
     "att-power-rebuild",
     "att-sniping-scope"
    ],
    "rebuild2077": "power",
-   "notes": "Assault Rifle de Calidad Excelente. Darkhound: versión de BARGHEST de Tsunami Arms Kyubi. Su munición cuesta el doble. Trae: Battle Barrel, Foregrip, Power Rebuild, Sniping Scope. 2 ranuras libres. A dos manos da +1 a los Aimed Shots (Foregrip). Quita 1 SP más cuando baja la armadura.",
+   "notes": "Assault Rifle de Calidad Excelente. Darkhound: versión de BARGHEST de Tsunami Arms Kyubi. Su munición cuesta el doble y solo sirve en ella. Trae: Battle Barrel, Foregrip, Power Rebuild, Sniping Scope. 2 ranuras libres. A dos manos da +1 a los Aimed Shots (Foregrip). Quita 1 SP más cuando baja la armadura.",
    "sourceBook": "homebrew_corgo77",
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",

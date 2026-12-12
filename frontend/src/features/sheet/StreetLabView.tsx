@@ -26,6 +26,8 @@ import type {
 } from '../../types/cyberpunk';
 import { SKILL_METADATA } from '../../types/cyberpunk';
 import coreData from '../../data/core-rules.cprpack.json';
+import { HomebrewBadge } from '../../components/HomebrewBadge';
+import { isHomebrewId } from '../../data/homebrew/homebrewIds';
 import { STAT_TOOLTIPS } from '../../data/characterCreationData';
 import { statInsights } from '../../engine/statInsights';
 import { weaponAttackLines } from '../../engine/weaponAttackLines';
@@ -1926,6 +1928,7 @@ export const StreetLabView: React.FC<{ part?: 'header' | SheetPanel }> = ({ part
                                   {itemName(nicknameKey.weapon(w.instanceId), w.name)}
                                 </span>
                                 <ItemNameButton nickKey={nicknameKey.weapon(w.instanceId)} original={w.name} />
+                                {isHomebrewId(w.id) && <HomebrewBadge />}
                                 <span className="text-[10px] font-mono-code bg-[#1f2434] text-[#38bdf8] px-1 rounded">
                                   {w.damage}
                                 </span>
@@ -2623,6 +2626,7 @@ export const StreetLabView: React.FC<{ part?: 'header' | SheetPanel }> = ({ part
                               {itemName(nicknameKey.inventory(item.id), item.name)}
                             </span>
                             <ItemNameButton nickKey={nicknameKey.inventory(item.id)} original={item.name} />
+                            {isHomebrewId(item.catalogId) && <HomebrewBadge />}
                             <span className="text-[9px] font-mono-code bg-[#212638] text-[#38bdf8] px-1 rounded uppercase">
                               {item.category}
                             </span>

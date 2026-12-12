@@ -2135,6 +2135,11 @@ export const useCharacterStore = create<CharacterStoreState>()(
         const char = get().getActiveCharacter();
         const cost = Number(item.cost || 0);
 
+        // v5.52.0 (plan 37): lo homebrew sin precio y lo Iconic no se compran; entran con Loot. [Claude Code · 2026-12-12]
+        if (spendMoney && (item.notForSale || item.iconic)) {
+          return { success: false, message: `${item.name} no se vende: se obtiene con Loot o lo da el GM.` };
+        }
+
         if (category === 'cyberware' && autoEquip !== false) {
           const installCheck = canInstallAnother(char.installedCyberwareIds, item.id, char.stats);
           if (!installCheck.ok) {

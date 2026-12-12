@@ -312,6 +312,12 @@ export interface WeaponItem {
   slots?: number;
   /** v5.29.0: attachments de fábrica (ids de WEAPON_ATTACHMENTS_CATALOG). Dan su efecto y no ocupan las `slots`. */
   preinstalledAttachments?: string[];
+  /** v5.52.0 (plan 37): clase escrita en el PDF (solo homebrew; lo oficial la deduce). [Claude Code · 2026-12-12] */
+  weaponClass?: string;
+  /** v5.52.0: contenido no oficial (Corgo's 77). Va siempre con su sello. */
+  homebrew?: boolean;
+  /** v5.52.0: sin precio de venta; entra con Loot o lo da el GM. */
+  notForSale?: boolean;
 }
 
 export interface ArmorItem {

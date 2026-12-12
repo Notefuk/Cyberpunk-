@@ -43,8 +43,8 @@ KNOWN_ATTACHMENTS = {
 }
 QUALITY = {'excellent': ' de Calidad Excelente', 'poor': ' de mala calidad', 'standard': ''}
 VARIANT = {
-    'ironfake': 'Ironfake: copia trucha de {}.',
-    'darkhound': 'Darkhound: versión de BARGHEST de {}. Su munición cuesta el doble.',
+    'ironfake': 'Ironfake: copia trucha de {}. No se consigue pagando el doble sin Fixer.',
+    'darkhound': 'Darkhound: versión de BARGHEST de {}. Su munición cuesta el doble y solo sirve en ella.',
 }
 
 
@@ -76,7 +76,8 @@ def weapon(w, tables):
     if w['type'] == 'Ranged':
         dvs = tables.get(w['rangeTable']) or fail(f"{w['id']}: tabla de rango {w['rangeTable']}")
         out['dvTable'] = ' | '.join(f'DV {d} ({b})' if d else f'N/A ({b})' for b, d in zip(BRACKETS, dvs))
-    out['quality'] = w['quality']
+    out.setdefault('slots', 0)
+    out['quality'], out['weaponClass'] = w['quality'], w['weaponClass']
     flat = []
     for f in w['factory']:
         flat.append(re.sub(r' \(.*\)', '', f))

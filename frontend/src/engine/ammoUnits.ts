@@ -13,7 +13,8 @@ const UNITS: Record<string, number> = {
   'ir5-airburst-ammunition': 1 // Interface RED Vol. 5 p.126
 };
 
-export function ammoUnitsPerPurchase(item: { id?: string; name?: string }): number {
+export function ammoUnitsPerPurchase(item: { id?: string; name?: string; units?: number }): number {
+  if (item.units) return item.units; // homebrew: lo trae el ítem (v5.52.0, plan 37) [Claude Code · 2026-12-12]
   const fixed = item.id ? UNITS[item.id] : undefined;
   if (fixed) return fixed;
   return /grenade/i.test(item.name ?? '') ? 1 : 10;

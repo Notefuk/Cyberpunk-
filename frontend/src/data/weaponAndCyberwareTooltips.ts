@@ -131,6 +131,12 @@ export function getWeaponClassAndRebuildInfo(weapon: any): WeaponClassAndRebuild
       'Arma de Proyectiles Silenciosa (Archery, 2 manos). Dispara flechas o virotes reutilizables si no se rompen. Silenciosa e indetectable por sensores acústicos.';
   }
 
+  // v5.52.0 (plan 37): las armas homebrew traen su clase; los números que valen son los de su ficha. [Claude Code · 2026-12-12]
+  if (weapon.homebrew && weapon.weaponClass) {
+    weaponClass = weapon.weaponClass;
+    weaponClassTooltip = `${weapon.weaponClass} homebrew (Corgo's 77). Valen el daño, el ROF, las manos y la tabla de rango de su ficha, que pueden ser distintos a los oficiales.`;
+  }
+
   // Determinar Rebuild 2077 si aplica
   const rebuildOverride = weapon.rebuild2077;
   let rebuildType: 'power' | 'tech' | 'smart' | 'exotic' | null = null;
