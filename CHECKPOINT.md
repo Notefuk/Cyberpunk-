@@ -63,6 +63,10 @@
 3. Plan 34 (Night Market Index), sin empezar.
 4. Sin plan: libros que quedan en `docs/BIBLIOTECA.md` y discrepancias de combate de `PROJECT_STATUS_AND_ROADMAP.md`.
 
+- [Claude Code · 2026-12-12] Pedidos de Giuliano para después de publicar el plan 36. Sin plan todavía; falta que confirme el alcance:
+  - **Corgo's 77 (homebrew), separado de lo canon.** Los 33 drones y robots ya están en el bestiario (plan 35). Falta lo demás del PDF: accesorios y mods (pp.8-22), armas (pp.23-54), armaduras y escudos (pp.55-59), equipo y drogas (pp.60-65), ciberware (pp.66-81), FBC (pp.82-83), netrunning (pp.84-85), vehículos (pp.86-120) e Iconics (pp.121-152). El plan 35 lo dejó afuera a propósito: confirmar que esto lo reemplaza.
+  - **Tracker de enemigos para el GM.** Ya existe la columna "Encuentro" de Modo GM (`features/gmmode/GmActorsPanels.tsx`, `store/encounterStore.ts`), pero la lista muestra solo HP e iniciativa: SP, balas, heridas y ataques están adentro de cada fila. Idea: un tablero con todos los enemigos a la vez sobre el mismo store, sin duplicar datos.
+
 ## Notas y bloqueos
 - **Seguridad:** `origin` sin token. Push con Git Credential Manager; `gh` con su propio login en `.tools/gh-config`. No volver a pegar tokens en la URL.
 - El hook `Stop` solo corre en sesiones abiertas en la carpeta del repo.
