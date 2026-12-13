@@ -26,6 +26,23 @@ import {
 
 export const LOCAL_CHANGELOG_EXTENSIONS: VersionChangelogEntry[] = [
   {
+    version: 'v5.53.0',
+    date: '2026-12-12',
+    author: 'Claude Code',
+    phase: 'Codex',
+    category: 'Tienda',
+    title: 'Ciberware, armaduras y drogas de Corgo\'s 77',
+    summary: 'La tienda Homebrew suma 206 ítems no oficiales: implantes, armaduras, equipo y drogas. En Cyber hay 7 Full Body Conversions homebrew, en su propio grupo.',
+    highlights: [
+      '137 implantes que se instalan como los oficiales, con aviso de qué pieza piden.',
+      '13 armaduras y cascos, 38 de equipo y 15 drogas. Sus bonos especiales se aplican a mano.',
+      'Sacar un implante que no costó Humanity ya no devuelve 7 puntos de más.',
+      'Una armadura ya no figura como puesta por tener un nombre parecido a otra.'
+    ],
+    filesTouched: ['data/homebrew-src/corgo77/armor.json', 'data/homebrew-src/corgo77/gear.json', 'data/homebrew-src/corgo77/drugs.json', 'data/homebrew-src/corgo77/cyberware.json', 'data/homebrew-src/corgo77/programs.json', 'scripts/gen_homebrew.py', 'frontend/src/data/homebrew/corgo77Index.ts', 'frontend/src/data/homebrew/corgo77Fbc.ts', 'frontend/src/data/homebrew/types.ts', 'frontend/src/engine/cyberwareNeeds.ts', 'frontend/src/engine/fbcTherapy.ts', 'frontend/src/engine/durabilityItems.ts', 'frontend/src/store/persistence.ts', 'frontend/src/store/useCharacterStore.ts', 'frontend/src/features/cyberware/CyberwareRipperdocView.tsx', 'frontend/src/features/cyberware/GoingMetalBanner.tsx', 'frontend/src/features/cyberware/ripperdocZones.tsx', 'frontend/src/features/compendium/CompendiumView.tsx', 'frontend/src/engine/__tests__/homebrewGearAndCyber.test.ts'],
+    metricsBadge: 'v5.53.0 • Homebrew'
+  },
+  {
     version: 'v5.52.0',
     date: '2026-12-12',
     author: 'Claude Code',
@@ -2315,6 +2332,7 @@ export function SystemChangelogAndDocsView() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPhaseFilter, setSelectedPhaseFilter] = useState<string>('Todas');
   const [expandedVersions, setExpandedVersions] = useState<Record<string, boolean>>({
+    'v5.53.0': true,
     'v5.52.0': true,
     'v5.51.1': true,
     'v5.51.0': true,

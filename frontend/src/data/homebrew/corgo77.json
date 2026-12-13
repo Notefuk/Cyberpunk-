@@ -5014,7 +5014,7 @@
   {
    "id": "c77-cw-painducer",
    "name": "Painducer",
-   "type": "Borgware",
+   "type": "Neuralware",
    "install": "N/A",
    "humanityLoss": "0 (N/A)",
    "cost": 2000,
@@ -5076,7 +5076,7 @@
   {
    "id": "c77-cw-firewall-port",
    "name": "Firewall Port",
-   "type": "Borgware",
+   "type": "Neuralware",
    "install": "N/A",
    "humanityLoss": "0 (N/A)",
    "cost": 1000,
@@ -5231,7 +5231,7 @@
   {
    "id": "c77-cw-militech-baldur-os",
    "name": "Militech 'Baldur' OS",
-   "type": "Borgware",
+   "type": "Neuralware",
    "install": "N/A",
    "humanityLoss": "0 (N/A)",
    "cost": 5000,
@@ -5391,7 +5391,7 @@
   {
    "id": "c77-cw-militech-falcon-os",
    "name": "Militech 'Falcon' OS",
-   "type": "Borgware",
+   "type": "Neuralware",
    "install": "N/A",
    "humanityLoss": "0 (N/A)",
    "cost": 5000,
@@ -5651,7 +5651,7 @@
   {
    "id": "c77-cw-endo-lace-bracing",
    "name": "Endo-Lace Bracing",
-   "type": "Borgware",
+   "type": "Internal",
    "install": "N/A",
    "humanityLoss": "0 (N/A)",
    "cost": 1500,

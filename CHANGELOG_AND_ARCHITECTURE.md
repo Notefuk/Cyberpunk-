@@ -119,6 +119,19 @@ cpr-omni-deck/
 
 ## 📜 Master Version Changelog
 
+### [v5.53.0] - 2026-12-12 (Corgo's 77: armaduras, equipo, drogas, ciberware y Full Body Conversions) [Claude Code · 2026-12-12]
+* **Category**: contenido nuevo, homebrew no oficial (plan 37, paso 2 de 4). No cambia las fichas guardadas ni las reglas de Firestore.
+* **What Changed**:
+  * La tienda Homebrew suma 206 ítems de las pp.55-85: 13 armaduras, 137 implantes, 38 de equipo, 15 drogas, 1 programa y las 2 armas del exosuit Specter. En total son 515.
+  * El ciberware homebrew se instala como el oficial: descuenta €$ y Humanity, sale en la Ficha, en Cyber y en Combate con su sello, y cuenta para el máximo de Humanity con terapia. Cada implante avisa qué pieza pide y si el personaje la tiene; una pieza base homebrew también sirve para las opciones oficiales.
+  * Nuevas tiradas de Humanity Loss: 3d6, 6d6, 4d6/2 y 2d6/2 + 2d6.
+  * Panel de Full Body Conversion: botones Going Metal (13) y Homebrew (7). La lista de implantes de cada cuerpo ahora se abre completa.
+  * Armaduras: un casco solo ofrece Cabeza. Corregido en toda la Tienda: una armadura figuraba como puesta si su nombre estaba adentro del de otra (Flak y Heavy Flak).
+  * Corregido en Cyber: sacar un implante que no costó Humanity devolvía 7 puntos.
+  * Interpretado: los bonos de implantes, drogas y cascos van escritos y se aplican a mano. Los accesorios de armadura y escudo van en Equipo, porque no se equipan solos. Para Bellum tiene dos precios, así que son dos ítems. El PDF no le pone precio a Bounce-Back ni al Militech Specter, y otros tres se fabrican: entran con Loot. La tabla de botín de netrunning (p.85) va con las reglas, en la v5.54.0.
+  * Interpretado en los FBC: BODY, SP y mínimos salen de sus piezas, como en Going Metal. Como los 13 oficiales, convertirse descuenta Humanity pero no €$.
+* **Files Modified**: `data/homebrew-src/corgo77/armor.json`, `data/homebrew-src/corgo77/gear.json`, `data/homebrew-src/corgo77/drugs.json`, `data/homebrew-src/corgo77/cyberware.json`, `data/homebrew-src/corgo77/programs.json`, `scripts/gen_homebrew.py`, `frontend/src/data/homebrew/corgo77Index.ts`, `frontend/src/data/homebrew/corgo77Fbc.ts`, `frontend/src/data/homebrew/types.ts`, `frontend/src/engine/cyberwareNeeds.ts`, `frontend/src/engine/fbcTherapy.ts`, `frontend/src/engine/durabilityItems.ts`, `frontend/src/store/persistence.ts`, `frontend/src/store/useCharacterStore.ts`, `frontend/src/features/cyberware/CyberwareRipperdocView.tsx`, `frontend/src/features/cyberware/GoingMetalBanner.tsx`, `frontend/src/features/cyberware/ripperdocZones.tsx`, `frontend/src/features/compendium/CompendiumView.tsx`, `frontend/src/engine/__tests__/homebrewGearAndCyber.test.ts`.
+
 ### [v5.52.0] - 2026-12-12 (Tienda homebrew: armas, accesorios, mods y munición de Corgo's 77) [Claude Code · 2026-12-12]
 * **Category**: contenido nuevo, homebrew no oficial (plan 37, paso 1 de 4). No cambia las fichas guardadas ni las reglas de Firestore.
 * **What Changed**:

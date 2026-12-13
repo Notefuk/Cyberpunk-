@@ -997,7 +997,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
         <div className="space-y-2.5 font-mono-code text-xs">
           <div className="bg-[#ec4899]/10 border border-[#ec4899]/30 rounded-xs p-2 text-[10px] space-y-1.5">
             <div className="flex items-center justify-between text-[#ec4899] font-bold">
-              <span>💊 EFECTOS CANÓNICOS & ADICCIÓN</span>
+              <span>{item.homebrew ? '💊 EFECTOS Y ADICCIÓN' : '💊 EFECTOS CANÓNICOS & ADICCIÓN'}</span>
               <span className="bg-[#ec4899]/20 px-1.5 py-0.2 rounded-xs border border-[#ec4899]/40">
                 Duración: {item.duration}
               </span>

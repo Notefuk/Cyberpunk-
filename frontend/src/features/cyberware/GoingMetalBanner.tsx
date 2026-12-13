@@ -58,6 +58,8 @@ export function GoingMetalBanner({
   const [fbcFilterText, setFbcFilterText] = useState('');
   // v5.53.0 (plan 37): los cuerpos de Corgo van en su propio grupo, nunca mezclados con los de Going Metal. [Claude Code · 2026-12-12]
   const [homebrewBodies, setHomebrewBodies] = useState(false);
+  /** Cuerpo con la lista de implantes abierta. */
+  const [openPieces, setOpenPieces] = useState<string | null>(null);
   const bodies = homebrewBodies ? CORGO77_FBC_BODIES : FBC_13_BODIES;
 
   return (
@@ -127,7 +129,7 @@ export function GoingMetalBanner({
         }`}
       >
         <Binary className="w-3.5 h-3.5" />
-        <span>13 CHASIS FBC ({FBC_13_BODIES.length})</span>
+        <span>CHASIS FBC ({FBC_13_BODIES.length})</span>
       </button>
       <button
         onClick={() => setGoingMetalTab('cyberware')}
@@ -276,7 +278,7 @@ export function GoingMetalBanner({
                       Implantes De Serie:
                     </span>
                     <div className="flex flex-wrap gap-1">
-                      {chassis.builtInCyberware.slice(0, 3).map((item, i) => (
+                      {(openPieces === chassis.id ? chassis.builtInCyberware : chassis.builtInCyberware.slice(0, 3)).map((item, i) => (
                         <span
                           key={i}
                           className="text-[9px] font-mono-code bg-[#171a28] text-[#cbd5e1] px-1.5 py-0.5 rounded border border-[#23283c]"
@@ -285,9 +287,14 @@ export function GoingMetalBanner({
                         </span>
                       ))}
                       {chassis.builtInCyberware.length > 3 && (
-                        <span className="text-[9px] font-mono-code text-[#94a3b8]" title={chassis.builtInCyberware.slice(3).join(', ')}>
-                          +{chassis.builtInCyberware.length - 3} más
-                        </span>
+                        <button
+                          type="button"
+                          aria-expanded={openPieces === chassis.id}
+                          onClick={() => setOpenPieces(openPieces === chassis.id ? null : chassis.id)}
+                          className="min-h-8 px-1.5 text-[11px] font-mono-code text-[#94a3b8] underline cursor-pointer"
+                        >
+                          {openPieces === chassis.id ? 'Ver menos' : `+${chassis.builtInCyberware.length - 3} más`}
+                        </button>
                       )}
                     </div>
                   </div>
