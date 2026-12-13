@@ -26,6 +26,24 @@ import {
 
 export const LOCAL_CHANGELOG_EXTENSIONS: VersionChangelogEntry[] = [
   {
+    version: 'v5.56.0',
+    date: '2026-12-12',
+    author: 'Claude Code',
+    phase: 'Codex',
+    category: 'Tienda',
+    title: 'Imágenes de Corgo\'s 77',
+    summary: 'Todo lo de Corgo\'s 77 tiene imagen: armas, vehículos, drones, robots, implantes, equipo, accesorios y drogas.',
+    highlights: [
+      '482 dibujos salen del propio PDF, con el nombre del artista cuando figura.',
+      'Al abrir un ítem o un enemigo, la imagen se ve en grande.',
+      'Si el PDF no lo dibuja, lleva una parecida y lo avisa.',
+      'Se suman dos Iconics que faltaban: Foxhound y Pit Bull.',
+      'El bestiario se lee mejor en el celular.'
+    ],
+    filesTouched: ['CHECKPOINT.md', 'data/homebrew-src/corgo77/weapons.json', 'docs/ideas/imagenes-locales.md', 'frontend/plugins/localCyberwareIcons.ts', 'frontend/src/components/HomebrewBadge.tsx', 'frontend/src/components/HomebrewPicture.tsx', 'frontend/src/components/LocalImage.tsx', 'frontend/src/components/homebrewArt.ts', 'frontend/src/components/localArt.ts', 'frontend/src/data/homebrew/corgo77.json', 'frontend/src/data/homebrew/corgo77Art.ts', 'frontend/src/data/homebrew/corgo77Groups.ts', 'frontend/src/engine/__tests__/homebrewArt.test.ts', 'frontend/src/engine/__tests__/homebrewIconics.test.ts', 'frontend/src/features/combat/WeaponImage.tsx', 'frontend/src/features/compendium/CompendiumView.tsx', 'frontend/src/features/compendium/GearImage.tsx', 'frontend/src/features/compendium/VehicleCatalogList.tsx', 'frontend/src/features/cyberware/CyberwareIcon.tsx', 'frontend/src/features/cyberware/GoingMetalBanner.tsx', 'frontend/src/features/gm/EnemiesCompendiumPanel.tsx', 'frontend/src/features/gmmode/GmActorsPanels.tsx', 'frontend/src/features/netroles/NetAndRolesDeckView.tsx'],
+    metricsBadge: 'v5.56.0 • Homebrew'
+  },
+  {
     version: 'v5.55.0',
     date: '2026-12-12',
     author: 'Claude Code',
@@ -2367,6 +2385,7 @@ export function SystemChangelogAndDocsView() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPhaseFilter, setSelectedPhaseFilter] = useState<string>('Todas');
   const [expandedVersions, setExpandedVersions] = useState<Record<string, boolean>>({
+    'v5.56.0': true,
     'v5.55.0': true,
     'v5.54.0': true,
     'v5.53.0': true,

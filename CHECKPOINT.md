@@ -9,9 +9,9 @@
 
 **Mudanza a D** [Claude Code · 2026-12-03]: la carpeta de PDFs pasó de `C:\Users\TeseoHeracles\Documents\` a `D:\Documentos\CP RED TEST ANTIGRAVITY\`. Están los 79 PDFs de `docs/BIBLIOTECA.md`. El repo sigue en `C:\Users\TeseoHeracles\cpr-omni-deck`. Rutas corregidas en scripts, skills y docs (en `main`, PR #106, 9aa7922); los planes aprobados no se tocan y conservan la ruta vieja.
 
-**Última actualización**: [Claude Code · 2026-12-12] v5.49.3 a v5.55.0 publicadas (planes 36 y 37).
+**Última actualización**: [Claude Code · 2026-12-12] v5.56.0 cerrada (imágenes de Corgo's 77), sin pushear: falta OK de Giuliano.
 
-**Versión de la app**: v5.55.0 en `main` (52faef4, PR #112), en la beta (gh-pages 7869ddf) y en Firebase prod.
+**Versión de la app**: v5.55.0 en `main` (52faef4, PR #112), en la beta (gh-pages 7869ddf) y en Firebase prod. v5.56.0 en `claude/imagenes-corgo`.
 
 **Plan activo**: ninguno. Sigue el tracker de enemigos para el GM, con su propio plan. El plan 34 (Night Market Index) está reservado y sin empezar.
 
@@ -29,7 +29,7 @@
   - Qué hacer más adelante con el arte de 2077 y de los libros en la web pública ("después vemos el tema").
 
 ## En curso (a cargo)
-- [Claude Code · 2026-12-12] Nada abierto.
+- [Claude Code · 2026-12-12] v5.56.0 en `claude/imagenes-corgo`, pusheada: no — falta OK. Terminada y probada; falta publicar. Las imágenes están en D, carpeta `corgo77-images` (482 `.webp`, uno por id; en `fuente/`, los scripts y el mapa que las generan). El mapa de las que comparten o usan una parecida: `frontend/src/data/homebrew/corgo77Art.ts`. El build copia toda la carpeta (5,6 MB); si falta, lo homebrew sale sin sus dibujos y el build avisa.
 
 ## Último trabajo terminado
 - [Claude Code · 2026-12-12] v5.49.3 a v5.55.0: Tienda nueva (plan 36) y tienda homebrew con todo Corgo's 77 (plan 37). PR #112, beta y prod. Los JSON de `data/homebrew-src/corgo77/` se editan a mano; `python -X utf8 scripts/gen_homebrew.py` los valida y genera `frontend/src/data/homebrew/`. A mano: `corgo77Fbc.ts` y `corgo77Rules.ts`. `engine/homebrewCatalog.ts` arma dos catálogos: lo que se vende y las Iconics. Desvíos del 37: son 7 FBC y no 4; el garaje tiene un botón de Loot para lo que no tiene precio, porque "Dar ítem" no da vehículos. Sin probar: "Dar ítem" dentro de una mesa online. "Dar ítem" sigue ofreciendo las 8 piezas de Folio que salieron de las tiendas.
