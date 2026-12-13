@@ -1,6 +1,6 @@
 # CPR OMNI-DECK // Project Status & Master Development Roadmap
 
-> **ESTADO DEL PROYECTO**: Versión Activa **`v5.53.0`** (Tienda homebrew (plan 37), paso 2 de 4: hasta ciberware y FBC; en la rama `claude/plan37-homebrew`, sin publicar) [Claude Code · 2026-12-12]
+> **ESTADO DEL PROYECTO**: Versión Activa **`v5.54.0`** (Tienda homebrew (plan 37), paso 3 de 4: hasta vehículos y reglas; en la rama `claude/plan37-homebrew`, sin publicar) [Claude Code · 2026-12-12]
 > **FECHA DE CORTE**: [Claude Code · 2026-12-04]  
 > **PLAN ACTIVO**: ninguno [Claude Code · 2026-12-04]. Estado de todos los planes en `docs/plans/README.md`.  
 > **ARQUITECTURA**: React 19 + TypeScript 5.8 + Vite + Tailwind CSS v4 + Zustand 5  

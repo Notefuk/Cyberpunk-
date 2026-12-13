@@ -119,6 +119,18 @@ cpr-omni-deck/
 
 ## 📜 Master Version Changelog
 
+### [v5.54.0] - 2026-12-12 (Corgo's 77: vehículos, mejoras y reglas para leer) [Claude Code · 2026-12-12]
+* **Category**: contenido nuevo, homebrew no oficial (plan 37, paso 3 de 4). No cambia las fichas guardadas ni las reglas de Firestore.
+* **What Changed**:
+  * La tienda Homebrew suma 170 ítems: 124 vehículos (pp.92-120), 40 mejoras y accesorios de vehículo (pp.87-90), 4 armas de vehículo (p.91) y 2 ítems para drones (p.154). En total son 685.
+  * Garaje (Net y rol): botón "Homebrew" en la lista de vehículos, apagado al entrar. Prendido, muestra solo los 124 de Corgo. Se compran o se toman del Family Motorpool con su Nomad Access, como los oficiales.
+  * Cada vehículo del garaje muestra ahora sus mejoras de serie, oficiales incluidos. Los homebrew llevan el sello y sus reglas especiales.
+  * Tienda homebrew: botón "Reglas de Corgo, para leer", con 11 apartados y 3 tablas: ajustes de roles, cargadores, mods, armaduras, venenos, ciberware, botín de netrunning, vehículos, Iconics y drones. No cambian ningún cálculo.
+  * Corregido: la compra de un vehículo de Interface RED se anotaba en la Cuenta como si fuera de Black Chrome.
+  * Interpretado: las mejoras van al inventario y no se montan solas en un vehículo. Las que dependen del rango de Moto o de un Tech no tienen precio: se suman con Loot. El Barghest Combat-Zep y el Porsche 911 tampoco tienen precio.
+  * Interpretado: cinco vehículos traen Armored Chassis pero el PDF no escribe su SP; llevan SP 13, como en el Core (p.163). Las Twin-Linked Autocannons se cargaron como las demás ametralladoras que solo disparan en Autofire. Los textos de ambientación no van.
+* **Files Modified**: `data/homebrew-src/corgo77/vehicles.json`, `data/homebrew-src/corgo77/gear.json`, `data/homebrew-src/corgo77/weapons.json`, `scripts/gen_homebrew.py`, `frontend/src/data/homebrew/corgo77Vehicles.json`, `frontend/src/data/homebrew/corgo77VehicleRows.ts`, `frontend/src/data/homebrew/corgo77Rules.ts`, `frontend/src/data/vehicleRows.ts`, `frontend/src/engine/homebrewCatalog.ts`, `frontend/src/engine/catalogFilter.ts`, `frontend/src/engine/vehicleCatalog.ts`, `frontend/src/engine/durabilityItems.ts`, `frontend/src/features/compendium/CorgoRulesPanel.tsx`, `frontend/src/features/compendium/VehicleCatalogList.tsx`, `frontend/src/features/compendium/CompendiumView.tsx`, `frontend/src/features/netroles/NetAndRolesDeckView.tsx`, `frontend/src/engine/__tests__/homebrewVehicles.test.ts`.
+
 ### [v5.53.0] - 2026-12-12 (Corgo's 77: armaduras, equipo, drogas, ciberware y Full Body Conversions) [Claude Code · 2026-12-12]
 * **Category**: contenido nuevo, homebrew no oficial (plan 37, paso 2 de 4). No cambia las fichas guardadas ni las reglas de Firestore.
 * **What Changed**:

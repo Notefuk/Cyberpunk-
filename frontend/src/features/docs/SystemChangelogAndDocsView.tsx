@@ -26,6 +26,23 @@ import {
 
 export const LOCAL_CHANGELOG_EXTENSIONS: VersionChangelogEntry[] = [
   {
+    version: 'v5.54.0',
+    date: '2026-12-12',
+    author: 'Claude Code',
+    phase: 'Codex',
+    category: 'Tienda',
+    title: 'Vehículos y reglas de Corgo\'s 77',
+    summary: 'La tienda Homebrew suma 124 vehículos no oficiales con sus mejoras, y un apartado con las reglas de Corgo para leer. En el garaje, los vehículos homebrew se ven con un botón aparte.',
+    highlights: [
+      '124 vehículos, 40 mejoras y accesorios y 4 armas de vehículo.',
+      'En el garaje, el botón Homebrew arranca apagado y no mezcla sus vehículos con los oficiales.',
+      'Reglas de Corgo: se leen desde la tienda Homebrew y no cambian ningún cálculo.',
+      'Cada vehículo de tu garaje muestra sus mejoras de serie.'
+    ],
+    filesTouched: ['data/homebrew-src/corgo77/vehicles.json', 'data/homebrew-src/corgo77/gear.json', 'data/homebrew-src/corgo77/weapons.json', 'scripts/gen_homebrew.py', 'frontend/src/data/homebrew/corgo77Vehicles.json', 'frontend/src/data/homebrew/corgo77VehicleRows.ts', 'frontend/src/data/homebrew/corgo77Rules.ts', 'frontend/src/data/vehicleRows.ts', 'frontend/src/engine/homebrewCatalog.ts', 'frontend/src/engine/catalogFilter.ts', 'frontend/src/engine/vehicleCatalog.ts', 'frontend/src/engine/durabilityItems.ts', 'frontend/src/features/compendium/CorgoRulesPanel.tsx', 'frontend/src/features/compendium/VehicleCatalogList.tsx', 'frontend/src/features/compendium/CompendiumView.tsx', 'frontend/src/features/netroles/NetAndRolesDeckView.tsx', 'frontend/src/engine/__tests__/homebrewVehicles.test.ts'],
+    metricsBadge: 'v5.54.0 • Homebrew'
+  },
+  {
     version: 'v5.53.0',
     date: '2026-12-12',
     author: 'Claude Code',
@@ -2332,6 +2349,7 @@ export function SystemChangelogAndDocsView() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPhaseFilter, setSelectedPhaseFilter] = useState<string>('Todas');
   const [expandedVersions, setExpandedVersions] = useState<Record<string, boolean>>({
+    'v5.54.0': true,
     'v5.53.0': true,
     'v5.52.0': true,
     'v5.51.1': true,
