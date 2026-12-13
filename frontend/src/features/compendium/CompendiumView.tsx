@@ -1196,7 +1196,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
           {/* Header (~26px) */}
           <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
             <div className="flex items-center gap-1.5 min-w-0 flex-1">
-              <WeaponImage id={weapon.id} className="w-12 h-9 sm:w-20 sm:h-12" fallback={<ItemVisualPlaceholder type={visualType} size="sm" className="w-6 h-6 shrink-0" />} />
+              <WeaponImage id={weapon.id} className={weapon.homebrew ? 'w-14 h-10' : 'w-12 h-9 sm:w-20 sm:h-12'} fallback={<ItemVisualPlaceholder type={visualType} size="sm" className="w-6 h-6 shrink-0" />} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={weapon.name}>

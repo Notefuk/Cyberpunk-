@@ -1234,7 +1234,7 @@ const EnemiesCompendiumPanelGm: React.FC<EnemiesCompendiumPanelProps> = ({ autoR
                   onClick={() => toggleExpandEnemy(enemy.id)}
                   className="p-3.5 flex flex-wrap items-center justify-between gap-3 cursor-pointer group select-none hover:bg-[#161a29]/60 transition-colors"
                 >
-                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                  <div className="flex items-start gap-3 min-w-0 flex-1 basis-full sm:basis-0">
                     <div className="pt-0.5 text-slate-400 group-hover:text-amber-400 transition-colors">
                       {isExpanded ? (
                         <ChevronDown className="w-5 h-5 text-amber-400" />

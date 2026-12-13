@@ -17,7 +17,7 @@
 
 ## Traspaso
 - Cierra: [Claude Code · 2026-12-12]
-- Rama: ninguna abierta. `claude/plan37-homebrew` (PR #112, incluye `claude/plan36-tienda`) ya está unida; no seguir ahí.
+- Rama: `claude/imagenes-corgo` (v5.56.0), pusheada: no — falta OK. `claude/plan37-homebrew` (PR #112, incluye `claude/plan36-tienda`) ya está unida; no seguir ahí.
 - Visual anterior: etiqueta `visual-anterior-v5.48.0` (9aa7922). Para volver a verla: `git switch -c <rama> visual-anterior-v5.48.0`. El botón "Clásica" de la app es el retoque previo a Night City, no esa versión.
 - [Claude Code · 2026-12-05] A medias: nada. Prod sirve `/` y los `.html` con `no-cache` y `/assets/` con un año (`curl -I`, comprobado); la página nueva se ve sin Ctrl+F5. La beta (GitHub Pages) no permite elegir encabezados: guarda 10 minutos, y la recarga automática cubre las pestañas viejas. El emulador de hosting no aplica `headers`.
 - Sin probar de la v5.49.1: Mesa con una cuenta de Google iniciada, y los carteles uno por uno.
