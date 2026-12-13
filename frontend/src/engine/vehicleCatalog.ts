@@ -1,6 +1,7 @@
 // [Claude Code · 2026-11-06] v5.13.0 (plan 26): vehículos de Black Chrome al garaje y regla Nomad Access.
 import type { OwnedVehicle } from '../types/cyberpunk';
 import type { BlackChromeVehicle } from '../data/blackChromeVehicles';
+import { isHomebrewId } from '../data/homebrew/homebrewIds';
 
 /** Mejoras del Core que son armas montadas (Core pp.163-165). */
 export const MOUNTED_WEAPON_UPGRADES = [
@@ -40,7 +41,7 @@ export function motorpoolSlotsLeft(vehicles: Pick<OwnedVehicle, 'notes'>[] | und
 
 /** Copia un vehículo de Black Chrome (o de los Interface RED, v5.17.0) al garaje, con sus mejoras de serie. */
 export function bcVehicleToOwned(v: BlackChromeVehicle, origin: string, now: number = Date.now()): OwnedVehicle {
-  const notes = [`Origen: ${v.sourceTitle ?? 'Black Chrome'} p.${v.sourcePage} (${origin})`, `${v.baseType}`, ...v.notes].join(' • ');
+  const notes = [`Origen: ${v.sourceTitle ?? 'Black Chrome'} p.${v.sourcePage} (${origin})`, `${v.baseType}`, ...v.notes, ...(v.sourceTitle && v.summaryEs && isHomebrewId(v.id) ? [v.summaryEs] : [])].join(' • ');
   return {
     instanceId: `veh-inst-${v.id}-${now}`,
     catalogId: v.id,
@@ -48,12 +49,13 @@ export function bcVehicleToOwned(v: BlackChromeVehicle, origin: string, now: num
     category: v.vehicleClass,
     maxSdp: v.sdp,
     currentSdp: v.sdp,
-    armorSp: v.upgrades.includes('Armored Chassis') ? ARMORED_CHASSIS_SP : 0,
+    armorSp: v.sp ?? (v.upgrades.includes('Armored Chassis') ? ARMORED_CHASSIS_SP : 0),
     seats: v.seats,
     combatSpeed: v.combatSpeed,
     narrativeSpeed: v.narrativeSpeed,
     upgrades: [...v.upgrades],
-    mountedWeapons: v.upgrades.filter((u) => MOUNTED_WEAPON_UPGRADES.includes(u)),
+    // Los homebrew dicen también qué arma va en el montaje: "Vehicle Heavy Weapon Mount (con …)".
+    mountedWeapons: v.upgrades.filter((u) => MOUNTED_WEAPON_UPGRADES.some((m) => u.startsWith(m))),
     notes,
   };
 }

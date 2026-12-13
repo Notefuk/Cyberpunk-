@@ -119,6 +119,97 @@ cpr-omni-deck/
 
 ## 📜 Master Version Changelog
 
+### [v5.55.0] - 2026-12-12 (Corgo's 77: Iconics y homebrew en "Dar ítem") [Claude Code · 2026-12-12]
+* **Category**: contenido nuevo, homebrew no oficial (plan 37, paso 4 de 4). No cambia las fichas guardadas ni las reglas de Firestore.
+* **What Changed**:
+  * La tienda Homebrew tiene dos apartados: "Se vende" (685) e "Iconics" (150, pp.122-152): 109 armas, 20 implantes, 10 vehículos, 4 mods, 3 drogas, 2 cyberdecks con el Quickhack Blackwall Gateway y 1 casco.
+  * Las Iconics no tienen botón de comprar. Entran a la ficha en modo Loot. Cada una dice su categoría y, si se fabrica, el DV, los materiales y el tiempo; si no, que la da su dueño.
+  * "Dar ítem" del GM: casillero "Incluir homebrew, con las Iconics", apagado al entrar. Al elegir una pieza homebrew se leen sus reglas, que llegan enteras al inventario del jugador.
+  * Garaje: los vehículos Iconic aparecen con el botón "Homebrew" y se agregan con "Sumar sin pagar (Loot)". Ese botón también sirve para los dos vehículos homebrew sin precio. No salen del Family Motorpool.
+  * "Reglas de Corgo" suma dos apartados: las versiones Iconic (PUP, Svarog y X-MOD2, pp.147-148) y la tabla de Stability del Relic 2.0 (p.125).
+  * Interpretado: los efectos especiales van escritos y se aplican a mano. La app no pide el plano ni tira la fabricación. La pistola Chaos se carga con sus valores iniciales (20 balas, 3d6); el sorteo de cada recarga se hace a mano.
+  * Interpretado: si el PDF no dice un dato de una versión (ROF, manos, tabla de rango), se usa el del arma original. El bate X-MOD2 sale del arma Very Heavy Melee genérica de dos manos. "Dar ítem" no da vehículos.
+* **Files Modified**: `data/homebrew-src/corgo77/*.json`, `scripts/gen_homebrew.py`, `frontend/src/data/homebrew/corgo77.json`, `frontend/src/data/homebrew/corgo77Groups.ts`, `frontend/src/data/homebrew/corgo77Index.ts`, `frontend/src/data/homebrew/corgo77Vehicles.json`, `frontend/src/data/homebrew/corgo77VehicleRows.ts`, `frontend/src/data/homebrew/corgo77Rules.ts`, `frontend/src/data/vehicleRows.ts`, `frontend/src/data/blackChromeVehicles.ts`, `frontend/src/engine/homebrewCatalog.ts`, `frontend/src/features/compendium/CompendiumView.tsx`, `frontend/src/features/compendium/CatalogSidebar.tsx`, `frontend/src/features/compendium/VehicleCatalogList.tsx`, `frontend/src/features/netroles/NetAndRolesDeckView.tsx`, `frontend/src/features/gm/GiveItemPanel.tsx`, `frontend/src/engine/__tests__/homebrewIconics.test.ts`, `frontend/src/engine/__tests__/homebrewVehicles.test.ts`.
+
+### [v5.54.0] - 2026-12-12 (Corgo's 77: vehículos, mejoras y reglas para leer) [Claude Code · 2026-12-12]
+* **Category**: contenido nuevo, homebrew no oficial (plan 37, paso 3 de 4). No cambia las fichas guardadas ni las reglas de Firestore.
+* **What Changed**:
+  * La tienda Homebrew suma 170 ítems: 124 vehículos (pp.92-120), 40 mejoras y accesorios de vehículo (pp.87-90), 4 armas de vehículo (p.91) y 2 ítems para drones (p.154). En total son 685.
+  * Garaje (Net y rol): botón "Homebrew" en la lista de vehículos, apagado al entrar. Prendido, muestra solo los 124 de Corgo. Se compran o se toman del Family Motorpool con su Nomad Access, como los oficiales.
+  * Cada vehículo del garaje muestra ahora sus mejoras de serie, oficiales incluidos. Los homebrew llevan el sello y sus reglas especiales.
+  * Tienda homebrew: botón "Reglas de Corgo, para leer", con 11 apartados y 3 tablas: ajustes de roles, cargadores, mods, armaduras, venenos, ciberware, botín de netrunning, vehículos, Iconics y drones. No cambian ningún cálculo.
+  * Corregido: la compra de un vehículo de Interface RED se anotaba en la Cuenta como si fuera de Black Chrome.
+  * Interpretado: las mejoras van al inventario y no se montan solas en un vehículo. Las que dependen del rango de Moto o de un Tech no tienen precio: se suman con Loot. El Barghest Combat-Zep y el Porsche 911 tampoco tienen precio.
+  * Interpretado: cinco vehículos traen Armored Chassis pero el PDF no escribe su SP; llevan SP 13, como en el Core (p.163). Las Twin-Linked Autocannons se cargaron como las demás ametralladoras que solo disparan en Autofire. Los textos de ambientación no van.
+* **Files Modified**: `data/homebrew-src/corgo77/vehicles.json`, `data/homebrew-src/corgo77/gear.json`, `data/homebrew-src/corgo77/weapons.json`, `scripts/gen_homebrew.py`, `frontend/src/data/homebrew/corgo77Vehicles.json`, `frontend/src/data/homebrew/corgo77VehicleRows.ts`, `frontend/src/data/homebrew/corgo77Rules.ts`, `frontend/src/data/vehicleRows.ts`, `frontend/src/engine/homebrewCatalog.ts`, `frontend/src/engine/catalogFilter.ts`, `frontend/src/engine/vehicleCatalog.ts`, `frontend/src/engine/durabilityItems.ts`, `frontend/src/features/compendium/CorgoRulesPanel.tsx`, `frontend/src/features/compendium/VehicleCatalogList.tsx`, `frontend/src/features/compendium/CompendiumView.tsx`, `frontend/src/features/netroles/NetAndRolesDeckView.tsx`, `frontend/src/engine/__tests__/homebrewVehicles.test.ts`.
+
+### [v5.53.0] - 2026-12-12 (Corgo's 77: armaduras, equipo, drogas, ciberware y Full Body Conversions) [Claude Code · 2026-12-12]
+* **Category**: contenido nuevo, homebrew no oficial (plan 37, paso 2 de 4). No cambia las fichas guardadas ni las reglas de Firestore.
+* **What Changed**:
+  * La tienda Homebrew suma 206 ítems de las pp.55-85: 13 armaduras, 137 implantes, 38 de equipo, 15 drogas, 1 programa y las 2 armas del exosuit Specter. En total son 515.
+  * El ciberware homebrew se instala como el oficial: descuenta €$ y Humanity, sale en la Ficha, en Cyber y en Combate con su sello, y cuenta para el máximo de Humanity con terapia. Cada implante avisa qué pieza pide y si el personaje la tiene; una pieza base homebrew también sirve para las opciones oficiales.
+  * Nuevas tiradas de Humanity Loss: 3d6, 6d6, 4d6/2 y 2d6/2 + 2d6.
+  * Panel de Full Body Conversion: botones Going Metal (13) y Homebrew (7). La lista de implantes de cada cuerpo ahora se abre completa.
+  * Armaduras: un casco solo ofrece Cabeza. Corregido en toda la Tienda: una armadura figuraba como puesta si su nombre estaba adentro del de otra (Flak y Heavy Flak).
+  * Corregido en Cyber: sacar un implante que no costó Humanity devolvía 7 puntos.
+  * Interpretado: los bonos de implantes, drogas y cascos van escritos y se aplican a mano. Los accesorios de armadura y escudo van en Equipo, porque no se equipan solos. Para Bellum tiene dos precios, así que son dos ítems. El PDF no le pone precio a Bounce-Back ni al Militech Specter, y otros tres se fabrican: entran con Loot. La tabla de botín de netrunning (p.85) va con las reglas, en la v5.54.0.
+  * Interpretado en los FBC: BODY, SP y mínimos salen de sus piezas, como en Going Metal. Como los 13 oficiales, convertirse descuenta Humanity pero no €$.
+* **Files Modified**: `data/homebrew-src/corgo77/armor.json`, `data/homebrew-src/corgo77/gear.json`, `data/homebrew-src/corgo77/drugs.json`, `data/homebrew-src/corgo77/cyberware.json`, `data/homebrew-src/corgo77/programs.json`, `scripts/gen_homebrew.py`, `frontend/src/data/homebrew/corgo77Index.ts`, `frontend/src/data/homebrew/corgo77Fbc.ts`, `frontend/src/data/homebrew/types.ts`, `frontend/src/engine/cyberwareNeeds.ts`, `frontend/src/engine/fbcTherapy.ts`, `frontend/src/engine/durabilityItems.ts`, `frontend/src/store/persistence.ts`, `frontend/src/store/useCharacterStore.ts`, `frontend/src/features/cyberware/CyberwareRipperdocView.tsx`, `frontend/src/features/cyberware/GoingMetalBanner.tsx`, `frontend/src/features/cyberware/ripperdocZones.tsx`, `frontend/src/features/compendium/CompendiumView.tsx`, `frontend/src/engine/__tests__/homebrewGearAndCyber.test.ts`.
+
+### [v5.52.0] - 2026-12-12 (Tienda homebrew: armas, accesorios, mods y munición de Corgo's 77) [Claude Code · 2026-12-12]
+* **Category**: contenido nuevo, homebrew no oficial (plan 37, paso 1 de 4). No cambia las fichas guardadas ni las reglas de Firestore.
+* **What Changed**:
+  * La Tienda tiene tres botones: Oficial, Homebrew y Sistemas y reglas nuevas. Siempre abre en Oficial, que sigue en 865 ítems. El catálogo homebrew se descarga recién al tocar su botón.
+  * Homebrew trae 309 ítems de Corgo's 77 Collection V3, pp.8-54: 151 armas (133 y 18 variantes, Ironfakes y Darkhounds), 144 accesorios y mods, y 14 municiones. Cada uno lleva el sello violeta y la página del PDF; arriba hay un aviso de que no es oficial.
+  * Las armas tiran con su daño, ROF, cargador, automático y tabla de rango (Interface RED Vol. 5 p.113). Nuevo: el daño "menos el más bajo" saca esos dados del total y de la Critical Injury, y las escopetas que solo tiran Shells usan DV 13 hasta 6 m.
+  * Siete mejoras no tienen precio fijo en el PDF (dependen de lo que cuesta el arma): se muestran con su regla de costo, no se compran y entran con Loot.
+  * Sello homebrew en Inventario, Ficha y Combate. Bestiario del GM: botones Todos, Oficial y Homebrew (33).
+  * Interpretado: los efectos especiales van escritos y se aplican a mano. Los accesorios de fábrica que la app ya conoce sí dan su efecto. Las Machine Guns sin skill ni daño impresos usan Autofire, 2d6 y la tabla Battle Rifle, como la Chaingun de Interface RED. Si el PDF no dice un dato de una variante, se usa el del arma original. Los ejemplos armados de las pp.22-23 no van.
+* **Files Modified**: `data/homebrew-src/corgo77/weapons.json`, `data/homebrew-src/corgo77/attachments.json`, `data/homebrew-src/corgo77/ammunition.json`, `scripts/gen_homebrew.py`, `frontend/src/data/homebrew/corgo77.json`, `frontend/src/data/homebrew/corgo77Groups.ts`, `frontend/src/data/homebrew/homebrewIds.ts`, `frontend/src/engine/homebrewCatalog.ts`, `frontend/src/engine/catalogFilter.ts`, `frontend/src/engine/combatEngine.ts`, `frontend/src/engine/ammoUnits.ts`, `frontend/src/data/rangeTables.ts`, `frontend/src/components/HomebrewBadge.tsx`, `frontend/src/features/compendium/CompendiumView.tsx`, `frontend/src/features/compendium/CatalogSidebar.tsx`, `frontend/src/features/gm/EnemiesCompendiumPanel.tsx`, `frontend/src/features/nightcity/NightCityInventory.tsx`, `frontend/src/engine/__tests__/homebrewCatalog.test.ts`.
+
+### [v5.51.1] - 2026-12-11 (Categorías de precio según el libro, y sin piezas de Folio a la venta) [Claude Code · 2026-12-11]
+* **Category**: corrección. No cambia las fichas guardadas ni las reglas de Firestore.
+* **What Changed**:
+  * Categoría de precio: un valor intermedio queda en la última categoría que alcanzó (Core p.385; Interface RED Vol. 5 p.51). Antes se redondeaba para arriba. Cambia en los ítems sin categoría impresa, casi todos Bioexotics y FantaForms, y en las piezas Onboard del armador de ACPA. Quick Digits (250eb) pasa a Premium y ya no pide Fixer. Si el libro imprime la categoría, vale esa.
+  * El panel de la Tienda dice "desde 500" y no "≤ 500". Corrige la v5.51.0: la cuenta era de 45 ítems y no 46, y la mayoría estaba bien según la regla de Interface RED.
+  * Creador, con "Sin Fixer: pagar el doble": la lista y el carrito cobran lo mismo. El carrito no miraba la categoría impresa; una Militech Sheriff figuraba a 200 y se cobraba 400.
+  * Ocho piezas de ciberware de las fichas de los Folios de CEMK dejan de venderse en la Tienda, el creador, la pestaña Cyber y el armador de ACPA: el Folio no les da precio ni Humanity Loss. Siguen en las fichas que ya las tienen. Lista y equivalentes del Core en `folioOnlyCyberware.ts`.
+  * "Kiroshi Starlight Optics" pasa a "Kiroshi Starlight Eyes", como en el Folio. Vale por dos Cybereyes en los avisos de requisitos, porque reemplaza los dos ojos.
+* **Files Modified**: `frontend/src/data/folioOnlyCyberware.ts`, `frontend/src/data/catalogGroups.ts`, `frontend/src/data/core-rules.cprpack.json`, `frontend/src/data/cyberwareRequirements.ts`, `frontend/src/engine/creatorShop.ts`, `frontend/src/engine/acpa.ts`, `frontend/src/engine/catalogFilter.ts`, `frontend/src/engine/__tests__/priceCategory.test.ts`, `frontend/src/features/compendium/CatalogSidebar.tsx`, `frontend/src/features/creator/steps/GearStep.tsx`, `frontend/src/features/cyberware/CyberwareRipperdocView.tsx`, `scripts/gen_catalog_taxonomy.py`.
+
+### [v5.51.0] - 2026-12-11 (Precio, era y requisitos en la Tienda; vehículos y ACPA adentro) [Claude Code · 2026-12-11]
+* **Category**: interfaz. Plan 36, tercera y última parte. No cambian las fichas guardadas, los precios, las reglas del juego ni las de Firestore.
+* **What Changed**:
+  * Precio: las ocho categorías del Core p.385 y "Lo que puedo pagar", que sigue al saldo del personaje después de cada compra. Vale la categoría impresa en el libro: en 46 ítems, casi todos de Interface RED Vol. 5, no coincide con el precio.
+  * Era: Todas, 2045 o 2077.
+  * Requisitos: cada ciberware dice qué pieza base pide y cuántas tenés ("Pide 2 Cybereye: tenés 1"). Solo avisa; no bloquea la compra y no cuenta slots libres. Fuentes en `cyberwareRequirements.ts`.
+  * El Neuroport vale como Neural Link, dos Chipware Sockets, Chyron y Biomonitor (CEMK p.36). Con un FBC activo, la Tienda muestra lo que pide la pieza y no dice que falta.
+  * Los 48 vehículos (por Terrestre, Aéreo y Acuático) y las 10 ACPA de fábrica, con su armador, son dos tipos más del catálogo: 873 entradas. Los vehículos siguen siendo de consulta; se compran en el garaje.
+  * Interpretado: los Linear Frames de Black Chrome piden BODY 8 y dos Grafted Muscle solo si van internos; el aviso lo aclara.
+* **Files Modified**: `frontend/src/data/cyberwareRequirements.ts`, `frontend/src/data/vehicleRows.ts`, `frontend/src/engine/cyberwareNeeds.ts`, `frontend/src/engine/catalogFilter.ts`, `frontend/src/engine/__tests__/cyberwareNeeds.test.ts`, `frontend/src/engine/__tests__/catalogFilter.test.ts`, `frontend/src/features/compendium/CatalogSidebar.tsx`, `frontend/src/features/compendium/CompendiumView.tsx`, `frontend/src/features/compendium/VehicleCatalogList.tsx`, `frontend/src/features/compendium/AcpaCatalog.tsx`.
+
+### [v5.50.0] - 2026-12-11 (La Tienda, por PDF, por pieza y por tipo) [Claude Code · 2026-12-11]
+* **Category**: interfaz. Plan 36, segunda parte. No cambian las fichas, los precios, las reglas del juego ni las de Firestore.
+* **What Changed**:
+  * Panel al costado con tipo, subtipo y PDF. Se combinan, y cada opción dice cuántos ítems da con los demás filtros puestos. En el celular se abre con el botón "Filtros".
+  * Un filtro por cada uno de los 18 PDFs, agrupados por familia; se pueden marcar varios. El sello de cada ítem dice el PDF real y la página, cuando está cargada.
+  * Ciberware por parte del cuerpo y pieza (21 grupos): primero la pieza base y después sus opciones. Confirmado contra Core pp.358-367, CEMK pp.34-36, Black Chrome pp.17-26, Must Have Cyberware Deals, The 12 Days of Cybermas y Hornet's Pharmacy; las de Interface RED y Going Quiet salen de la descripción ya cargada.
+  * Subtipos en todo: 18 clases de armas (las del libro; las exóticas van en su clase), 16 de equipo y 4 de drogas (estas dos, propias de la app), y los de blindaje, munición, accesorios y programas.
+  * "Todo" muestra 6 ítems por tipo y un botón para ver el resto. La búsqueda ignora acentos y acepta palabras sueltas.
+  * `scripts/gen_catalog_taxonomy.py` genera `catalogGroups.ts` y frena si un ítem queda sin lugar o repetido. Un PDF nuevo se suma en `catalogSources.ts`.
+  * Interpretado: Kiroshi Starlight Optics y Maven Custom Built Cyberoptic vienen de los Folios de CEMK, no de su lista de ciberware; van como pieza base, porque son ojos completos.
+* **Files Modified**: `scripts/gen_catalog_taxonomy.py`, `frontend/src/data/catalogGroups.ts`, `frontend/src/data/catalogSources.ts`, `frontend/src/engine/catalogFilter.ts`, `frontend/src/engine/__tests__/catalogFilter.test.ts`, `frontend/src/features/compendium/CatalogSidebar.tsx`, `frontend/src/features/compendium/CompendiumView.tsx`, `frontend/src/features/nightcity/nightcity.css`.
+
+### [v5.49.3] - 2026-12-11 (Lo que se compra en la Tienda llega a la ficha) [Claude Code · 2026-12-11]
+* **Category**: corrección. Plan 36, primera parte. No cambian las reglas del juego ni las de Firestore.
+* **What Changed**:
+  * Corregido: en la Tienda, comprar programas, munición, accesorios, drogas o equipo cobraba los €$ y no sumaba nada. Ahora usan `purchaseOrAcquireItem`: el ítem entra al inventario y la compra queda en los movimientos. Lo que se pagó antes no quedó registrado, así que no se puede devolver solo.
+  * Corregido: el filtro "2077 CEMK" mostraba 0 ítems. El catálogo los marca `cemk` y el filtro buscaba `cemk_2077`. Ahora muestra los 35.
+  * Corregido: la Tienda ya no cobra un Grafted Muscle que no se puede instalar por el tope de BODY (Core p.114).
+  * Munición: cada compra suma las unidades del libro. De a 10 las balas y flechas, de a 1 las granadas y cohetes (Core p.344); Junk 50 y Small Game 100 (Black Chrome+ p.3); explosivos y cargas de Interface RED Vol. 5, de a 1 (pp.121-127).
+  * Armas, blindaje y ciberware comprados en la Tienda también dejan su movimiento de €$.
+* **Files Modified**: `frontend/src/features/compendium/CompendiumView.tsx`, `frontend/src/store/useCharacterStore.ts`, `frontend/src/engine/ammoUnits.ts`, `frontend/src/engine/__tests__/shopPurchase.test.ts`.
+
 ### [v5.49.2] - 2026-12-05 (Las actualizaciones se ven enseguida) [Claude Code · 2026-12-05]
 * **Category**: publicación. No cambian las reglas del juego, las fichas ni las reglas de Firestore.
 * **What Changed**:

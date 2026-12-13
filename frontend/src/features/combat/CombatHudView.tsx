@@ -68,6 +68,9 @@ import { BackupCard } from './BackupCard';
 import { canSeeGmOnly, useGmAccess } from '../../store/gmAccess';
 import type { WeaponItem, RollEntry, InventoryItem, AimedShotTarget, TechWeaponUpgradeType } from '../../types/cyberpunk';
 import coreData from '../../data/core-rules.cprpack.json';
+import { HomebrewBadge } from '../../components/HomebrewBadge';
+import { HOMEBREW_CYBERWARE } from '../../data/homebrew/corgo77Index';
+import { isHomebrewId } from '../../data/homebrew/homebrewIds';
 import { MARTIAL_ARTS_FORMS, MARTIAL_ARTS_OFFICIAL_MANUAL_TEXT, type MartialHitKind } from '../../data/cyberfistsMartialArtsData';
 import { checkMoveRequirements, resolveMoveRoll, describeMoveEffects, moveSupportsHeadShot } from '../../engine/martialArtsRules';
 import { useRulesSettingsStore } from '../../store/rulesSettingsStore';
@@ -1289,7 +1292,7 @@ export const CombatHudView: React.FC = () => {
   const totalGrenadeCharges = ownedGrenades.reduce((sum, g) => sum + g.quantity, 0);
   const totalDrugCharges = ownedDrugs.reduce((sum, d) => sum + d.quantity, 0);
 
-  const installedCyberware = (coreData.cyberware || []).filter((c: any) =>
+  const installedCyberware = [...(coreData.cyberware || []), ...HOMEBREW_CYBERWARE].filter((c: any) =>
     (activeChar?.installedCyberwareIds || []).includes(c.id)
   );
 
@@ -4366,6 +4369,7 @@ export const CombatHudView: React.FC = () => {
                             <span className="font-tech text-base font-bold text-white tracking-wide group-hover/header:text-[#38bdf8] transition-colors">
                               {itemName(nicknameKey.weapon(w.instanceId), w.name)}
                             </span>
+                            {isHomebrewId(w.id) && <HomebrewBadge />}
                             <span className="bg-[#38bdf8]/20 border border-[#38bdf8]/50 text-[#38bdf8] text-[9px] font-mono-code font-bold px-1.5 py-0.2 rounded-xs">
                               EN MANO
                             </span>
@@ -5507,6 +5511,7 @@ export const CombatHudView: React.FC = () => {
                                 <div className="min-w-0 flex-1">
                                   <div className="font-tech text-xs font-bold text-white truncate group-hover/wep:text-[#38bdf8] transition-colors flex items-center gap-1.5 flex-wrap">
                                     <span>{itemName(nicknameKey.weapon(w.instanceId), w.name)}</span>
+                                    {isHomebrewId(w.id) && <HomebrewBadge short />}
                                     <WeaponClassTooltip weaponInfo={weaponInfo} notes={w.notes}>
                                       <span className="text-[9px] font-mono-code px-1 rounded bg-cyan-950/60 text-cyan-300 border border-cyan-500/40 font-bold hover:border-cyan-400">
                                         {weaponInfo.weaponClass}

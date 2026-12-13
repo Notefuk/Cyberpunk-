@@ -2,6 +2,7 @@
  * [Claude Code · 2026-11-12] v5.26.0 (plan 30): motor de ACPA, funciones puras.
  * Fuente: "Solo of Fortune 2045", Interface RED Vol. 5, pp.133-137 (páginas impresas).
  */
+import { costTierFor } from './blackChromeBooths';
 import {
   ACPA_BASE_COST,
   ACPA_FRAMES,
@@ -44,14 +45,8 @@ export interface AcpaStats {
   errors: string[];
 }
 
-/** Categorías de precio del Core, de más barata a más cara, con su precio de referencia. */
+/** Categorías de precio del Core, de más barata a más cara. El precio de cada una está en costTierFor. */
 const COST_TIERS = ['Cheap', 'Everyday', 'Costly', 'Premium', 'Expensive', 'Very Expensive', 'Luxury', 'Super Luxury'];
-const COST_TIER_PRICES = [10, 20, 50, 100, 500, 1000, 5000, 10000];
-
-function tierOfPrice(cost: number): string {
-  const i = COST_TIER_PRICES.findIndex((p) => cost <= p);
-  return COST_TIERS[i === -1 ? COST_TIERS.length - 1 : i];
-}
 
 function harderTier(a: string, b: string): string {
   return COST_TIERS.indexOf(b) > COST_TIERS.indexOf(a) ? b : a;
@@ -85,7 +80,7 @@ export function buildAcpa(input: AcpaBuildInput): AcpaStats {
 
   const onboard = [...weapons, ...cyber];
   const cost = ACPA_BASE_COST + frame.cost + shell.cost + onboard.reduce((s, i) => s + i.cost + ACPA_ONBOARD_SURCHARGE, 0);
-  const costTier = onboard.reduce((tier, i) => harderTier(tier, tierOfPrice(i.cost)), harderTier(frame.costTier, shell.costTier));
+  const costTier = onboard.reduce((tier, i) => harderTier(tier, costTierFor(i.cost)), harderTier(frame.costTier, shell.costTier));
 
   const errors: string[] = [];
   if (weapons.length > ACPA_MAX_ONBOARD_WEAPONS) errors.push(`Máximo ${ACPA_MAX_ONBOARD_WEAPONS} armas Onboard (IR5 p.135).`);

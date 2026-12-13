@@ -1,0 +1,147 @@
+{
+ "source": "Corgo's 77 Collection V3",
+ "sign": "[Claude Code · 2026-12-12]",
+ "note": "Munición, pp.53-54.",
+ "items": [
+  {
+   "id": "c77-ammo-combo-casings-dual-casing",
+   "name": "Combo Casings: Dual-Casing",
+   "page": 53,
+   "group": "bullets",
+   "cost": 50,
+   "costTier": "Costly",
+   "units": 10,
+   "description": "Flechas, balas, Slugs o Shells. Cada casquillo combina 2 tipos de munición y suma sus efectos. Si alguno no hace daño, el ataque no hace daño. Armar 10 lleva 1 Acción con la guía de la caja, o 1 Acción cada uno a mano. Al dispararlos, la calidad del arma baja un nivel; una de mala calidad se rompe, pero se puede reparar. La munición a combinar se compra aparte."
+  },
+  {
+   "id": "c77-ammo-combo-casings-tri-casing",
+   "name": "Combo Casings: Tri-Casing",
+   "page": 53,
+   "group": "bullets",
+   "cost": 250,
+   "costTier": "Premium",
+   "units": 10,
+   "description": "Igual que los Dual-Casing, pero cada casquillo combina hasta 3 tipos de munición."
+  },
+  {
+   "id": "c77-ammo-hvap-ammunition",
+   "name": "HVAP Ammunition",
+   "page": 54,
+   "group": "bullets",
+   "cost": 500,
+   "costTier": "Expensive",
+   "units": 10,
+   "description": "Balas. Funciona como Armor-Piercing, High Precision y High Velocity a la vez."
+  },
+  {
+   "id": "c77-ammo-improved-emp-ammunition-flechas-o-shells",
+   "name": "Improved EMP Ammunition (flechas o Shells)",
+   "page": 54,
+   "group": "bullets",
+   "cost": 100,
+   "costTier": "Premium",
+   "units": 10,
+   "description": "Funciona como EMP Ammunition (Core p.346), pero hace daño. No baja la armadura ni causa Critical Injuries. Contra un blanco con SP hace 1d6 menos (mínimo 2d6), salvo drones y FBC."
+  },
+  {
+   "id": "c77-ammo-improved-emp-ammunition-granada-o-cohete",
+   "name": "Improved EMP Ammunition (granada o cohete)",
+   "page": 54,
+   "group": "grenades",
+   "cost": 500,
+   "costTier": "Expensive",
+   "units": 1,
+   "description": "Funciona como EMP Ammunition (Core p.346), pero hace daño. No baja la armadura ni causa Critical Injuries. Contra un blanco con SP hace 1d6 menos (mínimo 2d6), salvo drones y FBC."
+  },
+  {
+   "id": "c77-ammo-overpressure-ammunition-warbow-arrow",
+   "name": "Overpressure Ammunition / Warbow Arrow",
+   "page": 54,
+   "group": "bullets",
+   "cost": 50,
+   "costTier": "Costly",
+   "units": 10,
+   "description": "Flechas, balas, Slugs y Shells. Si sacás 10 al atacar, lo que salga en el segundo d10 también se suma al daño, antes de la armadura. Un arma de mala calidad se rompe al dispararla, pero se puede reparar."
+  },
+  {
+   "id": "c77-ammo-subsonic-ammunition",
+   "name": "Subsonic Ammunition",
+   "page": 54,
+   "group": "bullets",
+   "cost": 40,
+   "costTier": "Costly",
+   "units": 10,
+   "description": "Balas y Slugs. Oír un Single Shot hecho con esta munición tiene -2."
+  },
+  {
+   "id": "c77-ammo-drone-lure",
+   "name": "Drone Lure",
+   "page": 53,
+   "group": "grenades",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "units": 1,
+   "description": "Granada que se lanza a mano. Flota 5 rondas y emite una señal en 10 x 10 m. Los drones sin piloto que empiecen ahí su turno o pasen por ahí tiran Concentration DV21 con su Combat Number; si fallan, atacan o vigilan la granada antes que a quien no los haya atacado desde su último turno."
+  },
+  {
+   "id": "c77-ammo-homing-adapter-kit",
+   "name": "Homing Adapter Kit",
+   "page": 53,
+   "group": "grenades",
+   "cost": 250,
+   "costTier": "Expensive",
+   "units": 1,
+   "description": "Con 1 Acción y 1 minuto convierte una granada común en Homing; el kit se gasta. No va en lanzagranadas. Al lanzarla flota, escanea 14 x 14 m y elige la mayor amenaza, aliada o no. En la ronda siguiente vuela hacia ese blanco y explota; esquivarla es Evasion DV17. Mientras flota, un Aimed Shot la detona sin daño."
+  },
+  {
+   "id": "c77-ammo-laser-grenade",
+   "name": "Laser Grenade",
+   "page": 54,
+   "group": "grenades",
+   "cost": 500,
+   "costTier": "Expensive",
+   "units": 1,
+   "description": "Granada que se lanza a mano. Flota 3 rondas y dispara láseres en 6 x 6 m. Quien empiece ahí su turno o pase por ahí tira Evasion o Contortionist DV17, o recibe 4d6. Ignora la armadura de menos de SP 12, no la baja ni daña coberturas. Con una Critical Injury tirás dos veces y elegís una."
+  },
+  {
+   "id": "c77-ammo-recon-grenade",
+   "name": "Recon Grenade",
+   "page": 54,
+   "group": "grenades",
+   "cost": 500,
+   "costTier": "Expensive",
+   "units": 1,
+   "description": "Granada de mano o de lanzagranadas. Marca por 3 rondas a todos los que estén en 10 x 10 m: los ves a través de coberturas, humo u oscuridad. Dispararles con munición Smart o Improved Smart tiene +1."
+  },
+  {
+   "id": "c77-ammo-sonic-grenade",
+   "name": "Sonic Grenade",
+   "page": 54,
+   "group": "grenades",
+   "cost": 500,
+   "costTier": "Expensive",
+   "units": 1,
+   "description": "Granada sin daño. Quien la reciba tira Resist Torture/Drugs DV17 o sufre Concussion y Lost Ear, sin Bonus Damage ni aumento de la penalidad al Death Save."
+  },
+  {
+   "id": "c77-ammo-sticky-adapter-kit",
+   "name": "Sticky Adapter Kit",
+   "page": 54,
+   "group": "grenades",
+   "cost": 50,
+   "costTier": "Costly",
+   "units": 1,
+   "description": "Con 1 Acción y 1 minuto vuelve pegajosa una granada con daño; el kit se gasta. Esquivarla tiene -2."
+  },
+  {
+   "id": "c77-ammo-wall-piercing-grenade",
+   "name": "Wall-Piercing Grenade",
+   "page": 54,
+   "group": "grenades",
+   "cost": 250,
+   "costTier": "Expensive",
+   "units": 1,
+   "description": "Solo explota si pega en una cobertura. Atraviesa una capa de Thin Cover y hace 6d6 en 6 x 6 m del otro lado. En Thick Cover la trata como Thin del mismo material y daña solo la cobertura. No va con Homing ni Sticky Adapter Kit."
+  }
+ ]
+}

@@ -9,11 +9,11 @@
 
 **Mudanza a D** [Claude Code · 2026-12-03]: la carpeta de PDFs pasó de `C:\Users\TeseoHeracles\Documents\` a `D:\Documentos\CP RED TEST ANTIGRAVITY\`. Están los 79 PDFs de `docs/BIBLIOTECA.md`. El repo sigue en `C:\Users\TeseoHeracles\cpr-omni-deck`. Rutas corregidas en scripts, skills y docs (en `main`, PR #106, 9aa7922); los planes aprobados no se tocan y conservan la ruta vieja.
 
-**Última actualización**: [Claude Code · 2026-12-05] v5.49.2 en `main`, en la beta y en prod, con OK de Giuliano. Nota de cierre en PR #111.
+**Última actualización**: [Claude Code · 2026-12-12] v5.55.0 cerrada: plan 37 terminado. v5.49.3 a v5.55.0 commiteadas, sin pushear: falta OK de Giuliano.
 
-**Versión de la app**: v5.49.2 en `main` (ecfdd95, PR #110), en la beta (gh-pages e30079f) y en Firebase prod (solo hosting; las reglas no cambiaron).
+**Versión de la app**: v5.49.2 en `main` (ecfdd95), en la beta (gh-pages e30079f) y en Firebase prod. v5.49.3 a v5.51.1 en `claude/plan36-tienda`; v5.52.0 a v5.55.0 en `claude/plan37-homebrew`.
 
-**Plan activo**: ninguno. El plan 34 (Night Market Index) está reservado y sin empezar.
+**Plan activo**: ninguno. El 37 (tienda homebrew, `docs/plans/plan37-tienda-homebrew.md`) está terminado en `claude/plan37-homebrew`, que sale de `claude/plan36-tienda`; falta publicarlo. Sigue el tracker de enemigos, con su propio plan. El plan 34 (Night Market Index) está reservado y sin empezar.
 
 ## Traspaso
 - Cierra: [Claude Code · 2026-12-04]
@@ -29,7 +29,8 @@
   - Qué hacer más adelante con el arte de 2077 y de los libros en la web pública ("después vemos el tema").
 
 ## En curso (a cargo)
-- Nada abierto.
+- [Claude Code · 2026-12-12] Plan 37 terminado en `claude/plan37-homebrew`, pusheada: no — falta OK. Falta publicar. Hecho: v5.52.0 (pp.7-54; tienda, sello, filtro del bestiario), v5.53.0 (pp.55-85; armaduras, equipo, drogas, ciberware, 7 FBC), v5.54.0 (pp.86-120 y 154; vehículos, mejoras, garaje y "Reglas de Corgo") y v5.55.0 (pp.122-152; Iconics y "Incluir homebrew" en "Dar ítem"). Los JSON de `data/homebrew-src/corgo77/` se editan a mano; `python -X utf8 scripts/gen_homebrew.py` los valida y genera `frontend/src/data/homebrew/` (`corgo77Index.ts` es el índice corto que usan la ficha, el guardado y Cyber; `corgo77Vehicles.json`, los vehículos de la tienda y el garaje). A mano: `corgo77Fbc.ts` y `corgo77Rules.ts`. `engine/homebrewCatalog.ts` arma dos catálogos: lo que se vende y las Iconics. Desvíos: 56 armas que también están en 2077 usan la imagen que la app ya tenía; son 7 FBC y no 4; el garaje suma un botón de Loot para lo que no tiene precio, porque "Dar ítem" no da vehículos. Sin probar: "Dar ítem" dentro de una mesa online (se probó el panel suelto).
+- [Claude Code · 2026-12-11] Plan 36 terminado: v5.49.3 (compras que cobraban sin dar el ítem), v5.50.0 (panel, PDFs, piezas y subtipos), v5.51.0 (precio, era, requisitos, vehículos y ACPA) y v5.51.1 (categorías de precio y 8 piezas de Folio fuera de las tiendas, decidido por Giuliano). Todo en `claude/plan36-tienda`, pusheada: no — falta OK. Falta publicar. Desvíos: las armas exóticas van en su clase y no aparte; en el celular el panel se despliega en la página, no en una ventana; los PDFs están en `data/catalogSources.ts` y los subtipos en `data/catalogGroups.ts`. "Dar ítem" del GM sigue ofreciendo las 8 piezas de Folio.
 
 ## Último trabajo terminado
 - [Claude Code · 2026-12-04] v5.49.0 y v5.49.1, toda la app al estilo Night City, con imágenes: PR #107 y #108, beta y prod. Detalle en el CHANGELOG. Qué imágenes faltan: `docs/ideas/imagenes-locales.md`. Comparar clásica y Night City en local: http://localhost:5173/comparar. Detalle sin tocar: Precision Attack suma aunque el PJ ya no sea Solo, si le quedaron puntos puestos (`characterEngine.ts`, cerca de la línea 233).
@@ -47,7 +48,7 @@
 - **Pack:** hay uno solo, `frontend/src/data/core-rules.cprpack.json` [Claude Code · 2026-12-04].
 - **Decisiones de Giuliano:**
   - Todo canon: borrar lo inventado, sin homebrew. NET Actions según CEMK (hasta 3).
-  - [Claude Code · 2026-11-25] Única excepción: los 33 drones y robots de **Corgo's 77 Collection V3** (plan 35). Van con `homebrew: true`, la fuente `homebrew_corgo77` y el sello violeta 🧪 HOMEBREW, visibles y filtrables. Las armas homebrew de ese PDF no entran al catálogo. Cualquier otro homebrew necesita un OK nuevo.
+  - [Claude Code · 2026-11-25] Única excepción: **Corgo's 77 Collection V3**. Va con `homebrew: true`, la fuente `homebrew_corgo77` y el sello violeta 🧪 HOMEBREW, visible y filtrable. Los drones y robots, en el bestiario (plan 35). [Claude Code · 2026-12-12] El resto del PDF, en la tienda Homebrew, aparte de la oficial (plan 37); reemplaza la exclusión del plan 35. Cualquier otro homebrew necesita un OK nuevo.
   - Elflines Online queda fuera de alcance.
 - **PDFs:** `D:\Documentos\CP RED TEST ANTIGRAVITY\`, con las carpetas `Core-Rules\`, `Sourcebooks\` (Interface RED 1-4), `DLC-Supplements\` (Hardened en `Hardened-Enemies\`) y `Reference-Aids\`.
 - **Publicar:**
@@ -62,6 +63,9 @@
 2. Vista simple para jugadores, en pausa: `docs/ideas/vista-simple.md`.
 3. Plan 34 (Night Market Index), sin empezar.
 4. Sin plan: libros que quedan en `docs/BIBLIOTECA.md` y discrepancias de combate de `PROJECT_STATUS_AND_ROADMAP.md`.
+
+- [Claude Code · 2026-12-12] Pedido de Giuliano para después de Corgo. Lleva su propio plan:
+  - **Tracker de enemigos para el GM.** Ya existe la columna "Encuentro" de Modo GM (`features/gmmode/GmActorsPanels.tsx`, `store/encounterStore.ts`), pero la lista muestra solo HP e iniciativa: SP, balas, heridas y ataques están adentro de cada fila. Idea: un tablero con todos los enemigos a la vez sobre el mismo store, sin duplicar datos.
 
 ## Notas y bloqueos
 - **Seguridad:** `origin` sin token. Push con Git Credential Manager; `gh` con su propio login en `.tools/gh-config`. No volver a pegar tokens en la URL.

@@ -6,6 +6,8 @@ import {
 } from './ripperdocZones';
 import { CyberwareIcon } from './CyberwareIcon';
 import { getCyberwareArt } from './cyberwareCardArt';
+import { HomebrewBadge } from '../../components/HomebrewBadge';
+import { isHomebrewId } from '../../data/homebrew/homebrewIds';
 
 export interface ZoneDetailPanelProps {
   selectedZone: AnatomicalZoneKey | null;
@@ -66,7 +68,7 @@ export function ZoneDetailPanel({ selectedZone, installed, onInspect, onInstall 
                   <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-tech text-xs font-bold text-white truncate">
-                      {item.name}
+                      {isHomebrewId(item.id) && <><HomebrewBadge short />{' '}</>}{item.name}
                       {art && (
                         <span className="ml-1.5 align-middle text-[8px] font-mono-code font-black px-1 border border-[#fcee0a]/60 text-[#fcee0a]">
                           ▣ CARTA

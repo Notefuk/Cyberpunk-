@@ -131,6 +131,12 @@ export function getWeaponClassAndRebuildInfo(weapon: any): WeaponClassAndRebuild
       'Arma de Proyectiles Silenciosa (Archery, 2 manos). Dispara flechas o virotes reutilizables si no se rompen. Silenciosa e indetectable por sensores acústicos.';
   }
 
+  // v5.52.0 (plan 37): las armas homebrew traen su clase; los números que valen son los de su ficha. [Claude Code · 2026-12-12]
+  if (weapon.homebrew && weapon.weaponClass) {
+    weaponClass = weapon.weaponClass;
+    weaponClassTooltip = `${weapon.weaponClass} homebrew (Corgo's 77). Valen el daño, el ROF, las manos y la tabla de rango de su ficha, que pueden ser distintos a los oficiales.`;
+  }
+
   // Determinar Rebuild 2077 si aplica
   const rebuildOverride = weapon.rebuild2077;
   let rebuildType: 'power' | 'tech' | 'smart' | 'exotic' | null = null;
@@ -477,7 +483,7 @@ export const CYBERWARE_CATEGORY_TOOLTIPS: Record<string, CyberwareCategoryToolti
     humanityLossRule: '0 (Cero) para la suite universal estándar en la era 2077.',
     description:
       'La plataforma neuronal omnipresente de 2077. Conecta todos los sentidos con la red, permite pagos instantáneos con crédito cifrado, proyección de HUD y ejecución de Quickhacks a 50m.',
-    keyExamples: ['Paraline Mk.1-5 Cyberdeck', 'Paraline Self-ICE', 'Kiroshi Starlight Optics', 'Moore Tech Berserk']
+    keyExamples: ['Paraline Mk.1-5 Cyberdeck', 'Paraline Self-ICE', 'Kiroshi Starlight Eyes', 'Moore Tech Berserk']
   },
   fbc: {
     id: 'fbc',

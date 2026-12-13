@@ -1529,7 +1529,7 @@ export function getSummaryWarnings(draft: CreatorDraft, built: { sheet: Characte
   if (pricey.length > 0 && !draft.noFixerDouble) {
     out.push({
       id: 'expensive-no-fixer',
-      message: `${pricey.join(', ')}: sin un Fixer solo se consigue hasta Premium (100 €$). Pedile al GM un contacto o marcá "Sin Fixer: pagar el doble" (CEMK p.26).`,
+      message: `${pricey.join(', ')}: sin un Fixer solo se consigue hasta Premium (menos de 500 €$). Pedile al GM un contacto o marcá "Sin Fixer: pagar el doble" (CEMK p.26).`,
       source: { book: 'Core RED', page: 385 }
     });
   }

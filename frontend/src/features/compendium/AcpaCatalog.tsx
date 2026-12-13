@@ -1,5 +1,6 @@
 // [Claude Code · 2026-11-12] v5.26.0 (plan 30): armador de ACPA y las 10 de fábrica.
 // Fuente: "Solo of Fortune 2045", Interface RED Vol. 5, pp.133-142.
+import { isForSale } from '../../data/folioOnlyCyberware';
 import { useMemo, useState } from 'react';
 import coreData from '../../data/core-rules.cprpack.json';
 import {
@@ -17,7 +18,7 @@ import {
 import { acpaStateFrom, acpaStateFromPrebuilt, buildAcpa, prebuiltAcpaStats, type AcpaOnboardItem, type AcpaStats } from '../../engine/acpa';
 import { useCharacterStore } from '../../store/useCharacterStore';
 
-type CatalogRow = { name: string; cost?: number; type?: string };
+type CatalogRow = { id: string; name: string; cost?: number; type?: string };
 const pack = coreData as unknown as { weapons: CatalogRow[]; cyberware: CatalogRow[] };
 
 const WEAPON_OPTIONS: AcpaOnboardItem[] = pack.weapons
@@ -27,7 +28,7 @@ const WEAPON_OPTIONS: AcpaOnboardItem[] = pack.weapons
 // IR5 p.135: no se instalan Linear Frames extra ni ciberware que da o restaura SP. Tampoco cuerpos (paquetes bioexóticos).
 const CYBER_EXCLUDED = /linear frame|subdermal|skin weave|plating|armor/i;
 const CYBER_OPTIONS: AcpaOnboardItem[] = pack.cyberware
-  .filter((c) => !CYBER_EXCLUDED.test(c.name) && !/Package/.test(c.type ?? ''))
+  .filter((c) => isForSale(c) && !CYBER_EXCLUDED.test(c.name) && !/Package/.test(c.type ?? ''))
   .map((c) => ({ name: c.name, cost: c.cost ?? 0 }))
   .sort((a, b) => a.name.localeCompare(b.name));
 
@@ -103,7 +104,8 @@ function OnboardPicker({
   );
 }
 
-export function AcpaCatalog() {
+/** `only`: ids de fábrica que pasan los filtros de la Tienda (v5.51.0). */
+export function AcpaCatalog({ only }: { only: string[] }) {
   const [frame, setFrame] = useState<AcpaFrameId>('sigma');
   const [shell, setShell] = useState<AcpaShellId>('salvaged');
   const [tunings, setTunings] = useState<AcpaTunings>({ acceleration: 'A', hydraulics: 'A', maneuverability: 'A', weight: 'A' });
@@ -238,7 +240,7 @@ export function AcpaCatalog() {
       <section className="space-y-2" aria-label="ACPA de fábrica">
         <h3 className="text-sm font-bold font-mono-code text-[#f97316]">ACPA de fábrica (pp.138-142)</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-          {ACPA_PREBUILTS.map((p) => {
+          {ACPA_PREBUILTS.filter((p) => only.includes(p.id)).map((p) => {
             const s = prebuiltAcpaStats(p);
             const frameName = ACPA_FRAMES.find((f) => f.id === p.frame)?.name;
             const shellName = ACPA_SHELLS.find((x) => x.id === p.shell)?.name;

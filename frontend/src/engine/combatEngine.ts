@@ -235,6 +235,10 @@ export function createDamageRoll(
     for (let i = 0; i < diceCount; i++) {
       diceResults.push(Math.floor(Math.random() * 6) + 1);
     }
+    // v5.52.0 (plan 37): "6d6 menos el más bajo" y "7d6 menos los 2 más bajos", de Corgo's 77. Los dados que se sacan
+    // no suman ni cuentan para la Critical Injury. [Claude Code · 2026-12-12]
+    const drop = /menos (?:el|los (\d+)) más bajos?/i.exec(damageFormula || '');
+    if (drop) diceResults = [...diceResults].sort((a, b) => b - a).slice(0, Math.max(1, diceCount - Number(drop[1] ?? 1)));
     baseDamageTotal = diceResults.reduce((sum, val) => sum + val, 0);
   }
 

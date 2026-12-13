@@ -1,0 +1,1439 @@
+{
+ "source": "Corgo's 77 Collection V3",
+ "sign": "[Claude Code · 2026-12-12]",
+ "note": "Accesorios y mods de armas, pp.8-22. Los ejemplos armados de las pp.22-23 no se venden y no van.",
+ "items": [
+  {
+   "id": "c77-att-autoloader",
+   "name": "Autoloader",
+   "page": 8,
+   "group": "capacity",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Pistolas y SMG sin Drum Magazine ni Belt Box. Con el cargador vacío, gastás tu Move Action para recargar sin usar la Acción. Después queda vacío: rearmarlo cuesta 1 Acción. Se puede recargar normal mientras tanto. No entra en un Magrail Kit."
+  },
+  {
+   "id": "c77-att-backpack-magazine",
+   "name": "Backpack Magazine",
+   "page": 8,
+   "group": "capacity",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "slots": 1,
+   "description": "Armas a distancia, menos arcos. Suma balas según la columna Backpack de la tabla de capacidad. Trae una mochila de munición: conectarla cuesta 1 Acción, ponérsela o sacársela otra. Recargar lleva 2 Acciones más; el arma no se oculta ni se monta en un Cyberlimb o vehículo. Sin BODY 13, DEX y MOVE -1 con la mochila puesta. Solo un accesorio de capacidad por arma."
+  },
+  {
+   "id": "c77-att-belt-box",
+   "name": "Belt Box",
+   "page": 8,
+   "group": "capacity",
+   "cost": 750,
+   "costTier": "Expensive",
+   "slots": 2,
+   "description": "Armas a distancia, menos arcos. Suma balas según la columna Belt Box de la tabla de capacidad. El arma no se oculta ni va como Popup Weapon, y recargar lleva 1 Acción más. Solo un accesorio de capacidad por arma."
+  },
+  {
+   "id": "c77-att-expanded-battery",
+   "name": "Expanded Battery",
+   "page": 8,
+   "group": "capacity",
+   "cost": 100,
+   "costTier": "Premium",
+   "slots": 1,
+   "description": "Armas que gastan batería (Microwaver, Shrieker y similares). Suma cargas según la columna Extended de la tabla de capacidad. Los repuestos de batería cuestan 100 €$ más; se recargan en 1 hora."
+  },
+  {
+   "id": "c77-att-flared-magwell",
+   "name": "Flared Magwell",
+   "page": 8,
+   "group": "capacity",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 0,
+   "description": "Armas sin accesorio de capacidad puesto. Instalarlo pide Weaponstech DV21; uno por arma. Da 1 ranura que solo acepta accesorios de capacidad y se suma a las ranuras libres."
+  },
+  {
+   "id": "c77-att-mag-coupler",
+   "name": "Mag Coupler",
+   "page": 8,
+   "group": "capacity",
+   "cost": 750,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Assault Rifles, Sniper Rifles y Shotguns con cargador extraíble, sin Belt Box ni Backpack Magazine. Con el cargador vacío y el arma a dos manos, gastás tu Move Action para recargar sin usar la Acción. Rearmarlo cuesta 1 Acción. El arma no se oculta ni va como Popup Weapon."
+  },
+  {
+   "id": "c77-att-quick-release",
+   "name": "Quick Release",
+   "page": 8,
+   "group": "capacity",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Armas a distancia. Con dos armas que lo tengan y usen la misma Skill, recargás las dos con una sola Acción. No quita las Acciones de recarga extra que pida un arma."
+  },
+  {
+   "id": "c77-att-auto-compensator",
+   "name": "Auto-Compensator",
+   "page": 8,
+   "group": "barrels",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Armas con Autofire o Suppressive Fire. +1 a los Checks de Autofire y -1 a los de ocultar el arma. No va con otro accesorio de boca."
+  },
+  {
+   "id": "c77-att-breaching-muzzle",
+   "name": "Breaching Muzzle",
+   "page": 8,
+   "group": "barrels",
+   "cost": 100,
+   "costTier": "Premium",
+   "slots": 1,
+   "description": "Shotguns. Contra cobertura a 2 m o menos, el ataque acierta solo y hace el doble de daño. Con Shells, además daña como un explosivo a quien esté detrás si la cobertura cae. No va con otro accesorio de boca."
+  },
+  {
+   "id": "c77-att-gatling-barrel",
+   "name": "Gatling Barrel",
+   "page": 9,
+   "group": "barrels",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Armas con Autofire, menos pistolas. El arma pasa a dos manos y gasta el doble de balas en Autofire y Suppressive Fire. Si superás el DV por solo 1, el multiplicador igual es x2 (si ya era así, sube 1, hasta x3). Resistir su Suppressive Fire tiene -2. Uno por arma; no va con Telescopic Barrel."
+  },
+  {
+   "id": "c77-att-heavy-barrel",
+   "name": "Heavy Barrel",
+   "page": 9,
+   "group": "barrels",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Heavy SMG, Assault Rifles y Machine Guns. En Autofire podés aceptar -2 y gastar el doble de balas para tirar 1d10 en lugar de uno de los d6 de daño. Ese d10 no explota ni cuenta para Critical Injuries. Uno por arma; no va con Telescopic Barrel."
+  },
+  {
+   "id": "c77-att-improved-silencer",
+   "name": "Improved Silencer",
+   "page": 9,
+   "group": "barrels",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Armas a distancia no explosivas, menos arcos y ballestas. Funciona como Silencer y da -2 a los Checks de Perception para oír el disparo. Se suma con Subsonic Ammunition. No va con otro accesorio de boca."
+  },
+  {
+   "id": "c77-att-multi-purpose-muzzle-device",
+   "name": "Multi-Purpose Muzzle Device",
+   "page": 9,
+   "group": "barrels",
+   "cost": 1500,
+   "costTier": "Very Expensive",
+   "slots": 1,
+   "description": "Armas a distancia, menos arcos y ballestas. Funciona como Silencer y da +1 a Autofire y a los Ricochet Attacks que no sean apuntados. No va con otro accesorio de boca."
+  },
+  {
+   "id": "c77-att-ricochet-compensator",
+   "name": "Ricochet Compensator",
+   "page": 9,
+   "group": "barrels",
+   "cost": 100,
+   "costTier": "Premium",
+   "slots": 1,
+   "description": "Armas con Power Rebuild. +1 a los Ricochet Attacks que no sean apuntados y -1 a los Checks de ocultar el arma. No va con otro accesorio de boca."
+  },
+  {
+   "id": "c77-att-telescopic-barrel-handle",
+   "name": "Telescopic Barrel / Handle",
+   "page": 9,
+   "group": "barrels",
+   "cost": 800,
+   "costTier": "Very Expensive",
+   "slots": 1,
+   "description": "Armas que acepten cambios de tabla de rango o de alcance cuerpo a cuerpo. Permite instalar dos de esos cambios y pasar de uno a otro en 1 minuto, sin tirada; solo uno está activo. No va con Gatling Barrel ni Heavy Barrel."
+  },
+  {
+   "id": "c77-att-airburst-link",
+   "name": "Airburst Link",
+   "page": 9,
+   "group": "grips",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Lanzagranadas y lanzacohetes. Pide Smartgun Link o Smart Scope con Targeting Scope. Con un explosivo que hace daño podés aceptar -4 al ataque: si acierta y causa una Critical Injury, es en la cabeza en vez del cuerpo."
+  },
+  {
+   "id": "c77-att-angled-foregrip",
+   "name": "Angled Foregrip",
+   "page": 9,
+   "group": "grips",
+   "cost": 250,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Armas a distancia de dos manos. Pide Skill 7 en el arma o Combat Awareness 2. Baja en 1 el total de penalidades por armadura, Critical Injuries y Wound State al atacar, o en 2 con Aimed Shot. No admite accesorios bajo cañón ni Foregrip."
+  },
+  {
+   "id": "c77-att-biometric-lock",
+   "name": "Biometric Lock",
+   "page": 9,
+   "group": "grips",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 0,
+   "description": "Cualquier arma. Instalarlo pide Electronics/Security Tech DV17. Solo la usa quien esté autorizado; en armas cuerpo a cuerpo bloquea sus funciones especiales. Saltarlo: Electronics/Security Tech DV17 y 1 minuto. Si el arma ya tenía uno, sube a DV24 y da una descarga como la de un Stun Baton a los no autorizados."
+  },
+  {
+   "id": "c77-att-chainsaw-grip",
+   "name": "Chainsaw Grip",
+   "page": 10,
+   "group": "grips",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Assault Rifles, Heavy SMG, Shotguns y Machine Guns. +1 a Autofire y a Shotgun Shells contra blancos a 12 m o menos. El arma pide dos manos, no hace Aimed Shots, no va como Popup Weapon ni en vehículos. No va con Cheek Rest, miras ni culatas."
+  },
+  {
+   "id": "c77-att-cocking-lever",
+   "name": "Cocking Lever",
+   "page": 10,
+   "group": "grips",
+   "cost": 250,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Ballestas. Con 1 Acción la tensás: el próximo ataque hace +1d6 de daño y, si baja la armadura, le quita 1 SP más. Después hay que volver a tensarla."
+  },
+  {
+   "id": "c77-att-flexible-grip",
+   "name": "Flexible Grip",
+   "page": 10,
+   "group": "grips",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 0,
+   "description": "Armas cuerpo a cuerpo no ocultables. Con 1 Acción se pliega o se extiende. Plegada se puede ocultar, pero no usar."
+  },
+  {
+   "id": "c77-att-foregrip",
+   "name": "Foregrip",
+   "page": 10,
+   "group": "grips",
+   "cost": 250,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Armas a distancia. Un arma de una mano cuenta como de Calidad Excelente mientras la usás con dos. Si ya era Excelente, o es de dos manos con Laser Sight, da +1 Complementario a Aimed Shots y modos alternativos. Una de mala calidad se sigue trabando con un 1. No se oculta ni admite accesorios bajo cañón."
+  },
+  {
+   "id": "c77-att-melee-range-modification",
+   "name": "Melee Range Modification",
+   "page": 10,
+   "group": "grips",
+   "cost": 100,
+   "costTier": "Premium",
+   "slots": 0,
+   "description": "Armas cuerpo a cuerpo. Cambia su alcance; el daño queda igual y solo se instala uno. Light y Medium: mango de lanzar (tabla Shortbow), largo (4 m), muy largo (6 m, tabla Bow) o cadena (10 m). Heavy y Very Heavy: largo (4 m) o muy largo (6 m, tabla Bow). Con mango largo no se oculta; con uno muy largo baja a ROF 1 y pide BODY 14 para usarla a una mano."
+  },
+  {
+   "id": "c77-att-rubber-grip",
+   "name": "Rubber Grip",
+   "page": 10,
+   "group": "grips",
+   "cost": 200,
+   "costTier": "Expensive",
+   "slots": 0,
+   "description": "Armas a distancia. Contra blancos a 50 m o menos, baja en 1 el total de penalidades del ataque. Uno por arma; no funciona en ciberware, Battlegloves ni montajes de vehículo."
+  },
+  {
+   "id": "c77-att-bladed-limbs",
+   "name": "Bladed Limbs",
+   "page": 10,
+   "group": "internals",
+   "cost": 100,
+   "costTier": "Premium",
+   "slots": 0,
+   "description": "Arcos. Instalarlo pide Weaponstech DV17. Con 1 Acción ponés o sacás un arma cuerpo a cuerpo en el arco. Cambiar entre una y otra no gasta Acción, pero se hace al empezar el turno. El BODY que pida cada una vale para las dos."
+  },
+  {
+   "id": "c77-att-collapsible-frame",
+   "name": "Collapsible Frame",
+   "page": 11,
+   "group": "internals",
+   "cost": 250,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Arcos no ocultables. Se pliega sin Acción: plegado se oculta, pero no dispara. El turno en que lo desplegás no podés hacer Aimed Shots."
+  },
+  {
+   "id": "c77-att-constant-recoil-system",
+   "name": "Constant Recoil System",
+   "page": 11,
+   "group": "internals",
+   "cost": 250,
+   "costTier": "Expensive",
+   "slots": 0,
+   "description": "Armas con Autofire (Assault Rifle). Instalarlo pide Weaponstech DV17. Cambia ese modo por Autofire (Machine Gun 3), o (Machine Gun 4) en un arma de Calidad Excelente."
+  },
+  {
+   "id": "c77-att-efficient-autosear",
+   "name": "Efficient Autosear",
+   "page": 11,
+   "group": "internals",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Armas que gastan 10 balas en Autofire, menos Machine Guns. Ahora gastan 6."
+  },
+  {
+   "id": "c77-att-electrothermal-enhancement-ete",
+   "name": "Electrothermal Enhancement (ETE)",
+   "page": 11,
+   "group": "internals",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "El doble de lo que cuesta el arma, mínimo 1000 €$.",
+   "slots": 0,
+   "description": "Armas que solo disparan Bullets, Slugs o Shells. Instalarlo pide Weaponstech DV24 y no se puede sacar. +2d6 de daño en Single Shot y con Shells; más allá de 25 m, +1 al ataque si el DV es 21 o más, o +2 si es 24 o más. A cambio, pierde Autofire, Suppressive Fire y ráfagas, sus requisitos de BODY suben 3, hay que accionar el cerrojo con 1 Acción después de disparar, y su munición cuesta el doble y sube una categoría."
+  },
+  {
+   "id": "c77-att-folding-structure",
+   "name": "Folding Structure",
+   "page": 11,
+   "group": "internals",
+   "cost": 100,
+   "costTier": "Premium",
+   "slots": 1,
+   "description": "Armas no ocultables de Archery, Handgun o Shoulder Arms que no usen Slugs ni Shells, menos arcos. Con 1 Acción se pliega: plegada se oculta, aunque tiene -2 al ataque. No cuenta con Drum Magazine o Belt Box. No va como Popup Weapon ni en un Magrail Kit."
+  },
+  {
+   "id": "c77-att-headhopper",
+   "name": "Headhopper",
+   "page": 11,
+   "group": "internals",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "slots": 1,
+   "description": "Armas a distancia con Smart Rebuild. Aimed Shots con Improved Smart Ammunition: +1d6 de daño. Un Tech no puede mejorar ese bono."
+  },
+  {
+   "id": "c77-att-headtoll",
+   "name": "Headtoll",
+   "page": 11,
+   "group": "internals",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "slots": 1,
+   "description": "Assault Rifles, arcos, ballestas y Sniper Rifles sin Autofire ni Suppressive Fire. Aimed Shots: +1d6 de daño. Un Tech no puede mejorar ese bono."
+  },
+  {
+   "id": "c77-att-shotgun-rechamber",
+   "name": "Shotgun Rechamber",
+   "page": 12,
+   "group": "internals",
+   "cost": 250,
+   "costTier": "Expensive",
+   "slots": 0,
+   "description": "Armas que disparan Slugs o Shells. Instalarlo pide Weaponstech DV17 y no se puede sacar. +1d6 de daño con las dos, hasta 5d6. El arma pasa a dos manos, salvo que esté en ciberware."
+  },
+  {
+   "id": "c77-att-supercharger",
+   "name": "Supercharger",
+   "page": 12,
+   "group": "internals",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "slots": 1,
+   "description": "Armas con Tech Rebuild. Cargarlo pide solo la mitad de tu MOVE, antes de moverte."
+  },
+  {
+   "id": "c77-att-vivisector",
+   "name": "Vivisector",
+   "page": 12,
+   "group": "internals",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Shotguns. Con Shells, si causás una Critical Injury tirás dos veces en la tabla y elegís una."
+  },
+  {
+   "id": "c77-att-zenith",
+   "name": "Zenith",
+   "page": 12,
+   "group": "internals",
+   "cost": 100,
+   "costTier": "Premium",
+   "slots": 1,
+   "description": "Pistolas, arcos y ballestas. +1 al primer Single Shot que hagas con el arma en cada combate."
+  },
+  {
+   "id": "c77-att-magrail-kit",
+   "name": "Magrail Kit",
+   "page": 12,
+   "group": "mounts",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 0,
+   "description": "Armas a distancia. Instalarlo pide Weaponstech DV17; uno por arma. Da 2 ranuras para accesorios de 1 ranura que no sean de capacidad."
+  },
+  {
+   "id": "c77-att-variable-scope-mount",
+   "name": "Variable Scope Mount",
+   "page": 12,
+   "group": "mounts",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 0,
+   "description": "Armas a distancia. Instalarlo pide Weaponstech DV17; uno por arma. Da 3 ranuras solo para miras. No va con Compatibility Rail."
+  },
+  {
+   "id": "c77-att-gaki-sniping-scope",
+   "name": "Gaki Sniping Scope",
+   "page": 12,
+   "group": "scopes",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "slots": 1,
+   "description": "Assault Rifles y Sniper Rifles con Smartgun Link. Funciona como Sniping Scope y ve detalle hasta 1000 m. En Aimed Shots o tomando tiempo extra, +1 más allá de 101 m o +2 más allá de 201 m."
+  },
+  {
+   "id": "c77-att-laser-sight",
+   "name": "Laser Sight",
+   "page": 12,
+   "group": "scopes",
+   "cost": 200,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Armas a distancia sin Smartgun Link ni Smart Rebuild. Se prende con 1 Acción. Prendida, el arma cuenta como de Calidad Excelente, pero tenés -2 a Stealth (-4 ante quien vea infrarrojo). Si ya era Excelente, podés marcar un blanco: quien vea el láser tiene +1 Complementario para dispararle hasta tu próximo turno. Una de mala calidad se sigue trabando con un 1."
+  },
+  {
+   "id": "c77-att-ir-uv-laser-sight",
+   "name": "IR/UV Laser Sight",
+   "page": 12,
+   "group": "scopes",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Armas a distancia. Es un Laser Sight que solo sirve si ves infrarrojo o de noche. La penalidad a Stealth baja a 0, o a -2 ante quien también vea así. Se puede combinar con armas Smart."
+  },
+  {
+   "id": "c77-att-long-scope",
+   "name": "Long Scope",
+   "page": 13,
+   "group": "scopes",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Armas a distancia sin Smart Rebuild. Single Shot a dos manos contra blancos entre 13 y 50 m: +1 al ataque."
+  },
+  {
+   "id": "c77-att-jue-long-scope",
+   "name": "Jue Long Scope",
+   "page": 13,
+   "group": "scopes",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "slots": 1,
+   "description": "Armas sin Smart Rebuild. Es un Long Scope con el Targeting Scope incluido, que funciona sin conectarse."
+  },
+  {
+   "id": "c77-att-saika-long-scope",
+   "name": "Saika Long Scope",
+   "page": 13,
+   "group": "scopes",
+   "cost": 1500,
+   "costTier": "Luxury",
+   "slots": 1,
+   "description": "Armas sin Smart Rebuild, con Smartgun Link. Es un Long Scope que da +1 más a los ataques de Hold Action contra blancos entre 13 y 50 m que se muevan o salgan de cobertura."
+  },
+  {
+   "id": "c77-att-rangefinder-scope",
+   "name": "Rangefinder Scope",
+   "page": 13,
+   "group": "scopes",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Armas sin Smart Rebuild. Pide Sniping Scope o Smart Scope con TeleOptics. A 51 m o más, el bono por tomar tiempo extra o por un Complementary Skill Check sube 1 (+2 en total)."
+  },
+  {
+   "id": "c77-att-reflex-sight",
+   "name": "Reflex Sight",
+   "page": 13,
+   "group": "scopes",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Armas sin Smart Rebuild. Si el arma está en mano en la primera ronda, tu Iniciativa sube 1 mientras la sigas usando. No va con otras miras, salvo en un Variable Scope Mount."
+  },
+  {
+   "id": "c77-att-short-scope",
+   "name": "Short Scope",
+   "page": 13,
+   "group": "scopes",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Armas sin Smart Rebuild. Single Shot a dos manos contra blancos a 12 m o menos: +1 al ataque. No se suma con Glow Sights."
+  },
+  {
+   "id": "c77-att-kanetsugu-short-scope",
+   "name": "Kanetsugu Short Scope",
+   "page": 13,
+   "group": "scopes",
+   "cost": 1500,
+   "costTier": "Luxury",
+   "slots": 1,
+   "description": "Armas sin Smart Rebuild, con Smartgun Link. Es un Short Scope que da +1 más a los ataques de Hold Action contra blancos a 12 m o menos que se muevan o salgan de cobertura."
+  },
+  {
+   "id": "c77-att-smart-scope",
+   "name": "Smart Scope",
+   "page": 13,
+   "group": "scopes",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 2,
+   "description": "Armas sin Smart Rebuild. Trae 2 ranuras para Cybereye Options: tenés sus efectos mientras usás el arma, como si fueran un par."
+  },
+  {
+   "id": "c77-att-sonar-sensor",
+   "name": "Sonar Sensor",
+   "page": 13,
+   "group": "scopes",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Armas a distancia. Pantalla lateral que se despliega sin Acción; desplegada, el arma no se oculta. Avisa con un pitido y la dirección de cada cosa nueva que se mueva a 25 m, incluso bajo el agua. No atraviesa coberturas, salvo Bulletproof Shields."
+  },
+  {
+   "id": "c77-att-bipod",
+   "name": "Bipod",
+   "page": 13,
+   "group": "stocks",
+   "cost": 100,
+   "costTier": "Premium",
+   "slots": 1,
+   "description": "Armas a distancia. Con 1 Acción lo apoyás en una cobertura o en el piso (Prone): el arma cuenta como montada y da +1 a todos los ataques. Mientras, no podés moverte ni esquivar disparos. Plegarlo no gasta Acción. El arma no se oculta."
+  },
+  {
+   "id": "c77-att-buffer-stock",
+   "name": "Buffer Stock",
+   "page": 13,
+   "group": "stocks",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Armas con Autofire. A dos manos, en Autofire tirás 1d6 más y sacás el dado más bajo antes de multiplicar. No entra en un Magrail Kit ni va con Precision Stock."
+  },
+  {
+   "id": "c77-att-cheek-rest",
+   "name": "Cheek Rest",
+   "page": 14,
+   "group": "stocks",
+   "cost": 100,
+   "costTier": "Premium",
+   "slots": 0,
+   "description": "Armas de dos manos de Archery o Shoulder Arms, menos arcos. Instalarlo pide Weaponstech DV17. Tomar tiempo extra en un ataque lleva 2 Acciones en vez de 4."
+  },
+  {
+   "id": "c77-att-parallax",
+   "name": "Parallax",
+   "page": 14,
+   "group": "stocks",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Pistolas y SMG. En Aimed Shots podés usar otra tabla de rango: Snubnose Pistol pasa a Long Barrel Pistol; Pistol, a Subcompact SMG; Long Barrel Pistol, a Carbine."
+  },
+  {
+   "id": "c77-att-precision-stock",
+   "name": "Precision Stock",
+   "page": 14,
+   "group": "stocks",
+   "cost": 250,
+   "costTier": "Expensive",
+   "slots": 0,
+   "description": "Assault Rifles, ballestas y Sniper Rifles. Instalarlo pide Weaponstech DV17. Desenfundar cuesta 1 Acción siempre. Prone o con bípode, si sacás 2 en un Single Shot sumás +1, y si sacás 1 sumás +2. No va con Buffer Stock, Constant Recoil System ni Folding Structure."
+  },
+  {
+   "id": "c77-att-stock-pocket",
+   "name": "Stock Pocket",
+   "page": 14,
+   "group": "stocks",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 0,
+   "description": "Armas a distancia de dos manos. Instalarlo pide Weaponstech DV17. Hueco hermético de 5 x 10 cm en la culata: lo que guardes ahí queda oculto sin tirada."
+  },
+  {
+   "id": "c77-att-binary-trigger",
+   "name": "Binary Trigger",
+   "page": 14,
+   "group": "triggers",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 0,
+   "description": "Pistolas, SMG y Assault Rifles que no usen Heavy Weapons. Instalarlo pide Weaponstech DV21. Pierde Autofire y Suppressive Fire. En Single Shot podés gastar el doble de balas y aceptar -2: si acierta, +2 al daño antes de la armadura. No va con Match Trigger ni Solenoid Mechanism."
+  },
+  {
+   "id": "c77-att-match-trigger",
+   "name": "Match Trigger",
+   "page": 14,
+   "group": "triggers",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 0,
+   "description": "Armas a distancia, menos arcos. Instalarlo pide Weaponstech DV21. Esquivar tus Aimed Shots y ataques de Hold Action tiene -1. No va con Binary Trigger ni Solenoid Mechanism."
+  },
+  {
+   "id": "c77-att-chainknife-bayonet",
+   "name": "Chainknife Bayonet",
+   "page": 14,
+   "group": "underbarrel",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 2,
+   "description": "Armas a distancia. A dos manos, el arma también sirve como IMI Chainknife (12 Days of Gunmas p.3). Encendida, hay que apagarla con 1 Acción antes de guardar el arma. El arma no se oculta."
+  },
+  {
+   "id": "c77-att-crossbow-underbarrel",
+   "name": "Crossbow Underbarrel",
+   "page": 14,
+   "group": "underbarrel",
+   "cost": 250,
+   "costTier": "Expensive",
+   "slots": 2,
+   "description": "Armas a distancia, menos arcos. A dos manos, el arma también sirve como Crossbow (Core p.94), con cualquier munición de flecha. El arma no se oculta."
+  },
+  {
+   "id": "c77-att-flamethrower-underbarrel",
+   "name": "Flamethrower Underbarrel",
+   "page": 14,
+   "group": "underbarrel",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 2,
+   "description": "Armas a distancia, menos pistolas y arcos. A dos manos, también sirve como Flamethrower (Core p.348) con Heavy Weapons y 2 disparos. El arma no se oculta."
+  },
+  {
+   "id": "c77-att-microwaver-underbarrel",
+   "name": "Microwaver Underbarrel",
+   "page": 14,
+   "group": "underbarrel",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 2,
+   "description": "Armas a distancia, menos arcos. A dos manos, también sirve como Microwaver (Core pp.348-349) con la Skill del arma. Batería de 4 disparos que se recarga en 1 hora; cada repuesto, 50 €$. El arma no se oculta."
+  },
+  {
+   "id": "c77-att-micromissile-underbarrel",
+   "name": "Micromissile Underbarrel",
+   "page": 14,
+   "group": "underbarrel",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 2,
+   "description": "Armas de Shoulder Arms. A dos manos, también sirve como Missile Launcher (Interface RED 5 p.113) con Heavy Weapons y 3 cohetes. Todos funcionan además como Improved Smart, hacen 5d6 y explotan en 6 x 6 m. El arma no se oculta."
+  },
+  {
+   "id": "c77-att-net-launcher-underbarrel",
+   "name": "Net Launcher Underbarrel",
+   "page": 15,
+   "group": "underbarrel",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 2,
+   "description": "Armas a distancia, menos pistolas y arcos. A dos manos, dispara redes (50 €$ cada una) hasta 25 m, con capacidad 2. No hacen daño: atrapan como el Popup Net Launcher (Black Chrome p.21). El arma no se oculta."
+  },
+  {
+   "id": "c77-att-shrieker-underbarrel",
+   "name": "Shrieker Underbarrel",
+   "page": 15,
+   "group": "underbarrel",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 2,
+   "description": "Armas a distancia, menos arcos. A dos manos, también sirve como Shrieker (Core p.349) con la Skill del arma. Batería de 4 disparos que se recarga en 1 hora; cada repuesto, 50 €$. El arma no se oculta."
+  },
+  {
+   "id": "c77-att-stun-gun-underbarrel",
+   "name": "Stun Gun Underbarrel",
+   "page": 15,
+   "group": "underbarrel",
+   "cost": 100,
+   "costTier": "Premium",
+   "slots": 2,
+   "description": "Armas a distancia, menos arcos. A dos manos, también sirve como Stun Gun (Core p.349) con la Skill del arma. Batería de 4 disparos que se recarga en 1 hora; cada repuesto, 50 €$. El arma no se oculta."
+  },
+  {
+   "id": "c77-att-sling",
+   "name": "Sling",
+   "page": 15,
+   "group": "misc",
+   "cost": 50,
+   "costTier": "Costly",
+   "slots": 0,
+   "description": "Cualquier arma. Si la soltás, queda colgada y guardada sin gastar Acción. Si te la sacan de la mano, no cae al piso, pero acomodarla cuesta 1 Acción. Arrebatártela tiene -2. El arma no se oculta."
+  },
+  {
+   "id": "c77-att-tactical-light",
+   "name": "Tactical Light",
+   "page": 15,
+   "group": "misc",
+   "cost": 100,
+   "costTier": "Premium",
+   "slots": 0,
+   "description": "Armas a distancia. Linterna en el cañón que no ocupa una mano. Anula la penalidad por oscuridad contra lo que ilumina, para vos y para quien vea la luz; no la de humo o niebla. Batería de 2 horas, se recarga en 1; cada repuesto, 20 €$."
+  },
+  {
+   "id": "c77-att-advanced-smartlink",
+   "name": "Advanced Smartlink",
+   "page": 16,
+   "group": "attmods",
+   "cost": 2500,
+   "costTier": "Luxury",
+   "description": "Mod de Smartgun Link o Smart Rebuild. Si sacás 1 al atacar, no tirás el d10 que resta. Lo demás del fallo crítico ocurre igual."
+  },
+  {
+   "id": "c77-att-chipware-link",
+   "name": "Chipware Link",
+   "page": 16,
+   "group": "attmods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Mod de Smartgun Link o Smart Rebuild. Da un Chipware Socket para Memory Chips y Skill Chips. Conectado al arma tenés su efecto, sin Humanity Loss y sin ocupar tus ranuras."
+  },
+  {
+   "id": "c77-att-critochet",
+   "name": "Critochet",
+   "page": 16,
+   "group": "attmods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Mod de Power Rebuild. Si un rebote causa una Critical Injury al azar, tirás dos veces en la tabla y elegís una."
+  },
+  {
+   "id": "c77-att-custom-fitted-magrails",
+   "name": "Custom-Fitted Magrails",
+   "page": 16,
+   "group": "attmods",
+   "cost": 250,
+   "costTier": "Expensive",
+   "description": "Mod de Magrail Kit en armas exóticas. Sus ranuras aceptan accesorios de más de 1 ranura."
+  },
+  {
+   "id": "c77-att-c-thru",
+   "name": "C-Thru",
+   "page": 17,
+   "group": "attmods",
+   "cost": 1500,
+   "costTier": "Very Expensive",
+   "description": "Mod de Tech Rebuild. Cargado, dispara a través de Thick Cover. No deja ver a través: hace falta otra forma de ver al blanco."
+  },
+  {
+   "id": "c77-att-gambiteer",
+   "name": "Gambiteer",
+   "page": 17,
+   "group": "attmods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Mod de Smart Rebuild. La Improved Smart Ammunition repite el ataque con +10 en vez de +14, pero también funciona como Armor-Piercing."
+  },
+  {
+   "id": "c77-att-low-latency",
+   "name": "Low Latency",
+   "page": 17,
+   "group": "attmods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Mod de Smartgun Link o Smart Rebuild. El accesorio deja de dar +1 al ataque. A cambio, si el arma está en mano en la primera ronda, tu Iniciativa sube 2 mientras la sigas usando."
+  },
+  {
+   "id": "c77-att-mini-mag",
+   "name": "Mini-Mag",
+   "page": 17,
+   "group": "attmods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Mod de Extended Magazine. El cargador ya no impide ocultar el arma."
+  },
+  {
+   "id": "c77-att-multi-ammo-selector",
+   "name": "Multi-Ammo Selector",
+   "page": 17,
+   "group": "attmods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Mod de Belt Box, Drum Magazine o pistolas que no aceptan accesorios de capacidad. El cargador lleva hasta 3 tipos de munición y elegís cuál disparar. En ráfaga, todas las balas tienen que ser del mismo tipo."
+  },
+  {
+   "id": "c77-att-panorama",
+   "name": "Panorama",
+   "page": 17,
+   "group": "attmods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Mod de Smart Rebuild. El accesorio deja de dar +1 al ataque. A cambio, la Improved Smart Ammunition repite el ataque si fallás por 7 o menos, en vez de 5."
+  },
+  {
+   "id": "c77-att-pyro",
+   "name": "Pyro",
+   "page": 17,
+   "group": "attmods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Mod de Power Rebuild. Deja de sumar 5 al Bonus Damage. A cambio, una Critical Injury al azar también prende fuego al blanco (Mildly on Fire). Si el ataque ya lo hacía, el fuego sube un nivel."
+  },
+  {
+   "id": "c77-att-solenoid-mechanism",
+   "name": "Solenoid Mechanism",
+   "page": 17,
+   "group": "attmods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Mod de Smartgun Link o Smart Rebuild. Aimed Shots o ataques con tiempo extra más allá de 200 m: la munición también funciona como High Precision. No va con Binary Trigger ni Match Trigger."
+  },
+  {
+   "id": "c77-att-spinetickler",
+   "name": "Spinetickler",
+   "page": 17,
+   "group": "attmods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Mod de Tech Rebuild. Cargado, si causa una Critical Injury al azar no hace Bonus Damage, pero el blanco sufre el efecto de EMP Ammunition. Si el ataque ya lo causaba, resiste con -4."
+  },
+  {
+   "id": "c77-att-swiss-cheese",
+   "name": "Swiss Cheese",
+   "page": 17,
+   "group": "attmods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Mod de Power Rebuild. Deja de sumar 5 al Bonus Damage. A cambio, un ataque que baja la armadura y causa una Critical Injury al azar le quita 1 SP más."
+  },
+  {
+   "id": "c77-att-twin-linked",
+   "name": "Twin-Linked",
+   "page": 17,
+   "group": "attmods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Mod de Smartgun Link o Smart Rebuild. Con varias armas que lo tengan, disparás todas juntas al mismo blanco y en el mismo modo. Se tira contra el DV más alto y con la Skill más baja. Si acierta, se usa el daño más alto y se suma 1 por cada d6 que tirarían las otras."
+  },
+  {
+   "id": "c77-att-airstrike",
+   "name": "Airstrike",
+   "page": 18,
+   "group": "weapmods",
+   "cost": 250,
+   "costTier": "Expensive",
+   "description": "Armas cuerpo a cuerpo. Si saltás más de 6 m, tu próximo ataque antes del turno siguiente hace +1d6. Si causa una Critical Injury, el blanco tira Athletics DV13 o cae Prone."
+  },
+  {
+   "id": "c77-att-bleedout",
+   "name": "Bleedout",
+   "page": 18,
+   "group": "weapmods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Armas cuerpo a cuerpo. Sus Critical Injuries hacen 5 más de Bonus Damage."
+  },
+  {
+   "id": "c77-att-boomerang",
+   "name": "Boomerang",
+   "page": 18,
+   "group": "weapmods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Armas cuerpo a cuerpo que se lanzan. Con Targeting Scope activo, el arma vuelve a vos al empezar tu próximo turno."
+  },
+  {
+   "id": "c77-att-covert-build",
+   "name": "Covert Build",
+   "page": 18,
+   "group": "weapmods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Cualquier arma. Ningún escáner de seguridad la detecta. Las armas de fuego no explosivas suman un Improved Silencer que no ocupa ranura."
+  },
+  {
+   "id": "c77-att-cyclone",
+   "name": "Cyclone",
+   "page": 18,
+   "group": "weapmods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Armas cuerpo a cuerpo de ROF 2. Si te moviste más de 8 m desde tu turno anterior y le pegás dos veces al mismo blanco en el turno, recibe 3 de Bonus Damage directo a los HP."
+  },
+  {
+   "id": "c77-att-deflection",
+   "name": "Deflection",
+   "page": 18,
+   "group": "weapmods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Armas cuerpo a cuerpo. Una vez por ronda, al empezar tu turno y sin Acción, entrás en guardia. Pide Speedware, Berserk o Timewarp activo, ninguna baja a REF, DEX o MOVE, y no estar Prone, agarrado ni en un vehículo. Hasta tu próximo turno tenés -2 a REF, DEX y MOVE, usás el arma a dos manos, sin Aimed Shots, y contás con un Bulletproof Shield: 5 HP (mala calidad), 10 (estándar) o 15 (Excelente, o Iniciativa +4 o más). Si se rompe, la calidad del arma baja un nivel; repararla lleva 10 minutos y Weaponstech DV13."
+  },
+  {
+   "id": "c77-att-elegant-speed",
+   "name": "Elegant Speed",
+   "page": 18,
+   "group": "weapmods",
+   "cost": 750,
+   "costTier": "Expensive",
+   "description": "Armas cuerpo a cuerpo, arcos y ballestas. Con Speedware activo, si gastás al menos 1 de LUCK en un ataque que no sea lanzado, sumás +1 más."
+  },
+  {
+   "id": "c77-att-equalizer",
+   "name": "Equalizer",
+   "page": 18,
+   "group": "weapmods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Armas a distancia no explosivas. Si el daño no pasa el SP, tirás 1d6 y lo sumás antes de la armadura. Ese dado no cuenta para Critical Injuries."
+  },
+  {
+   "id": "c77-att-fashionista",
+   "name": "Fashionista",
+   "page": 18,
+   "group": "weapmods",
+   "cost": 100,
+   "costTier": "Premium",
+   "description": "Cualquier arma. Acepta una opción de Fashionware o una cobertura de Cyberlimb, que se compra aparte. No acepta Shift Tacts, Chemskin, Techhair ni Hardened Shielding. Su efecto vale mientras el arma esté a la vista."
+  },
+  {
+   "id": "c77-att-glow-sights",
+   "name": "Glow Sights",
+   "page": 19,
+   "group": "weapmods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Arcos, ballestas, pistolas, SMG y Shotguns sin Smart Rebuild. Single Shot a dos manos contra blancos a 12 m o menos: +1 al ataque. No se suma con Short Scope."
+  },
+  {
+   "id": "c77-att-haemocide",
+   "name": "Haemocide",
+   "page": 19,
+   "group": "weapmods",
+   "cost": 750,
+   "costTier": "Expensive",
+   "description": "Armas cuerpo a cuerpo. Sus ataques funcionan como Explosive Ammunition, con su -2 al ataque y sin Aimed Shots."
+  },
+  {
+   "id": "c77-att-integrated-smartlink",
+   "name": "Integrated Smartlink",
+   "page": 19,
+   "group": "weapmods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Armas a distancia sin Smart Rebuild ni Smartgun Link. Suma un Smartgun Link que no ocupa ranura. El arma solo dispara si estás conectado con Interface Plug o Subdermal Grip."
+  },
+  {
+   "id": "c77-att-javelin",
+   "name": "Javelin",
+   "page": 19,
+   "group": "weapmods",
+   "cost": 100,
+   "costTier": "Premium",
+   "description": "Armas cuerpo a cuerpo Light y Medium que se lanzan. Al lanzarla, el SP del blanco vale la mitad, y puede ser uno de los dos ataques de ROF 2."
+  },
+  {
+   "id": "c77-att-k-o",
+   "name": "K.O.",
+   "page": 19,
+   "group": "weapmods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Armas cuerpo a cuerpo. Si daña la cabeza, el blanco tira Athletics DV13 o cae Prone. Si ya estaba Prone, tira Endurance DV13 o queda Unconscious 30 segundos o hasta que lo despierten. El BODY que pida el arma sube 1."
+  },
+  {
+   "id": "c77-att-kinetic-absorption",
+   "name": "Kinetic Absorption",
+   "page": 19,
+   "group": "weapmods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Armas que piden BODY. Todos sus requisitos de BODY bajan 3 (mínimo 1). Un Tech no puede bajarlos más."
+  },
+  {
+   "id": "c77-att-kinetic-recycler",
+   "name": "Kinetic Recycler",
+   "page": 19,
+   "group": "weapmods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Armas a distancia de ROF 1 que hacen menos de 5d6. Pasa a ser exótica y su capacidad baja a la mitad. Si disparaste en la ronda anterior, funciona con ROF 2."
+  },
+  {
+   "id": "c77-att-kneel",
+   "name": "Kneel!",
+   "page": 19,
+   "group": "weapmods",
+   "cost": 2500,
+   "costTier": "Very Expensive",
+   "description": "Shotguns. Un Aimed Shot que causa Broken Leg hace 5 más de Bonus Damage. Si esa pierna ya estaba rota, pasa a Dismembered Leg."
+  },
+  {
+   "id": "c77-att-menacing",
+   "name": "Menacing",
+   "page": 19,
+   "group": "weapmods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Cualquier arma. +1 Complementario a Facedown o Interrogation si la usás para amenazar. No se suma con otra arma."
+  },
+  {
+   "id": "c77-att-modular-rails",
+   "name": "Modular Rails",
+   "page": 19,
+   "group": "weapmods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Armas a distancia. Suma 2 ranuras. El arma ya no entra en ciberware ni Battlegloves, pero sí en un vehículo."
+  },
+  {
+   "id": "c77-att-oppressor",
+   "name": "Oppressor",
+   "page": 19,
+   "group": "weapmods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Armas con Suppressive Fire. Resistirlo tiene -2. El arma no se puede silenciar."
+  },
+  {
+   "id": "c77-att-pax",
+   "name": "Pax",
+   "page": 19,
+   "group": "weapmods",
+   "cost": 100,
+   "costTier": "Premium",
+   "description": "Armas a distancia no explosivas con Smartgun Link o Smart Rebuild. Podés hacer que un ataque funcione también como Rubber Ammunition. Gasta una batería de 1 uso que se recarga en 1 hora o se cambia con 1 Acción; cada repuesto, 50 €$."
+  },
+  {
+   "id": "c77-att-race-build",
+   "name": "Race Build",
+   "page": 20,
+   "group": "weapmods",
+   "cost": 2000,
+   "costTier": "Very Expensive",
+   "description": "Armas a distancia. Si el arma está en mano en la primera ronda, tu Iniciativa sube 2 mientras la sigas usando. Con Calidad Excelente sube 3, pero perdés su +1 al ataque."
+  },
+  {
+   "id": "c77-att-rapid-fire",
+   "name": "Rapid Fire",
+   "page": 20,
+   "group": "weapmods",
+   "cost": 5000,
+   "costTier": "Luxury",
+   "description": "Armas no explosivas. El ROF sube 1, hasta 2. Si ya era 2, permite Aimed Shots y modos alternativos a ROF 2. Todos los ataques tienen -2 y los requisitos de BODY suben 3."
+  },
+  {
+   "id": "c77-att-recoil-padding",
+   "name": "Recoil Padding",
+   "page": 20,
+   "group": "weapmods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Assault Rifles y Sniper Rifles sin Autofire. Si disparaste en la ronda anterior, podés ceder tu Move Action al empezar el turno para tener +1 a los ataques con el arma."
+  },
+  {
+   "id": "c77-att-reliable",
+   "name": "Reliable",
+   "page": 20,
+   "group": "weapmods",
+   "cost": 100,
+   "costTier": "Premium",
+   "description": "Armas que se traban. Trabada, tiene 50% de funcionar igual. Si falla perdés la Acción, pero en los dos casos se destraba."
+  },
+  {
+   "id": "c77-att-reweighted",
+   "name": "Reweighted",
+   "page": 20,
+   "group": "weapmods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Armas de dos manos. Ahora se usa a una mano, pero no se oculta ni va como Popup Weapon o en un vehículo. Un Tech no puede quitar esas limitaciones."
+  },
+  {
+   "id": "c77-att-shuffler",
+   "name": "Shuffler",
+   "page": 20,
+   "group": "weapmods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Armas que se recargan cediendo el Move Action. Ahora cuesta solo la mitad de tu MOVE, antes de moverte. Recargar de la forma normal lleva 1 Acción más."
+  },
+  {
+   "id": "c77-att-slice-em-up",
+   "name": "Slice 'Em Up",
+   "page": 20,
+   "group": "weapmods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Armas cuerpo a cuerpo con filo. Si causa una Critical Injury, tirás dos veces en la tabla y elegís una."
+  },
+  {
+   "id": "c77-att-solvent",
+   "name": "Solvent",
+   "page": 20,
+   "group": "weapmods",
+   "cost": 2500,
+   "costTier": "Very Expensive",
+   "description": "Armas a distancia no explosivas, de Calidad Excelente. Cada acierto también funciona como Acid Paintball: marca al blanco y le baja 1 SP donde pegó, aunque el daño no pase la armadura."
+  },
+  {
+   "id": "c77-att-sterile-surface",
+   "name": "Sterile Surface",
+   "page": 20,
+   "group": "weapmods",
+   "cost": 250,
+   "costTier": "Expensive",
+   "description": "Armas cuerpo a cuerpo Light. Con 1 Acción la untás con una droga callejera, por 30 minutos o hasta el próximo ataque. Si el daño pasa la armadura, la inyecta como un Airhypo. Un Medtech también puede usar Pharmaceuticals."
+  },
+  {
+   "id": "c77-att-superior-autosear",
+   "name": "Superior Autosear",
+   "page": 20,
+   "group": "weapmods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Armas que gastan 20 balas o más en Autofire. Ahora gastan 10. Si gastaban más de 20, gastan la mitad."
+  },
+  {
+   "id": "c77-att-upsized-power",
+   "name": "Upsized Power",
+   "page": 20,
+   "group": "weapmods",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Lo mismo que cuesta el arma, mínimo 1000 €$.",
+   "description": "Armas no explosivas que hacen daño. +1d6 de daño y +1 al Autofire Rating. El arma no se oculta ni se puede silenciar. Si ya pedía BODY, el requisito sube la mitad de los dados de daño; si no, pasa a pedir uno según la Upsized Recoil Table del PDF, con +2 si es de una mano o arco, +1 con ROF 2 y +2 si solo usa Autofire o tenía 5 o más. Montada, cumple el requisito."
+  },
+  {
+   "id": "c77-att-zero-g",
+   "name": "Zero-G",
+   "page": 21,
+   "group": "weapmods",
+   "cost": 50,
+   "costTier": "Costly",
+   "description": "Armas cuerpo a cuerpo Light, Medium y Heavy que se lanzan. Se lanza hasta 50 m, o 100 m con BODY 12."
+  },
+  {
+   "id": "c77-att-mod-nexus",
+   "name": "Mod Nexus",
+   "page": 21,
+   "group": "techups",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Materiales: lo que cuesta el ítem + 1000 €$. La hace un Tech.",
+   "description": "Mejora de Tech (DV24). El arma acepta un Weapon Mod más, hasta 2, sin repetir."
+  },
+  {
+   "id": "c77-att-rebuild-reduction",
+   "name": "Rebuild Reduction",
+   "page": 21,
+   "group": "techups",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Materiales: lo que cuesta el ítem + 1000 €$. La hace un Tech.",
+   "description": "Mejora de Tech (DV24) para un Rebuild. Ocupa 1 ranura menos: 1 para Tech y Smart, 0 para Power. Ya no se puede sacar del arma."
+  },
+  {
+   "id": "c77-att-sawn-off",
+   "name": "Sawn Off",
+   "page": 22,
+   "group": "techups",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Materiales: lo que cuesta el ítem + 500 €$. La hace un Tech.",
+   "description": "Mejora de Tech (DV21) para un arma a distancia de dos manos, no ocultable, no explosiva y que no sea arco. Se puede ocultar, pero tiene -2 al ataque (-4 más allá de 50 m) y sus requisitos de BODY suben 3."
+  },
+  {
+   "id": "c77-att-steadied-scope",
+   "name": "Steadied Scope",
+   "page": 22,
+   "group": "techups",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Materiales: lo que cuesta el ítem + 500 €$. La hace un Tech.",
+   "description": "Mejora de Tech (DV21) para una mira que da bono a Single Shot. Ahora también da ese bono en Autofire, con las mismas condiciones."
+  },
+  {
+   "id": "c77-att-weapon-tuning",
+   "name": "Weapon Tuning",
+   "page": 22,
+   "group": "techups",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Materiales: lo que cuesta el ítem + 1000 €$. La hace un Tech.",
+   "description": "Mejora de Tech (DV24) para un arma a distancia que hace daño. No se puede sacar. Se elige una opción de cada par: -3 al daño o -1 al ataque; +1 ranura o +1 al ataque; +3 al daño o +1 SP de ablación; 1 Acción más para recargar o -1 a REF, DEX y MOVE con el arma en mano."
+  },
+  {
+   "id": "c77-att-burst-mod-internals-fixed",
+   "name": "Burst Mod Internals: Fixed",
+   "page": 11,
+   "group": "internals",
+   "cost": 100,
+   "costTier": "Premium",
+   "slots": 1,
+   "description": "Pistolas, SMG, Shotguns y Assault Rifles con Autofire o que ya gastan más de 1 bala por disparo. Todo Single Shot pasa a ser Burst Fire: gasta 2 balas más y la munición también funciona como Armor-Piercing. Pierde el Single Shot normal, Autofire y Suppressive Fire. Si no alcanzan las balas, vacía el cargador como un Single Shot normal."
+  },
+  {
+   "id": "c77-att-burst-mod-internals-bimodal",
+   "name": "Burst Mod Internals: Bimodal",
+   "page": 11,
+   "group": "internals",
+   "cost": 250,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Pistolas, SMG, Shotguns y Assault Rifles con Autofire o que ya gastan más de 1 bala por disparo. En Single Shot podés usar Burst Fire: gasta 2 balas más y la munición también funciona como Armor-Piercing. Pierde Autofire y Suppressive Fire, pero conserva el Single Shot normal."
+  },
+  {
+   "id": "c77-att-burst-mod-internals-selective",
+   "name": "Burst Mod Internals: Selective",
+   "page": 11,
+   "group": "internals",
+   "cost": 500,
+   "costTier": "Expensive",
+   "slots": 1,
+   "description": "Pistolas, SMG, Shotguns y Assault Rifles con Autofire o que ya gastan más de 1 bala por disparo. Suma Burst Fire a los modos que ya tiene: gasta 2 balas más y la munición también funciona como Armor-Piercing."
+  },
+  {
+   "id": "c77-att-gun-shield-mount",
+   "name": "Gun Shield Mount",
+   "page": 12,
+   "group": "mounts",
+   "cost": 100,
+   "costTier": "Premium",
+   "slots": 1,
+   "description": "Armas a distancia, menos arcos. Soporte para un Gun Shield, que se compra aparte y funciona como Bulletproof Shield. Sirve con el arma a dos manos y si no caminaste más de 4 m en la ronda. Se despliega o se guarda con 1 Acción, o al guardar el arma o apoyarla en un bípode. Desplegado, el arma no se oculta. Si el escudo se rompe, se cambia por otro en 1 minuto. No va como Popup Weapon."
+  },
+  {
+   "id": "c77-att-gun-shield-light",
+   "name": "Gun Shield: Light",
+   "page": 12,
+   "group": "mounts",
+   "cost": 50,
+   "costTier": "Costly",
+   "slots": 0,
+   "description": "Escudo de 5 HP para un Gun Shield Mount."
+  },
+  {
+   "id": "c77-att-gun-shield-medium",
+   "name": "Gun Shield: Medium",
+   "page": 12,
+   "group": "mounts",
+   "cost": 100,
+   "costTier": "Premium",
+   "slots": 0,
+   "description": "Escudo de 10 HP para un Gun Shield Mount. No va con accesorios bajo cañón, salvo Foregrip y Angled Foregrip."
+  },
+  {
+   "id": "c77-att-gun-shield-heavy",
+   "name": "Gun Shield: Heavy",
+   "page": 12,
+   "group": "mounts",
+   "cost": 250,
+   "costTier": "Expensive",
+   "slots": 0,
+   "description": "Escudo de 15 HP para un Gun Shield Mount. No va con accesorios bajo cañón, ni en pistolas o SMG. Cuenta como Thick Cover para un Tech Rebuild."
+  },
+  {
+   "id": "c77-att-monoblade-rebuild-basic",
+   "name": "Monoblade Rebuild: Basic",
+   "page": 15,
+   "group": "misc",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "slots": 0,
+   "description": "Armas cuerpo a cuerpo con filo, que no sean de mala calidad ni ignoren ya el SP. Ignora la armadura de menos de SP 7. Uno por arma."
+  },
+  {
+   "id": "c77-att-monoblade-rebuild-tuned",
+   "name": "Monoblade Rebuild: Tuned",
+   "page": 15,
+   "group": "misc",
+   "cost": 3000,
+   "costTier": "Luxury",
+   "slots": 0,
+   "description": "Armas cuerpo a cuerpo con filo, que no sean de mala calidad ni ignoren ya el SP. Ignora la armadura de menos de SP 11. Uno por arma."
+  },
+  {
+   "id": "c77-att-monoblade-rebuild-perfected",
+   "name": "Monoblade Rebuild: Perfected",
+   "page": 15,
+   "group": "misc",
+   "cost": 7500,
+   "costTier": "Super Luxury",
+   "slots": 0,
+   "description": "Armas cuerpo a cuerpo con filo, que no sean de mala calidad ni ignoren ya el SP. Ignora la armadura de menos de SP 13. Uno por arma."
+  },
+  {
+   "id": "c77-att-bladesmith-barbed",
+   "name": "Bladesmith: Barbed",
+   "page": 18,
+   "group": "weapmods",
+   "cost": 100,
+   "costTier": "Premium",
+   "description": "Armas cuerpo a cuerpo. Sus ataques también tienen el efecto de Burrowing Ammunition (Interface RED 5 p.120)."
+  },
+  {
+   "id": "c77-att-bladesmith-guided",
+   "name": "Bladesmith: Guided",
+   "page": 18,
+   "group": "weapmods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Armas cuerpo a cuerpo. Sus ataques también tienen el efecto de Smart Ammunition (Core p.346)."
+  },
+  {
+   "id": "c77-att-bladesmith-serrated",
+   "name": "Bladesmith: Serrated",
+   "page": 18,
+   "group": "weapmods",
+   "cost": 250,
+   "costTier": "Expensive",
+   "description": "Armas cuerpo a cuerpo. Sus ataques también tienen el efecto de Hollow Point Ammunition (Interface RED 5 p.121)."
+  },
+  {
+   "id": "c77-att-bladesmith-sharpened",
+   "name": "Bladesmith: Sharpened",
+   "page": 18,
+   "group": "weapmods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Armas cuerpo a cuerpo. La primera vez por ronda que baja la armadura, le quita 1 SP más."
+  },
+  {
+   "id": "c77-att-bladesmith-volatile",
+   "name": "Bladesmith: Volatile",
+   "page": 18,
+   "group": "weapmods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Armas cuerpo a cuerpo. Sus ataques también tienen el efecto de Incendiary Ammunition (Core p.346)."
+  },
+  {
+   "id": "c77-att-assault-kit",
+   "name": "Assault Kit",
+   "page": 21,
+   "group": "kits",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Sniper Rifles. Cambia la tabla de rango: Scout Rifle pasa a Battle Rifle; Sniper Rifle, a Assault Rifle; Anti-materiel Rifle, a Marksman Rifle."
+  },
+  {
+   "id": "c77-att-dmr-kit",
+   "name": "DMR Kit",
+   "page": 21,
+   "group": "kits",
+   "cost": 750,
+   "costTier": "Expensive",
+   "description": "Very Heavy Pistols y Assault Rifles. Cambia la tabla de rango: Pistol (cualquiera) o Carbine pasa a Scout Rifle; Assault Rifle o Battle Rifle, a Sniper Rifle; Marksman Rifle, a Anti-materiel Rifle."
+  },
+  {
+   "id": "c77-att-carbine-kit",
+   "name": "Carbine Kit",
+   "page": 21,
+   "group": "kits",
+   "cost": 600,
+   "costTier": "Expensive",
+   "description": "Very Heavy Pistols y SMG. Cambia la tabla de rango: Pistol (cualquiera) o Subcompact SMG pasa a Carbine; SMG, a Assault Rifle."
+  },
+  {
+   "id": "c77-att-payload-kit",
+   "name": "Payload Kit",
+   "page": 21,
+   "group": "kits",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Lanzagranadas y lanzacohetes. Cambia la tabla de rango: Grenade Launcher pasa a Scout Rifle; Rocket Launcher, a Sniper Rifle; Missile Launcher, a Anti-materiel Rifle."
+  },
+  {
+   "id": "c77-att-pdw-kit",
+   "name": "PDW Kit",
+   "page": 21,
+   "group": "kits",
+   "cost": 600,
+   "costTier": "Expensive",
+   "description": "Pistolas. Cambia la tabla de rango: Snubnose Pistol pasa a Subcompact SMG; Pistol, a SMG; Long Barrel Pistol, a Carbine."
+  },
+  {
+   "id": "c77-att-ramjet-kit",
+   "name": "Ramjet Kit",
+   "page": 21,
+   "group": "kits",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Arcos y ballestas. Cambia la tabla de rango: Shortbow pasa a Long Barrel Shotgun; Bow, a Assault Rifle; Longbow, a Scout Rifle."
+  },
+  {
+   "id": "c77-att-rifle-kit",
+   "name": "Rifle Kit",
+   "page": 21,
+   "group": "kits",
+   "cost": 750,
+   "costTier": "Very Expensive",
+   "description": "Very Heavy Pistols y SMG. Cambia la tabla de rango: Snubnose Pistol, Pistol o Subcompact SMG pasa a Assault Rifle; Long Barrel Pistol o SMG, a Battle Rifle."
+  },
+  {
+   "id": "c77-att-sbr-kit",
+   "name": "SBR Kit",
+   "page": 21,
+   "group": "kits",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Assault Rifles y Sniper Rifles. Cambia la tabla de rango: Carbine pasa a Snubnose Pistol; Assault Rifle, a Subcompact SMG; Battle Rifle, a SMG; Marksman o Scout Rifle, a Long Barrel Pistol; Sniper o Anti-materiel Rifle, a Carbine."
+  },
+  {
+   "id": "c77-att-firecracker",
+   "name": "Firecracker",
+   "page": 128,
+   "group": "weapmods",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Luxury",
+   "priceNote": "Iconic, categoría Luxury. No se compra. Con su plano se fabrica: DV29, 5.000 €$ de materiales y 1 mes.",
+   "description": "Mod Iconic. Para Power Weapons no explosivas. Su munición pasa la cobertura destruida como un explosivo y saca 1 SP más. Si ya la pasaba, hace el doble de daño a la cobertura."
+  },
+  {
+   "id": "c77-att-severance",
+   "name": "Severance",
+   "page": 128,
+   "group": "weapmods",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Luxury",
+   "priceNote": "Iconic, categoría Luxury. No se compra. Con su plano se fabrica: DV29, 5.000 €$ de materiales y 1 mes.",
+   "description": "Mod Iconic. Para armas cuerpo a cuerpo. Un Aimed Shot con daño a alguien Seriously Wounded lo trata como Mortally Wounded: Critical Injury automática y Death Save Penalty +1. Si ya estaba Mortally Wounded, elegís la Critical Injury de la tabla de esa zona."
+  },
+  {
+   "id": "c77-att-hackatomy",
+   "name": "Hackatomy",
+   "page": 128,
+   "group": "weapmods",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Luxury",
+   "priceNote": "Iconic, categoría Luxury. No se compra. Con su plano se fabrica: DV29, 5.000 €$ de materiales y 1 mes.",
+   "description": "Mod Iconic. Para Smart Weapons no explosivas. Una Critical Injury al azar contra alguien con Neuroport le aplica también un Quickhack de DV6 u DV8 a tu elección, aunque no seas Netrunner. Con Aimed Shot, también de DV10."
+  },
+  {
+   "id": "c77-att-wallpuncher",
+   "name": "Wallpuncher",
+   "page": 128,
+   "group": "weapmods",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Luxury",
+   "priceNote": "Iconic, categoría Luxury. No se compra. Con su plano se fabrica: DV29, 5.000 €$ de materiales y 1 mes.",
+   "description": "Mod Iconic. Para Tech Weapons no explosivas. Cargada, hace +1d6 en Single Shot, sube 1 su Autofire, ve siluetas y tira a través de una capa de cobertura gruesa, y saca 2 SP más."
+  }
+ ]
+}

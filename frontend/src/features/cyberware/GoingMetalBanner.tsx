@@ -19,6 +19,8 @@ import {
   BIOSYSTEM_HL_AVERAGE,
   type FbcBody
 } from '../../data/goingMetalFbcData';
+import { CORGO77_FBC_BODIES } from '../../data/homebrew/corgo77Fbc';
+import { HomebrewBadge } from '../../components/HomebrewBadge';
 import type { CharacterSheet } from '../../types/cyberpunk';
 import { canInstallAnother, countInstalls } from '../../engine/cyberwareEffects';
 import {
@@ -54,6 +56,11 @@ export function GoingMetalBanner({
 }: GoingMetalBannerProps) {
   const [goingMetalTab, setGoingMetalTab] = useState<'chassis' | 'cyberware' | 'gear' | 'guide'>('chassis');
   const [fbcFilterText, setFbcFilterText] = useState('');
+  // v5.53.0 (plan 37): los cuerpos de Corgo van en su propio grupo, nunca mezclados con los de Going Metal. [Claude Code · 2026-12-12]
+  const [homebrewBodies, setHomebrewBodies] = useState(false);
+  /** Cuerpo con la lista de implantes abierta. */
+  const [openPieces, setOpenPieces] = useState<string | null>(null);
+  const bodies = homebrewBodies ? CORGO77_FBC_BODIES : FBC_13_BODIES;
 
   return (
 <div className="bg-[#12141f] border-2 border-[#e11d48]/60 hover:border-[#e11d48] rounded-xs shadow-[0_0_20px_rgba(225,29,72,0.15)] transition-all overflow-hidden">
@@ -122,7 +129,7 @@ export function GoingMetalBanner({
         }`}
       >
         <Binary className="w-3.5 h-3.5" />
-        <span>13 CHASIS FBC ({FBC_13_BODIES.length})</span>
+        <span>CHASIS FBC ({FBC_13_BODIES.length})</span>
       </button>
       <button
         onClick={() => setGoingMetalTab('cyberware')}
@@ -162,6 +169,24 @@ export function GoingMetalBanner({
     {/* TAB 1: 13 FBC BODIES */}
     {goingMetalTab === 'chassis' && (
       <div className="space-y-3">
+        <div className="flex flex-wrap gap-2">
+          {[false, true].map((hb) => (
+            <button
+              key={String(hb)}
+              type="button"
+              aria-pressed={homebrewBodies === hb}
+              onClick={() => setHomebrewBodies(hb)}
+              className={`min-h-11 sm:min-h-0 px-3 py-1.5 font-tech text-xs font-bold border rounded-xs cursor-pointer ${
+                homebrewBodies === hb ? (hb ? 'bg-violet-950 text-violet-200 border-violet-400' : 'bg-[#1f2438] text-white border-[#e11d48]') : 'bg-[#141724] text-[#94a3b8] border-[#22283a]'
+              }`}
+            >
+              {hb ? `🧪 Homebrew (${CORGO77_FBC_BODIES.length})` : `Going Metal (${FBC_13_BODIES.length})`}
+            </button>
+          ))}
+        </div>
+        {homebrewBodies && (
+          <p className="text-xs text-violet-200">Son de Corgo&apos;s 77 Collection V3, no oficiales. Hablalo con tu GM antes de usarlos.</p>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="relative flex-1 min-w-[240px]">
             <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#64748b]" />
@@ -176,18 +201,18 @@ export function GoingMetalBanner({
           <span className="text-xs font-mono-code text-[#64748b]">
             Mostrando{' '}
             {
-              FBC_13_BODIES.filter(
+              bodies.filter(
                 (b) =>
                   b.name.toLowerCase().includes(fbcFilterText.toLowerCase()) ||
                   b.manufacturer.toLowerCase().includes(fbcFilterText.toLowerCase())
               ).length
             }{' '}
-            de 13 chasis
+            de {bodies.length} chasis
           </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {FBC_13_BODIES.filter(
+          {bodies.filter(
             (b) =>
               b.name.toLowerCase().includes(fbcFilterText.toLowerCase()) ||
               b.manufacturer.toLowerCase().includes(fbcFilterText.toLowerCase())
@@ -209,6 +234,7 @@ export function GoingMetalBanner({
                       <span className="text-[9px] font-mono-code text-[#e11d48] font-bold block uppercase">
                         {chassis.manufacturer}
                       </span>
+                      {chassis.homebrew && <HomebrewBadge page={chassis.sourcePage} />}
                       <h3 className="font-tech text-base font-black text-white leading-tight">
                         {chassis.name}
                       </h3>
@@ -221,6 +247,8 @@ export function GoingMetalBanner({
                   <p className="text-[11px] font-sans text-[#94a3b8] line-clamp-2">
                     {chassis.loreDescription}
                   </p>
+
+                  {chassis.homebrew && chassis.specialRules.map((rule) => <p key={rule} className="text-[11px] text-[#cbd5e1]">{rule}</p>)}
 
                   {/* Stats overrides row */}
                   <div className="grid grid-cols-3 gap-1.5 pt-1">
@@ -250,7 +278,7 @@ export function GoingMetalBanner({
                       Implantes De Serie:
                     </span>
                     <div className="flex flex-wrap gap-1">
-                      {chassis.builtInCyberware.slice(0, 3).map((item, i) => (
+                      {(openPieces === chassis.id ? chassis.builtInCyberware : chassis.builtInCyberware.slice(0, 3)).map((item, i) => (
                         <span
                           key={i}
                           className="text-[9px] font-mono-code bg-[#171a28] text-[#cbd5e1] px-1.5 py-0.5 rounded border border-[#23283c]"
@@ -259,9 +287,14 @@ export function GoingMetalBanner({
                         </span>
                       ))}
                       {chassis.builtInCyberware.length > 3 && (
-                        <span className="text-[9px] font-mono-code text-[#94a3b8]">
-                          +{chassis.builtInCyberware.length - 3} más
-                        </span>
+                        <button
+                          type="button"
+                          aria-expanded={openPieces === chassis.id}
+                          onClick={() => setOpenPieces(openPieces === chassis.id ? null : chassis.id)}
+                          className="min-h-8 px-1.5 text-[11px] font-mono-code text-[#94a3b8] underline cursor-pointer"
+                        >
+                          {openPieces === chassis.id ? 'Ver menos' : `+${chassis.builtInCyberware.length - 3} más`}
+                        </button>
                       )}
                     </div>
                   </div>

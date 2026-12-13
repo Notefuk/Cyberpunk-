@@ -26,6 +26,141 @@ import {
 
 export const LOCAL_CHANGELOG_EXTENSIONS: VersionChangelogEntry[] = [
   {
+    version: 'v5.55.0',
+    date: '2026-12-12',
+    author: 'Claude Code',
+    phase: 'Codex',
+    category: 'Tienda',
+    title: 'Iconics de Corgo\'s 77',
+    summary: 'La tienda Homebrew suma 150 Iconics en su propio apartado: se ven, no se compran y entran en modo Loot. El GM puede dar ítems homebrew desde "Dar ítem".',
+    highlights: [
+      '150 piezas únicas: armas, implantes, vehículos, mods, drogas, cyberdecks y un casco.',
+      'Cada una dice cómo se fabrica o cómo se consigue.',
+      'En "Dar ítem", un casillero suma lo homebrew. Arranca apagado.',
+      'En el garaje, los vehículos Iconic se agregan sin pagar.',
+      'Reglas para leer: versiones Iconic y la tabla de Stability del Relic 2.0.'
+    ],
+    filesTouched: ['data/homebrew-src/corgo77/*.json', 'scripts/gen_homebrew.py', 'frontend/src/data/homebrew/corgo77.json', 'frontend/src/data/homebrew/corgo77Groups.ts', 'frontend/src/data/homebrew/corgo77Index.ts', 'frontend/src/data/homebrew/corgo77Vehicles.json', 'frontend/src/data/homebrew/corgo77VehicleRows.ts', 'frontend/src/data/homebrew/corgo77Rules.ts', 'frontend/src/data/vehicleRows.ts', 'frontend/src/data/blackChromeVehicles.ts', 'frontend/src/engine/homebrewCatalog.ts', 'frontend/src/features/compendium/CompendiumView.tsx', 'frontend/src/features/compendium/CatalogSidebar.tsx', 'frontend/src/features/compendium/VehicleCatalogList.tsx', 'frontend/src/features/netroles/NetAndRolesDeckView.tsx', 'frontend/src/features/gm/GiveItemPanel.tsx', 'frontend/src/engine/__tests__/homebrewIconics.test.ts', 'frontend/src/engine/__tests__/homebrewVehicles.test.ts'],
+    metricsBadge: 'v5.55.0 • Homebrew'
+  },
+  {
+    version: 'v5.54.0',
+    date: '2026-12-12',
+    author: 'Claude Code',
+    phase: 'Codex',
+    category: 'Tienda',
+    title: 'Vehículos y reglas de Corgo\'s 77',
+    summary: 'La tienda Homebrew suma 124 vehículos no oficiales con sus mejoras, y un apartado con las reglas de Corgo para leer. En el garaje, los vehículos homebrew se ven con un botón aparte.',
+    highlights: [
+      '124 vehículos, 40 mejoras y accesorios y 4 armas de vehículo.',
+      'En el garaje, el botón Homebrew arranca apagado y no mezcla sus vehículos con los oficiales.',
+      'Reglas de Corgo: se leen desde la tienda Homebrew y no cambian ningún cálculo.',
+      'Cada vehículo de tu garaje muestra sus mejoras de serie.'
+    ],
+    filesTouched: ['data/homebrew-src/corgo77/vehicles.json', 'data/homebrew-src/corgo77/gear.json', 'data/homebrew-src/corgo77/weapons.json', 'scripts/gen_homebrew.py', 'frontend/src/data/homebrew/corgo77Vehicles.json', 'frontend/src/data/homebrew/corgo77VehicleRows.ts', 'frontend/src/data/homebrew/corgo77Rules.ts', 'frontend/src/data/vehicleRows.ts', 'frontend/src/engine/homebrewCatalog.ts', 'frontend/src/engine/catalogFilter.ts', 'frontend/src/engine/vehicleCatalog.ts', 'frontend/src/engine/durabilityItems.ts', 'frontend/src/features/compendium/CorgoRulesPanel.tsx', 'frontend/src/features/compendium/VehicleCatalogList.tsx', 'frontend/src/features/compendium/CompendiumView.tsx', 'frontend/src/features/netroles/NetAndRolesDeckView.tsx', 'frontend/src/engine/__tests__/homebrewVehicles.test.ts'],
+    metricsBadge: 'v5.54.0 • Homebrew'
+  },
+  {
+    version: 'v5.53.0',
+    date: '2026-12-12',
+    author: 'Claude Code',
+    phase: 'Codex',
+    category: 'Tienda',
+    title: 'Ciberware, armaduras y drogas de Corgo\'s 77',
+    summary: 'La tienda Homebrew suma 206 ítems no oficiales: implantes, armaduras, equipo y drogas. En Cyber hay 7 Full Body Conversions homebrew, en su propio grupo.',
+    highlights: [
+      '137 implantes que se instalan como los oficiales, con aviso de qué pieza piden.',
+      '13 armaduras y cascos, 38 de equipo y 15 drogas. Sus bonos especiales se aplican a mano.',
+      'Sacar un implante que no costó Humanity ya no devuelve 7 puntos de más.',
+      'Una armadura ya no figura como puesta por tener un nombre parecido a otra.'
+    ],
+    filesTouched: ['data/homebrew-src/corgo77/armor.json', 'data/homebrew-src/corgo77/gear.json', 'data/homebrew-src/corgo77/drugs.json', 'data/homebrew-src/corgo77/cyberware.json', 'data/homebrew-src/corgo77/programs.json', 'scripts/gen_homebrew.py', 'frontend/src/data/homebrew/corgo77Index.ts', 'frontend/src/data/homebrew/corgo77Fbc.ts', 'frontend/src/data/homebrew/types.ts', 'frontend/src/engine/cyberwareNeeds.ts', 'frontend/src/engine/fbcTherapy.ts', 'frontend/src/engine/durabilityItems.ts', 'frontend/src/store/persistence.ts', 'frontend/src/store/useCharacterStore.ts', 'frontend/src/features/cyberware/CyberwareRipperdocView.tsx', 'frontend/src/features/cyberware/GoingMetalBanner.tsx', 'frontend/src/features/cyberware/ripperdocZones.tsx', 'frontend/src/features/compendium/CompendiumView.tsx', 'frontend/src/engine/__tests__/homebrewGearAndCyber.test.ts'],
+    metricsBadge: 'v5.53.0 • Homebrew'
+  },
+  {
+    version: 'v5.52.0',
+    date: '2026-12-12',
+    author: 'Claude Code',
+    phase: 'Codex',
+    category: 'Tienda',
+    title: 'Tienda homebrew: las armas de Corgo\'s 77',
+    summary: 'La Tienda suma un botón Homebrew con 309 ítems de Corgo\'s 77 Collection V3, hecho por la comunidad y no oficial. Va aparte del catálogo oficial y siempre con su sello violeta.',
+    highlights: [
+      '151 armas, 144 accesorios y mods, y 14 municiones, con la página del PDF.',
+      'Las armas se compran, se equipan y tiran con sus propios números. Los efectos especiales se aplican a mano.',
+      'Lo que no tiene precio fijo no se compra: entra con Loot.',
+      'El bestiario del GM se filtra por Todos, Oficial u Homebrew.'
+    ],
+    filesTouched: ['data/homebrew-src/corgo77/weapons.json', 'data/homebrew-src/corgo77/attachments.json', 'data/homebrew-src/corgo77/ammunition.json', 'scripts/gen_homebrew.py', 'frontend/src/data/homebrew/corgo77.json', 'frontend/src/data/homebrew/corgo77Groups.ts', 'frontend/src/data/homebrew/homebrewIds.ts', 'frontend/src/engine/homebrewCatalog.ts', 'frontend/src/engine/catalogFilter.ts', 'frontend/src/engine/combatEngine.ts', 'frontend/src/engine/ammoUnits.ts', 'frontend/src/data/rangeTables.ts', 'frontend/src/components/HomebrewBadge.tsx', 'frontend/src/features/compendium/CompendiumView.tsx', 'frontend/src/features/compendium/CatalogSidebar.tsx', 'frontend/src/features/gm/EnemiesCompendiumPanel.tsx', 'frontend/src/features/nightcity/NightCityInventory.tsx', 'frontend/src/engine/__tests__/homebrewCatalog.test.ts'],
+    metricsBadge: 'v5.52.0 • Homebrew'
+  },
+  {
+    version: 'v5.51.1',
+    date: '2026-12-11',
+    author: 'Claude Code',
+    phase: 'Codex',
+    category: 'Tienda',
+    title: 'Categorías de precio como en el libro',
+    summary: 'Las categorías de precio siguen la regla del libro, el creador cobra lo mismo en la lista y en el carrito, y ocho piezas que solo existen en las fichas de los Folios dejan de venderse.',
+    highlights: [
+      'Un ítem de 250 €$ es Premium: no sube a Expensive hasta los 500.',
+      'Sin Fixer, el carrito del creador ya no cobra doble lo que es Premium.',
+      'Ocho piezas de los Folios salen de las tiendas; las fichas que las tienen las conservan.'
+    ],
+    filesTouched: ['frontend/src/data/folioOnlyCyberware.ts', 'frontend/src/data/catalogGroups.ts', 'frontend/src/data/core-rules.cprpack.json', 'frontend/src/data/cyberwareRequirements.ts', 'frontend/src/engine/creatorShop.ts', 'frontend/src/engine/acpa.ts', 'frontend/src/engine/catalogFilter.ts', 'frontend/src/engine/__tests__/priceCategory.test.ts', 'frontend/src/features/compendium/CatalogSidebar.tsx', 'frontend/src/features/creator/steps/GearStep.tsx', 'frontend/src/features/cyberware/CyberwareRipperdocView.tsx', 'scripts/gen_catalog_taxonomy.py'],
+    metricsBadge: 'v5.51.1 • Arreglo'
+  },
+  {
+    version: 'v5.51.0',
+    date: '2026-12-11',
+    author: 'Claude Code',
+    phase: 'Codex',
+    category: 'Tienda',
+    title: 'Precio, era y requisitos en la Tienda',
+    summary: 'El panel de la Tienda suma precio y era. Cada ciberware avisa qué pieza base pide y si la tenés, sin bloquear la compra. Los vehículos y las ACPA ahora están en el mismo catálogo.',
+    highlights: [
+      'Precio por categoría del Core p.385, y Lo que puedo pagar según tu saldo.',
+      'Era: 2045, 2077 o todas.',
+      'Avisos como: Pide 2 Cybereye, tenés 1.',
+      '48 vehículos y 10 ACPA con los mismos filtros de PDF y precio.'
+    ],
+    filesTouched: ['frontend/src/data/cyberwareRequirements.ts', 'frontend/src/data/vehicleRows.ts', 'frontend/src/engine/cyberwareNeeds.ts', 'frontend/src/engine/catalogFilter.ts', 'frontend/src/engine/__tests__/cyberwareNeeds.test.ts', 'frontend/src/engine/__tests__/catalogFilter.test.ts', 'frontend/src/features/compendium/CatalogSidebar.tsx', 'frontend/src/features/compendium/CompendiumView.tsx', 'frontend/src/features/compendium/VehicleCatalogList.tsx', 'frontend/src/features/compendium/AcpaCatalog.tsx'],
+    metricsBadge: 'v5.51.0 • Tienda'
+  },
+  {
+    version: 'v5.50.0',
+    date: '2026-12-11',
+    author: 'Claude Code',
+    phase: 'Codex',
+    category: 'Tienda',
+    title: 'La Tienda, ordenada por PDF, por pieza y por tipo',
+    summary: 'La Tienda tiene un panel al costado para elegir tipo, subtipo y PDF, con la cantidad de ítems de cada opción. El ciberware se separa por parte del cuerpo y por pieza: primero la base, como el Cybereye, y después sus opciones. En el celular el panel se abre con el botón Filtros.',
+    highlights: [
+      'Un filtro por cada uno de los 18 PDFs; podés marcar varios a la vez.',
+      'Ciberware en 21 grupos: Cybereyes, Cyberaudio, Cyberarms, Manos, Cyberfingers, Cyberlegs, Chipware y más.',
+      'Armas por clase, y equipo, drogas, munición y programas por tipo.',
+      'El sello de cada ítem dice de qué PDF sale.'
+    ],
+    filesTouched: ['scripts/gen_catalog_taxonomy.py', 'frontend/src/data/catalogGroups.ts', 'frontend/src/data/catalogSources.ts', 'frontend/src/engine/catalogFilter.ts', 'frontend/src/engine/__tests__/catalogFilter.test.ts', 'frontend/src/features/compendium/CatalogSidebar.tsx', 'frontend/src/features/compendium/CompendiumView.tsx', 'frontend/src/features/nightcity/nightcity.css'],
+    metricsBadge: 'v5.50.0 • Tienda'
+  },
+  {
+    version: 'v5.49.3',
+    date: '2026-12-11',
+    author: 'Claude Code',
+    phase: 'Codex',
+    category: 'Corrección',
+    title: 'Lo que comprás en la Tienda llega a la ficha',
+    summary: 'Comprar programas, munición, accesorios, drogas o equipo en la Tienda cobraba y no sumaba el ítem. Ya entra al Inventario y la compra queda en los movimientos de €$. Si pagaste algo que nunca te llegó, pedile al GM que te lo dé.',
+    highlights: [
+      'Los cinco tipos que fallaban entran al Inventario.',
+      'El filtro 2077 CEMK muestra sus 35 ítems; antes mostraba 0.',
+      'La munición suma las unidades que dice el libro: 10 balas, 1 granada, 50 de Junk y 100 de Small Game.'
+    ],
+    filesTouched: ['frontend/src/features/compendium/CompendiumView.tsx', 'frontend/src/store/useCharacterStore.ts', 'frontend/src/engine/ammoUnits.ts', 'frontend/src/engine/__tests__/shopPurchase.test.ts'],
+    metricsBadge: 'v5.49.3 • Compras'
+  },
+  {
     version: 'v5.49.2',
     date: '2026-12-05',
     author: 'Claude Code',
@@ -2232,6 +2367,14 @@ export function SystemChangelogAndDocsView() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPhaseFilter, setSelectedPhaseFilter] = useState<string>('Todas');
   const [expandedVersions, setExpandedVersions] = useState<Record<string, boolean>>({
+    'v5.55.0': true,
+    'v5.54.0': true,
+    'v5.53.0': true,
+    'v5.52.0': true,
+    'v5.51.1': true,
+    'v5.51.0': true,
+    'v5.50.0': true,
+    'v5.49.3': true,
     'v5.49.2': true,
     'v5.49.1': true,
     'v5.49.0': true,

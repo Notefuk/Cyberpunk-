@@ -57,6 +57,7 @@ import {
 } from '../data/weaponAttachmentsAndTechData';
 
 import { FBC_16_CYBERWARE, FBC_IMMUNE_CRITICAL_INJURIES } from '../data/goingMetalFbcData';
+import { HOMEBREW_CYBERWARE } from '../data/homebrew/corgo77Index';
 import { activeFbcTherapyReduction, humanityOnReturn, inhabitedChassisIds, isReturningToBody } from '../engine/fbcTherapy';
 import {
   APP_VERSION,
@@ -73,6 +74,7 @@ import {
 } from './persistence';
 import { capIpLog } from '../engine/ipLedger';
 import { addToInventory, type GiveItem } from '../engine/gmGive';
+import { ammoUnitsPerPurchase } from '../engine/ammoUnits';
 
 // v4.9.1 [Claude Code · 2026-10-22] Aplica un movimiento de IP a la ficha y lo registra en ipLog.
 function appendIpLog(c: CharacterSheet, kind: IpLogKind, delta: number, reason: string): CharacterSheet {
@@ -109,7 +111,8 @@ function appendIpLog(c: CharacterSheet, kind: IpLogKind, delta: number, reason: 
 const PACK_CYBERWARE_BY_ID = new Map(
   [
     ...(coreRulesPack.cyberware as { id: string; humanityLoss?: string; type?: string }[]),
-    ...FBC_16_CYBERWARE
+    ...FBC_16_CYBERWARE,
+    ...HOMEBREW_CYBERWARE
   ].map((cw) => [cw.id, cw] as const)
 );
 
@@ -2134,6 +2137,11 @@ export const useCharacterStore = create<CharacterStoreState>()(
         const char = get().getActiveCharacter();
         const cost = Number(item.cost || 0);
 
+        // v5.52.0 (plan 37): lo homebrew sin precio y lo Iconic no se compran; entran con Loot. [Claude Code · 2026-12-12]
+        if (spendMoney && (item.notForSale || item.iconic)) {
+          return { success: false, message: `${item.name} no se vende: se obtiene con Loot o lo da el GM.` };
+        }
+
         if (category === 'cyberware' && autoEquip !== false) {
           const installCheck = canInstallAnother(char.installedCyberwareIds, item.id, char.stats);
           if (!installCheck.ok) {
@@ -2210,8 +2218,7 @@ export const useCharacterStore = create<CharacterStoreState>()(
               const existingIndex = updatedInventory.findIndex(
                 (inv) => inv.catalogId === (item.id || item.name)
               );
-              const isGrenade = (item.name || '').toLowerCase().includes('grenade');
-              const qtyToAdd = (category === 'ammunition' && !isGrenade) ? 10 : 1;
+              const qtyToAdd = category === 'ammunition' ? ammoUnitsPerPurchase(item) : 1;
               if (existingIndex >= 0) {
                 updatedInventory[existingIndex] = {
                   ...updatedInventory[existingIndex],

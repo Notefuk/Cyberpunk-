@@ -1,13 +1,19 @@
 // [Claude Code · 2026-11-10] v5.15.0: Humanidad de los cuerpos FBC (Going Metal pp.94-95).
 import coreRulesPack from '../data/core-rules.cprpack.json';
 import { FBC_13_BODIES, FBC_16_CYBERWARE, type FbcBody } from '../data/goingMetalFbcData';
+import { CORGO77_FBC_BODIES } from '../data/homebrew/corgo77Fbc';
+import { HOMEBREW_CYBERWARE } from '../data/homebrew/corgo77Index';
 import type { ActiveFbcState } from '../types/cyberpunk';
 
 const BORGWARE_NAMES = new Set(
-  [...(coreRulesPack.cyberware as { name: string; type?: string }[]), ...FBC_16_CYBERWARE]
+  [...(coreRulesPack.cyberware as { name: string; type?: string }[]), ...FBC_16_CYBERWARE, ...HOMEBREW_CYBERWARE]
     .filter((cw) => /^borgware/i.test(cw.type || ''))
     .map((cw) => cw.name.toLowerCase())
 );
+
+/** v5.53.0: "Self-ICE (con Firewall Port)" se busca por la pieza; Firewall Port y el OS Falcon la hacen contar como borgware (Corgo pp.67 y 80). */
+const isBorgware = (name: string): boolean =>
+  BORGWARE_NAMES.has(name.replace(/ \(con .*$/, '').toLowerCase()) || /con .*(Firewall Port|'Falcon')/.test(name);
 
 /** Separa "Cyberarm x2" en 2 piezas. */
 export function expandPackagePieces(list: readonly string[]): string[] {
@@ -28,13 +34,13 @@ export function expandPackagePieces(list: readonly string[]): string[] {
  */
 export function fbcPackageTherapyReduction(body: Pick<FbcBody, 'cyberwareHl'>): number {
   return expandPackagePieces(body.cyberwareHl).reduce(
-    (sum, name) => sum + (BORGWARE_NAMES.has(name.toLowerCase()) ? 4 : 2),
+    (sum, name) => sum + (isBorgware(name) ? 4 : 2),
     0
   );
 }
 
 export function findFbcBody(id: string | undefined): FbcBody | undefined {
-  return id ? FBC_13_BODIES.find((b) => b.id === id) : undefined;
+  return id ? [...FBC_13_BODIES, ...CORGO77_FBC_BODIES].find((b) => b.id === id) : undefined;
 }
 
 /** Lo que baja el tope de terapia el cuerpo que se habita ahora (0 si no está en un cuerpo FBC). */

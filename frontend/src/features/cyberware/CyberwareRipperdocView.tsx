@@ -1,5 +1,6 @@
-import { useState, useMemo, useRef } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import coreData from '../../data/core-rules.cprpack.json';
+import { isForSale } from '../../data/folioOnlyCyberware';
 import { useCharacterStore } from '../../store/useCharacterStore';
 import { calculateTherapyMaxHumanity, getEffectiveBody } from '../../engine/characterEngine';
 import { canInstallAnother, countInstalls } from '../../engine/cyberwareEffects';
@@ -43,6 +44,9 @@ import {
 } from './ripperdocZones';
 import { useUiLayoutStore } from '../../store/uiLayoutStore';
 import { NightCityCyber } from '../nightcity/NightCityCyber';
+import { HomebrewBadge } from '../../components/HomebrewBadge';
+import { HOMEBREW_CYBERWARE } from '../../data/homebrew/corgo77Index';
+import { isHomebrewId } from '../../data/homebrew/homebrewIds';
 import { HoloBody } from './HoloBody';
 import { ZoneCard } from './ZoneCard';
 import { SlotBox } from './SlotBox';
@@ -81,6 +85,20 @@ export function CyberwareRipperdocView() {
   // GOING METAL (Full Body Conversion) State
   const [isGoingMetalOpen, setIsGoingMetalOpen] = useState(false);
 
+  // Los textos de Corgo están en el archivo de su tienda: se bajan solo si el personaje tiene algo homebrew.
+  const [homebrewTexts, setHomebrewTexts] = useState<Record<string, string>>({});
+  const hasHomebrew = (activeChar.installedCyberwareIds ?? []).some(isHomebrewId);
+  useEffect(() => {
+    if (!hasHomebrew) return;
+    let alive = true;
+    import('../../engine/homebrewCatalog')
+      .then(({ HOMEBREW_CATALOG }) => alive && setHomebrewTexts(Object.fromEntries(
+        HOMEBREW_CATALOG.entries.filter((e) => e.category === 'cyberware').map((e) => [e.item.id, String(e.item.description ?? '')])
+      )))
+      .catch(() => { /* Sin conexión: se ve el implante sin su texto. */ });
+    return () => { alive = false; };
+  }, [hasHomebrew]);
+
   const allCyberware = useMemo(() => {
     const base = (coreData.cyberware || []) as CyberwareItemData[];
     const fbcMapped: CyberwareItemData[] = FBC_16_CYBERWARE.map((fbc) => ({
@@ -92,8 +110,10 @@ export function CyberwareRipperdocView() {
       cost: fbc.cost,
       description: fbc.description
     }));
-    return [...base, ...fbcMapped];
-  }, []);
+    // v5.53.0 (plan 37): lo homebrew se ve si está instalado; se instala desde la tienda Homebrew. [Claude Code · 2026-12-12]
+    const homebrew: CyberwareItemData[] = HOMEBREW_CYBERWARE.map((cw) => ({ ...cw, description: homebrewTexts[cw.id] ?? '' }));
+    return [...base, ...fbcMapped, ...homebrew];
+  }, [homebrewTexts]);
 
   const showToast = (message: string, type: 'success' | 'warn' | 'info' = 'success') => {
     setToastFeedback({ message, type });
@@ -185,7 +205,7 @@ export function CyberwareRipperdocView() {
   };
 
   const handleUninstallImplant = (item: CyberwareItemData) => {
-    const parsedHl = parseHumanityLoss(item.humanityLoss, 'average').amount || 7;
+    const parsedHl = parseHumanityLoss(item.humanityLoss, 'average').amount;
     uninstallCyberware(item.id, parsedHl);
     setSelectedInstalledCyber(null);
     showToast(`🔧 ${item.name} desinstalado con éxito (+${parsedHl} HUM restaurada).`, 'info');
@@ -808,10 +828,10 @@ export function CyberwareRipperdocView() {
             {/* Description */}
             <div className="bg-[#0b0d13] p-4 rounded border border-[#1d2232] mb-6">
               <h4 className="text-[11px] font-tech text-[#38bdf8] uppercase tracking-wider mb-2 flex items-center gap-1.5 font-bold">
-                <Info className="w-3.5 h-3.5" /> REGLAS Y FUNCIONAMIENTO OFICIAL
+                <Info className="w-3.5 h-3.5" /> {isHomebrewId(selectedInstalledCyber.id) ? <>REGLAS <HomebrewBadge page={selectedInstalledCyber.page} /></> : 'REGLAS Y FUNCIONAMIENTO OFICIAL'}
               </h4>
               <p className="text-xs text-[#cbd5e1] leading-relaxed">
-                {selectedInstalledCyber.description}
+                {selectedInstalledCyber.description || 'Su texto está en la Tienda, en Homebrew.'}
               </p>
             </div>
 
@@ -935,6 +955,8 @@ export function CyberwareRipperdocView() {
               {(() => {
                 const zoneItems = allCyberware.filter(
                   (item) =>
+                    !isHomebrewId(item.id) &&
+                    isForSale(item) &&
                     itemMatchesZone(item, installModalZone) &&
                     (item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                       item.description.toLowerCase().includes(searchTerm.toLowerCase()))

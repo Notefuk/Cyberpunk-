@@ -5,6 +5,7 @@ import { CORE_VEHICLES } from '../data/creation/coreVehicles';
 import { BLACK_CHROME_VEHICLES } from '../data/blackChromeVehicles';
 import { INTERFACE_RED_VEHICLES } from '../data/interfaceRedVehicles';
 import { FBC_16_CYBERWARE } from '../data/goingMetalFbcData';
+import { HOMEBREW_ARMOR, HOMEBREW_CYBERWARE, HOMEBREW_VEHICLE_COSTS } from '../data/homebrew/corgo77Index';
 import type { CharacterSheet } from '../types/cyberpunk';
 import { nicknameKey } from './itemNames';
 import { gearKindFor, malfunctionTableFor, type GearKind } from './maintenance';
@@ -25,6 +26,7 @@ export interface DurabilityItem {
 const VEHICLE_COSTS = new Map<string, number>([
   ...CORE_VEHICLES.vehicles.map((v) => [v.name.toLowerCase(), v.costEb] as [string, number]),
   ...[...BLACK_CHROME_VEHICLES, ...INTERFACE_RED_VEHICLES].map((v) => [v.name.toLowerCase(), v.cost] as [string, number]),
+  ...HOMEBREW_VEHICLE_COSTS.map(([name, cost]) => [name.toLowerCase(), cost] as [string, number]),
 ]);
 
 /** Categorías de la mochila que son equipo (la munición, las drogas y los programas no se mantienen). */
@@ -36,7 +38,7 @@ const titleFromId = (id: string) => stripPrefix(id).split('-').map((w) => w.char
 
 /** Ciberware por id; las fichas de los Folios usan ids propios (`cw-cemk-…`), que se buscan por nombre. */
 export function findCyberware(id: string): Row | undefined {
-  const exact = [...pack.cyberware, ...FBC_16_CYBERWARE].find((x) => x.id === id);
+  const exact = [...pack.cyberware, ...FBC_16_CYBERWARE, ...HOMEBREW_CYBERWARE].find((x) => x.id === id);
   if (exact) return exact;
   const s = stripPrefix(id);
   return pack.cyberware.find((x) => slug(x.name) === s || stripPrefix(x.id) === s);
@@ -51,7 +53,8 @@ export function durabilityItems(sheet: CharacterSheet): DurabilityItem[] {
     const a = loc === 'head' ? sheet.headArmor : sheet.bodyArmor;
     if (!a?.name || a.maxSp <= 0) continue;
     const plain = a.name.replace(/\s*\([^)]*\)\s*$/, '');
-    const cost = (pack.armor.find((x) => x.name === a.name) ?? pack.armor.find((x) => x.name === plain))?.cost ?? 0;
+    const armors = [...pack.armor, ...HOMEBREW_ARMOR];
+    const cost = (armors.find((x) => x.name === a.name) ?? armors.find((x) => x.name === plain))?.cost ?? 0;
     out.push({ key: nicknameKey.armor(loc), name: `${a.name} (${loc === 'head' ? 'cabeza' : 'cuerpo'})`, cost, kind: 'armor', table: 'armor', group: 'Armadura' });
   }
   for (const id of new Set(sheet.installedCyberwareIds ?? [])) {

@@ -68,6 +68,9 @@ import { SYNTHESIS_DV, SYNTHESIS_MATERIALS_EB, synthesisDoses, canSynthesize, ro
 import { CORE_VEHICLES } from '../../data/creation';
 import { BLACK_CHROME_VEHICLES, type BlackChromeVehicle } from '../../data/blackChromeVehicles';
 import { INTERFACE_RED_VEHICLES } from '../../data/interfaceRedVehicles';
+import { countUpgrades } from '../../data/vehicleRows';
+import { isHomebrewId } from '../../data/homebrew/homebrewIds';
+import { HomebrewBadge } from '../../components/HomebrewBadge';
 import { bcVehicleToOwned, nomadCanTake, motorpoolSlotsLeft, motorpoolVehiclesTaken } from '../../engine/vehicleCatalog';
 import { VehicleCatalogList } from '../compendium/VehicleCatalogList';
 import type { CoreVehicleEntry } from '../../data/creation/types';
@@ -532,12 +535,17 @@ export const NetAndRolesDeckView: React.FC = () => {
   // el Nomad los toma gratis del Family Motorpool si su Nomad Access <= Rango de Moto (BC p.9).
   const [bcVehicleMsg, setBcVehicleMsg] = useState<string | null>(null);
   const handleBuyBcVehicle = (veh: BlackChromeVehicle) => {
-    if (!spendEurodollarsFor(character.id, veh.cost, `Compra de vehículo: ${veh.name} (Black Chrome p.${veh.sourcePage})`)) {
+    if (!spendEurodollarsFor(character.id, veh.cost, `Compra de vehículo: ${veh.name} (${veh.sourceTitle ?? 'Black Chrome'} p.${veh.sourcePage})`)) {
       setBcVehicleMsg(`No alcanzan los €$ para ${veh.name} (${veh.cost.toLocaleString()} €$).`);
       return;
     }
     addVehicleToCharacter(bcVehicleToOwned(veh, 'Comprado'));
     setBcVehicleMsg(`${veh.name} comprado por ${veh.cost.toLocaleString()} €$.`);
+  };
+  // v5.55.0 (plan 37): los homebrew sin precio y los Iconic no se compran: los da el GM o salen en la partida. [Claude Code · 2026-12-12]
+  const handleLootVehicle = (veh: BlackChromeVehicle) => {
+    addVehicleToCharacter(bcVehicleToOwned(veh, veh.iconic ? 'Iconic, conseguido en la partida' : 'Conseguido en la partida'));
+    setBcVehicleMsg(`${veh.name} sumado sin costo. Hablalo con tu GM: no es oficial.`);
   };
   const handleTakeBcFromMotorpool = (veh: BlackChromeVehicle) => {
     const rank = character.role === 'Nomad' ? (character.roleRank || 0) : 0;
@@ -2807,8 +2815,12 @@ export const NetAndRolesDeckView: React.FC = () => {
                     <div key={veh.instanceId} className="bg-[#10141f] border border-[#1b2336] p-3.5 rounded-xs space-y-3">
                       <div className="flex items-center justify-between">
                         <div>
-                          <span className="font-tech text-sm font-bold text-white uppercase">{veh.name}</span>
+                          <span className="font-tech text-sm font-bold text-white uppercase">{veh.name}</span>{' '}
+                          {isHomebrewId(veh.catalogId) && <HomebrewBadge />}
                           <span className="text-[10px] font-mono-code text-[#64748b] block">{veh.notes}</span>
+                          {(veh.upgrades?.length ?? 0) > 0 && (
+                            <span className="text-[10px] font-mono-code text-[#94a3b8] block">Mejoras: {countUpgrades(veh.upgrades).join(' • ')}</span>
+                          )}
                         </div>
                         <button
                           onClick={() => removeVehicleFromCharacter(veh.instanceId)}
@@ -2964,13 +2976,25 @@ export const NetAndRolesDeckView: React.FC = () => {
             <VehicleCatalogList
               renderActions={(veh) => (
                 <>
-                  <button
-                    onClick={() => handleBuyBcVehicle(veh)}
-                    className="flex-1 py-1 bg-[#1a2030] hover:bg-[#f59e0b] hover:text-black font-tech font-bold text-[10px] uppercase rounded-xs transition-colors cursor-pointer"
-                  >
-                    Comprar ({veh.cost.toLocaleString()} €$)
-                  </button>
-                  {character.role === 'Nomad' && (
+                  {!veh.notForSale && (
+                    <button
+                      onClick={() => handleBuyBcVehicle(veh)}
+                      className="flex-1 py-1 bg-[#1a2030] hover:bg-[#f59e0b] hover:text-black font-tech font-bold text-[10px] uppercase rounded-xs transition-colors cursor-pointer"
+                    >
+                      Comprar ({veh.cost.toLocaleString()} €$)
+                    </button>
+                  )}
+                  {veh.notForSale && (
+                    <button
+                      onClick={() => handleLootVehicle(veh)}
+                      title="No se compra: lo da el GM o se consigue en la partida"
+                      data-testid="garage-loot"
+                      className="flex-1 py-1 border border-dashed border-violet-400 bg-violet-950/70 hover:bg-violet-900 text-violet-200 font-tech font-bold text-[10px] uppercase rounded-xs transition-colors cursor-pointer"
+                    >
+                      Sumar sin pagar (Loot)
+                    </button>
+                  )}
+                  {character.role === 'Nomad' && !veh.iconic && (
                     <button
                       onClick={() => handleTakeBcFromMotorpool(veh)}
                       disabled={!nomadCanTake(veh, nomadMotoRank) || motorpoolLeft === 0}

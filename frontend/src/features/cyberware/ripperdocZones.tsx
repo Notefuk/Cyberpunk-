@@ -21,6 +21,10 @@ export interface CyberwareItemData {
   humanityLoss: string;
   cost: number;
   description: string;
+  /** v5.53.0 (plan 37): lo homebrew dice su zona; lo oficial la saca del tipo. */
+  zone?: string;
+  /** Página del PDF de Corgo. */
+  page?: number;
 }
 
 export type AnatomicalZoneKey = 
@@ -232,6 +236,7 @@ export const COVERING_CYBER_IDS = new Set([
 ]);
 
 export function itemMatchesZone(item: CyberwareItemData, zoneKey: AnatomicalZoneKey): boolean {
+  if (item.zone) return item.zone === zoneKey;
   // Las opciones (CEMK) van en la zona de su implante base: 'Neuralware Option' → Frontal Cortex, 'Cyberarm Option' → Arms & Hands.
   if (zoneKey === 'neuralware') return item.type === 'Neuralware' || item.type === 'Neuralware Option';
   if (zoneKey === 'cyberoptics') return item.type === 'Cyberoptics';
@@ -254,6 +259,21 @@ export function itemMatchesZone(item: CyberwareItemData, zoneKey: AnatomicalZone
 export function parseHumanityLoss(hlStr: string, mode: 'average' | 'roll'): { amount: number; diceDesc: string; rolls: number[] } {
   if (!hlStr || hlStr.includes('0 (N/A)')) {
     return { amount: 0, diceDesc: '0 HUM', rolls: [] };
+  }
+  // v5.53.0 (plan 37): tiradas que no son las cuatro de siempre ("11 (3d6)", "21 (6d6)", "7 (4d6/2)", "10 (2d6/2 + 2d6)").
+  const dice = [...hlStr.matchAll(/(\d+)d6(\/2)?/g)].map((m) => ({ n: Number(m[1]), half: !!m[2] }));
+  if (dice.length > 1 || dice.some((d) => ![1, 2, 4].includes(d.n) || (d.half && d.n > 1))) {
+    const diceDesc = dice.map((d) => `${d.n}d6${d.half ? '/2' : ''}`).join(' + ');
+    const avg = parseHumanityLossAverage(hlStr);
+    if (mode === 'average') return { amount: avg, diceDesc: `${diceDesc} (Promedio: ${avg})`, rolls: [avg] };
+    const rolls: number[] = [];
+    const amount = dice.reduce((total, d) => {
+      const part = Array.from({ length: d.n }, () => Math.floor(Math.random() * 6) + 1);
+      rolls.push(...part);
+      const sum = part.reduce((a, b) => a + b, 0);
+      return total + (d.half ? Math.ceil(sum / 2) : sum);
+    }, 0);
+    return { amount, diceDesc: `${diceDesc} [${rolls.join('+')}]`, rolls };
   }
   if (mode === 'average') {
     if (hlStr.includes('4d6') || hlStr.includes('(14)')) return { amount: 14, diceDesc: '4d6 (Promedio: 14)', rolls: [3, 4, 3, 4] };

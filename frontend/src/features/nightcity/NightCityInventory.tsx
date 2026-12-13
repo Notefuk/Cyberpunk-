@@ -14,6 +14,9 @@ import { ArmorRepairDialog, type ArmorRepairTarget } from '../sheet/ArmorRepairD
 import { CompendiumShopModal } from '../sheet/CompendiumShopModal';
 import { ItemNameButton, useItemDisplayName } from '../sheet/ItemNameButton';
 import { Fact, TopBar } from './ncParts';
+import { HomebrewBadge } from '../../components/HomebrewBadge';
+import { HOMEBREW_ARMOR } from '../../data/homebrew/corgo77Index';
+import { isHomebrewId } from '../../data/homebrew/homebrewIds';
 
 type Category = InventoryItem['category'];
 type Tile = { id: string; cat: Category; name: string; nick: string; original: string; cost: number } & (
@@ -33,9 +36,11 @@ const PRICES: Array<[number, string, string]> = [
   [10000, 'Super Luxury', 'r5'], [5000, 'Luxury', 'r5'], [1000, 'Very Expensive', 'r4'], [500, 'Expensive', 'r3'], [100, 'Premium', 'r3'],
   [50, 'Costly', 'r2'], [20, 'Everyday', 'r1'], [10, 'Cheap', 'r1'], [0, '', 'r1']
 ];
+/** v5.52.0 (plan 37): sello de lo no oficial. [Claude Code · 2026-12-12] */
+const isHomebrew = (t: Tile) => isHomebrewId(t.kind === 'weapon' ? t.weapon.id : t.kind === 'item' ? t.item.catalogId : t.catalogId);
 const priceOf = (eb: number) => PRICES.find(([min]) => eb >= min) ?? PRICES[PRICES.length - 1];
 
-const armorCost = (id: string) => (coreRulesPack.armor as { id: string; cost?: number }[]).find((a) => a.id === id)?.cost ?? 0;
+const armorCost = (id: string) => [...(coreRulesPack.armor as { id: string; cost?: number }[]), ...HOMEBREW_ARMOR].find((a) => a.id === id)?.cost ?? 0;
 
 export function NightCityInventory({ char, onOpenWorkshop }: { char: CharacterSheet; onOpenWorkshop: () => void }) {
   const reloadWeapon = useCharacterStore((s) => s.reloadWeapon);
@@ -188,7 +193,7 @@ export function NightCityInventory({ char, onOpenWorkshop }: { char: CharacterSh
               className={`nc-tile ${priceOf(t.cost)[2]} ${t.cat === 'weapons' ? 'wide' : ''}`}
             >
               <span className="nc-tile-art">{art(t)}</span>
-              <span className="nc-tile-name">{t.name}</span>
+              <span className="nc-tile-name">{isHomebrew(t) && <HomebrewBadge short />} {t.name}</span>
               {t.kind === 'item' && t.item.quantity !== 1 && <span className="nc-qty">{t.item.quantity}</span>}
               {t.kind === 'weapon' && t.weapon.type === 'Ranged' && <span className="nc-qty">{t.weapon.currentMag}/{t.weapon.standardMag}</span>}
               {t.kind === 'armor' && <span className="nc-qty">{t.slot === 'head' ? 'Cabeza' : 'Torso'} {armorIn(t.slot).currentSp}</span>}
@@ -201,7 +206,7 @@ export function NightCityInventory({ char, onOpenWorkshop }: { char: CharacterSh
           <article ref={cardRef} className={`nc-card ${priceOf(current.cost)[2]}`}>
             <header>
               <h3>{current.name} <ItemNameButton nickKey={current.nick} original={current.original} /></h3>
-              <p>{catOf(current.cat)[1]} <b>{priceOf(current.cost)[1]}</b></p>
+              <p>{catOf(current.cat)[1]} <b>{priceOf(current.cost)[1]}</b> {isHomebrew(current) && <HomebrewBadge />}</p>
             </header>
             <div className="nc-card-art">{art(current, true)}</div>
             {current.kind === 'weapon' ? weaponCard(current.weapon) : current.kind === 'armor' ? armorCard(current.slot) : itemCard(current.item)}

@@ -298,6 +298,8 @@ const EnemiesCompendiumPanelGm: React.FC<EnemiesCompendiumPanelProps> = ({ autoR
   };
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedThreatTier, setSelectedThreatTier] = useState<ThreatTier | 'all'>('all');
+  // v5.52.0 (plan 37): lo homebrew del bestiario se filtra con un toque. [Claude Code · 2026-12-12]
+  const [origin, setOrigin] = useState<'all' | 'official' | 'homebrew'>('all');
   const [selectedSourceBook, setSelectedSourceBook] = useState<SourceBookId | 'all'>('all');
   const [selectedEra, setSelectedEra] = useState<CharacterEra | 'all'>('all');
   const [selectedFaction, setSelectedFaction] = useState<string>('all');
@@ -361,6 +363,7 @@ const EnemiesCompendiumPanelGm: React.FC<EnemiesCompendiumPanelProps> = ({ autoR
   const filteredEnemies = useMemo(() => {
     return combinedCatalog.filter((enemy) => {
       if (selectedThreatTier !== 'all' && enemy.threatTier !== selectedThreatTier) return false;
+      if (origin !== 'all' && !!enemy.homebrew !== (origin === 'homebrew')) return false;
       if (selectedSourceBook !== 'all' && enemy.sourceBook !== selectedSourceBook) return false;
       if (selectedEra !== 'all' && enemy.era !== selectedEra) return false;
       if (selectedFaction !== 'all' && enemy.faction !== selectedFaction) return false;
@@ -380,7 +383,7 @@ const EnemiesCompendiumPanelGm: React.FC<EnemiesCompendiumPanelProps> = ({ autoR
       }
       return true;
     });
-  }, [combinedCatalog, searchQuery, selectedThreatTier, selectedSourceBook, selectedEra, selectedFaction]);
+  }, [combinedCatalog, searchQuery, selectedThreatTier, origin, selectedSourceBook, selectedEra, selectedFaction]);
 
   const toggleExpandEnemy = (id: string) => {
     setExpandedEnemyIds((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -971,6 +974,29 @@ const EnemiesCompendiumPanelGm: React.FC<EnemiesCompendiumPanelProps> = ({ autoR
           </div>
         </div>
 
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Origen de las fichas">
+          {([['all', 'Todos'], ['official', 'Oficial'], ['homebrew', '🧪 Homebrew']] as const).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={origin === id}
+              onClick={() => {
+                setOrigin(id);
+                if (id !== 'all') setSelectedSourceBook('all');
+              }}
+              className={`px-3 min-h-[40px] sm:min-h-[30px] rounded-xs text-xs font-mono-code font-bold border cursor-pointer transition-colors ${
+                origin !== id
+                  ? 'bg-[#121520] text-slate-300 border-[#23293c] hover:text-white'
+                  : id === 'homebrew'
+                    ? 'bg-violet-950/70 text-violet-200 border-violet-400 border-dashed'
+                    : 'bg-amber-400 text-black border-amber-300'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
         {/* Barra de Filtros */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-2 text-xs font-mono-code">
           {/* Búsqueda de texto */}
@@ -1017,7 +1043,10 @@ const EnemiesCompendiumPanelGm: React.FC<EnemiesCompendiumPanelProps> = ({ autoR
           <div className="md:col-span-3">
             <select
               value={selectedSourceBook}
-              onChange={(e) => setSelectedSourceBook(e.target.value as SourceBookId | 'all')}
+              onChange={(e) => {
+                setSelectedSourceBook(e.target.value as SourceBookId | 'all');
+                setOrigin('all');
+              }}
               className="w-full bg-[#121520] border border-[#23293c] text-slate-200 py-1.5 px-2 rounded-xs focus:outline-none focus:border-amber-400 text-xs"
             >
               <option value="all">Manual: Todos</option>

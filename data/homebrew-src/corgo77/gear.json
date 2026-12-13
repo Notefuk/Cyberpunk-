@@ -1,0 +1,818 @@
+{
+ "source": "Corgo's 77 Collection V3",
+ "sign": "[Claude Code · 2026-12-12]",
+ "note": "Textos resumidos en español con palabras propias. Los accesorios de armadura y escudo van acá porque no se equipan solos.",
+ "items": [
+  {
+   "id": "c77-gear-blast-resistance-kit",
+   "name": "Blast Resistance Kit",
+   "page": 55,
+   "group": "armor-mods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Accesorio para armadura de SP 15 o más. Se instala con Basic Tech DV17 y no se saca. Los explosivos no te causan Critical Injuries, y la Explosive Ammunition no cuenta los 5 como 6."
+  },
+  {
+   "id": "c77-gear-bodyweight-clothing-kit",
+   "name": "Bodyweight Clothing Kit",
+   "page": 55,
+   "group": "armor-mods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Convierte una chaqueta de moda en la parte de cuerpo de un Bodyweight Suit, que no necesita la de la cabeza. No se deshace."
+  },
+  {
+   "id": "c77-gear-carbon-plated",
+   "name": "Carbon Plated",
+   "page": 55,
+   "group": "armor-mods",
+   "cost": 250,
+   "costTier": "Expensive",
+   "description": "Enhancement para armadura de SP 11 o menos. +1 SP. No va con Reactive Armor Panels ni Superheavy Plates, ni con kits que la disfracen de ropa."
+  },
+  {
+   "id": "c77-gear-combat-weave",
+   "name": "Combat Weave",
+   "page": 55,
+   "group": "armor-mods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Enhancement. Al instalarlo elegís un STAT y bajás en 2 la penalidad que le da la armadura (mínimo 0). Un Tech no puede bajarla más."
+  },
+  {
+   "id": "c77-gear-dragon-skin",
+   "name": "Dragon Skin",
+   "page": 56,
+   "group": "armor-mods",
+   "cost": 250,
+   "costTier": "Expensive",
+   "description": "Enhancement. Para prenderte fuego, el daño tiene que superar el SP por 4 o más."
+  },
+  {
+   "id": "c77-gear-kawan-kote",
+   "name": "Kawan-Kote",
+   "page": 56,
+   "group": "armor-mods",
+   "cost": 250,
+   "costTier": "Expensive",
+   "description": "Accesorio para armadura de cuerpo de SP 13 o menos. Con al menos 1 SP, anula el Bonus Damage de Broken Arm, Broken Leg, Torn Muscle y Crushed Fingers por ataques cuerpo a cuerpo. Mientras lo usás no accedés a las opciones del brazo que cubre. No se oculta."
+  },
+  {
+   "id": "c77-gear-nanoweave-rebuild",
+   "name": "Nanoweave Rebuild",
+   "page": 56,
+   "group": "armor-mods",
+   "cost": 250,
+   "costTier": "Expensive",
+   "description": "Enhancement para armadura de cuerpo de SP 8 o menos. Elegís uno al instalar. Padded: nada reduce su SP a la mitad, salvo un Tech Rebuild cargado. Multilayered: la primera vez que pierde SP en la ronda, pierde 1 menos. Insulated: con al menos 1 SP, un EMP apaga esta mejora en lugar de tu ciberware."
+  },
+  {
+   "id": "c77-gear-reactive-armor-panels",
+   "name": "Reactive Armor Panels",
+   "page": 56,
+   "group": "armor-mods",
+   "cost": 150,
+   "costTier": "Premium",
+   "description": "Accesorio para armadura de cuerpo de SP 12 o menos. Se instala con Basic Tech DV17 y no se saca. +1 SP hasta que la armadura pierda SP; ahí se destruye. Solo uno por vez."
+  },
+  {
+   "id": "c77-gear-superheavy-plates",
+   "name": "Superheavy Plates",
+   "page": 56,
+   "group": "armor-mods",
+   "cost": 750,
+   "costTier": "Expensive",
+   "description": "Accesorio para armadura que ya tenga penalidad. Se instala con Basic Tech DV17 y no se saca. +3 SP y la penalidad sube 1. Una segunda instalación da +3 SP más, con 1 más a REF y 2 más a DEX y MOVE. Las siguientes no hacen nada."
+  },
+  {
+   "id": "c77-gear-ultralight-rebuild",
+   "name": "Ultralight Rebuild",
+   "page": 56,
+   "group": "armor-mods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Enhancement para armadura de SP 16 o menos, salvo Metalgear. Baja en 1 todas sus penalidades (mínimo 0). No va con kits que la disfracen de ropa."
+  },
+  {
+   "id": "c77-gear-anti-blast-layer",
+   "name": "Anti-Blast Layer",
+   "page": 58,
+   "group": "shield-mods",
+   "cost": 250,
+   "costTier": "Expensive",
+   "description": "Accesorio de escudo. Se instala con Basic Tech DV17 y no se saca. Si un explosivo destruye el escudo, el daño que te pasa se reduce a la mitad antes de tu armadura."
+  },
+  {
+   "id": "c77-gear-armored-hide",
+   "name": "Armored Hide",
+   "page": 58,
+   "group": "shield-mods",
+   "cost": 250,
+   "costTier": "Expensive",
+   "description": "Enhancement de escudo. El primer daño de la ronda baja en 1, y el escudo cuenta como Thick Cover contra un Tech Rebuild cargado."
+  },
+  {
+   "id": "c77-gear-assault-style",
+   "name": "Assault Style",
+   "page": 58,
+   "group": "shield-mods",
+   "cost": 150,
+   "costTier": "Premium",
+   "description": "Enhancement de escudo; no va en un Popup Shield. Si atacan a distancia a alguien a 2 m, podés poner el escudo en el medio aunque no sea tu turno. Cada vez te da -1 MOVE en tu próximo turno (mínimo 2)."
+  },
+  {
+   "id": "c77-gear-better-coverage",
+   "name": "Better Coverage",
+   "page": 58,
+   "group": "shield-mods",
+   "notForSale": true,
+   "priceNote": "Lo inventa un Tech: cuesta lo que valga el escudo + 500 €$ de materiales.",
+   "cost": 0,
+   "costTier": "",
+   "description": "Mejora de Tech, DV21. El escudo gana 5 HP, pero cuenta como Expensive para repararlo y mantenerlo."
+  },
+  {
+   "id": "c77-gear-brawler-style",
+   "name": "Brawler Style",
+   "page": 59,
+   "group": "shield-mods",
+   "cost": 100,
+   "costTier": "Premium",
+   "description": "Enhancement de escudo. Pierde 2 HP. Mientras lo usás, contás con una mano libre más para Grabs, Grapples y movimientos de Martial Arts. No es un brazo extra."
+  },
+  {
+   "id": "c77-gear-freedom-style",
+   "name": "Freedom Style",
+   "page": 59,
+   "group": "shield-mods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Enhancement de escudo; no va en un Popup Shield. Con HP, se lanza como Very Heavy Melee, con -2 a Athletics. Con Speedware activo y +4 o más a Initiative, vuelve a vos al empezar tu próximo turno; lo atajás sin Acción si tenés una mano libre."
+  },
+  {
+   "id": "c77-gear-skate-style",
+   "name": "Skate Style",
+   "page": 59,
+   "group": "shield-mods",
+   "cost": 50,
+   "costTier": "Costly",
+   "description": "Enhancement de escudo; no va en un Popup Shield. Con HP y sin empuñarlo, sirve de Skateboard (Spinning Your Wheels p.5). No va con Better Coverage ni Superdense Layer."
+  },
+  {
+   "id": "c77-gear-superdense-layer",
+   "name": "Superdense Layer",
+   "page": 59,
+   "group": "shield-mods",
+   "cost": 150,
+   "costTier": "Premium",
+   "description": "Accesorio de escudo. Se instala con Basic Tech DV17 y no se saca. +3 HP, pero el escudo cuenta como Expensive para repararlo, mantenerlo y mejorarlo. Solo uno."
+  },
+  {
+   "id": "c77-gear-tac-mounts",
+   "name": "Tac-Mounts",
+   "page": 59,
+   "group": "shield-mods",
+   "cost": 150,
+   "costTier": "Premium",
+   "description": "Accesorio de escudo; no va en un Popup Shield. Se instala con Basic Tech DV17 y no se saca. Da 2 lugares para equipo chico: Cyberscanner, Flashlight, audio y video de mano, Radar Detector, Chipvault, Tech Bag, Medtech Bag o paraguas. Poner cada uno lleva 10 minutos. Se usan con el escudo en mano y con HP."
+  },
+  {
+   "id": "c77-gear-tactical-style",
+   "name": "Tactical Style",
+   "page": 59,
+   "group": "shield-mods",
+   "cost": 400,
+   "costTier": "Expensive",
+   "description": "Enhancement de escudo. Si no te moviste más de 4 m en la ronda, contás con una mano más, solo para ayudar a empuñar armas a distancia de dos manos no explosivas."
+  },
+  {
+   "id": "c77-gear-tower-style",
+   "name": "Tower Style",
+   "page": 59,
+   "group": "shield-mods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Enhancement de escudo; no va en un Popup Shield. El primer daño de la ronda baja en 2, o en 4 si es un explosivo, y cuenta como Thick Cover contra un Tech Rebuild cargado. Con el escudo en mano tenés -1 a REF, DEX y MOVE. No se oculta."
+  },
+  {
+   "id": "c77-gear-crime-scene-hologram-projector",
+   "name": "Crime Scene Hologram Projector",
+   "page": 60,
+   "group": "tools",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Necesita corriente y un trípode. Escanea 10 x 10 m y proyecta lo que pasó ahí en las últimas 2 horas. +2 a Deduction y Criminology para estudiar la escena, o +4 si sos Lawman."
+  },
+  {
+   "id": "c77-gear-magnetic-back-holster",
+   "name": "Magnetic Back Holster",
+   "page": 60,
+   "group": "tools",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Cambiás entre 2 armas de dos manos con 1 sola Acción; la otra queda en la espalda. Va por fuera de la ropa y la armadura. El arma guardada no se oculta, sigue contando para lo que pida BODY y un golpe fuerte la puede tirar."
+  },
+  {
+   "id": "c77-gear-maxdoc-inhaler",
+   "name": "MaxDoc Inhaler",
+   "page": 60,
+   "group": "medical",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Guarda 1 dosis de un Pharmaceutical o una Street Drug. Con una mano libre y 1 Acción te la aplicás, aunque no seas Medtech. No sirve con quien no quiera inhalarla."
+  },
+  {
+   "id": "c77-gear-vial-of-neurotoxin",
+   "name": "Vial of Neurotoxin",
+   "page": 62,
+   "group": "toxins",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Se unta en un arma Light Melee con 1 Acción y dura 1 minuto. Quien recibe el golpe en carne tira Resist Torture/Drugs DV17, o pierde 3d6 HP directo en vez del daño del arma. Los 5 cuentan como 6 para Critical Injuries; nunca amputa."
+  },
+  {
+   "id": "c77-gear-wolfpack-linear-frame",
+   "name": "Wolfpack Linear Frame",
+   "page": 60,
+   "group": "frames",
+   "cost": 2500,
+   "costTier": "Very Expensive",
+   "description": "Solo externo; pide 2 Interface Plugs. Baja en 2 la penalidad a REF y MOVE por armadura y armas, o en 1 con Metalgear (mínimo 0). No cambia BODY, HP ni Death Save."
+  },
+  {
+   "id": "c77-gear-militech-specter",
+   "name": "Militech Specter",
+   "page": 61,
+   "group": "frames",
+   "notForSale": true,
+   "priceNote": "El PDF no le pone precio: Super Luxury como mínimo.",
+   "cost": 0,
+   "costTier": "",
+   "description": "Linear Frame externo; pide 3 Interface Plugs, y ponerlo o sacarlo lleva 3 Acciones. BODY 14 y MOVE 6, sin cambiar HP ni Death Save. Las penalidades por armadura y armas bajan a la mitad. Funciona como si tuvieras Jump Boosters, Reinforced Cyberlimb Upgrades en las piernas y Skate Feet. Con las dos manos en los controles manejás 2 brazos que cargan armas de vehículo, o un escudo óptico de 25 HP. Inmune a EMP y Quickhacks."
+  },
+  {
+   "id": "c77-gear-exoglove",
+   "name": "Exoglove",
+   "page": 80,
+   "group": "gloves",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Smart Glove sin dedos que cuenta como Modular Finger Cyberhand y acepta hasta 5 Cyberfingers, pero no opciones de Cyberarm. Ponerlo o sacarlo lleva 1 Acción. No accedés a las opciones de la mano que cubre. No se oculta."
+  },
+  {
+   "id": "c77-gear-editors-glove",
+   "name": "Editor's Glove",
+   "page": 81,
+   "group": "gloves",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Exoglove que además da +1 Complementario a todo lo que sea editar, crear o usar una braindance."
+  },
+  {
+   "id": "c77-gear-neo-hwacha-battleglove",
+   "name": "Neo-Hwacha Battleglove",
+   "page": 81,
+   "group": "gloves",
+   "cost": 3000,
+   "costTier": "Luxury",
+   "description": "Battleglove grande: la mano que cubre no se usa. Trae 2 Popup Ranged Weapons fijas (las armas van aparte) y 1 ranura para opciones de Cyberarm o Cyberlimb, no de mano. Cambiar un arma pide Weaponstech DV17 y 4 horas. Brawling y Martial Arts con ese brazo tienen -4. No se oculta."
+  },
+  {
+   "id": "c77-gear-infovisor",
+   "name": "Infovisor",
+   "page": 81,
+   "group": "optics",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Smart Lens para los dos ojos. Es un Dataterm portátil: +2 a Library Search. Cuenta como Urban Flash Mirrorshades."
+  },
+  {
+   "id": "c77-gear-ocuset",
+   "name": "Ocuset",
+   "page": 81,
+   "group": "optics",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Smart Lens con 2 ranuras de Cybereye. Acepta Enhancements de Cybereye."
+  },
+  {
+   "id": "c77-gear-techgogs",
+   "name": "TechGogs",
+   "page": 81,
+   "group": "optics",
+   "cost": 1500,
+   "costTier": "Very Expensive",
+   "description": "Smart Glasses con Image Enhance, que no ocupa ranura ni se saca. Tapan los ojos y no se pueden cambiar de forma."
+  },
+  {
+   "id": "c77-gear-technosight",
+   "name": "Technosight",
+   "page": 81,
+   "group": "optics",
+   "cost": 1200,
+   "costTier": "Very Expensive",
+   "description": "Smart Glasses con 1 sola ranura. También funcionan como Techscanner, sin usar las manos."
+  },
+  {
+   "id": "c77-gear-militech-centaur-exo",
+   "name": "Militech Centaur Exo",
+   "page": 81,
+   "group": "chairs",
+   "cost": 15000,
+   "costTier": "Super Luxury",
+   "description": "Cyberchair de dos patas. MOVE 5, sin penalidad por armadura. No trepa, nada ni salta, y no esquivás ataques a distancia. No te pueden apuntar a las piernas y es inmune a EMP. Funciona como Linear Frame Beta externo, con Jump Boosters, Reinforced Cyberlimb Upgrades y Skate Feet. Lleva 2 armas de vehículo; trae un Plasma Rig (Shotgun excelente de 16 tiros incendiarios, batería extra 100 €$) y un Heavy Shield de 20 HP que no usa la mano."
+  },
+  {
+   "id": "c77-gear-biolock",
+   "name": "Biolock",
+   "page": 84,
+   "group": "decks",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Hardware de Cyberdeck. Nadie más puede usar tu deck. Saltarlo pide Electronics/Security Tech DV17 y 1 minuto."
+  },
+  {
+   "id": "c77-gear-biomon-support",
+   "name": "Biomon Support",
+   "page": 84,
+   "group": "decks",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Hardware que solo va en una Netrunning Chair. Guarda 1 dosis de una droga y te la inyecta sola al quedar Seriously o Mortally Wounded. Rellenarla lleva 1 Acción. Se pueden poner varios."
+  },
+  {
+   "id": "c77-gear-microtech-hydra",
+   "name": "Microtech Hydra",
+   "page": 84,
+   "group": "decks",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Cyberdeck de 5 ranuras para Programs o Hardware. Conectado directo, un 1 en un Interface Check no tira el segundo d10. No sirve con Quickhacks."
+  },
+  {
+   "id": "c77-gear-veh-ambulance-conversion",
+   "name": "Ambulance Conversion",
+   "page": 87,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 5 o más.",
+   "description": "Pide Heavy Chassis. No va en motos, Jetskis ni Gyrocopters. Cuatro camillas, 2 asientos para médicos y lugar para equipo médico, que va aparte."
+  },
+  {
+   "id": "c77-gear-veh-autopilot-terminal",
+   "name": "Autopilot Terminal",
+   "page": 87,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 5 o más.",
+   "description": "Una IA simple maneja sola el vehículo con Base 10. Solo entiende órdenes básicas: no hace Maneuvers ni dispara. Engañarla pide Electronics/Security Tech DV19. Con Self-Driving Vehicle, Base 14."
+  },
+  {
+   "id": "c77-gear-veh-bulwark-armor",
+   "name": "Bulwark Armor",
+   "page": 87,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 5 o más.",
+   "description": "Pide Armored Chassis o Light Armored Chassis. No va en motos, Jetskis ni Gyrocopters. +2 SP. Desde la segunda, cada una baja también 5 MOVE (mínimo 8) y 25 MPH."
+  },
+  {
+   "id": "c77-gear-veh-campervan-conversion",
+   "name": "Campervan Conversion",
+   "page": 87,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 1 o más.",
+   "description": "Pide Housing Capacity; solo Groundcars. Suma una sala y otra cama, y cuenta como una Room para muebles y mejoras. La velocidad fuera de combate baja 25 MPH."
+  },
+  {
+   "id": "c77-gear-veh-console-cyberdeck-port",
+   "name": "Console Cyberdeck Port",
+   "page": 87,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 1 o más.",
+   "description": "Pide Communications Center. Aloja 1 Cyberdeck, que va aparte, con 20 m de alcance y sin Quickhacks. Ponerlo o sacarlo lleva 1 Acción."
+  },
+  {
+   "id": "c77-gear-veh-combat-sidecar",
+   "name": "Combat Sidecar",
+   "page": 87,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 1 o más.",
+   "description": "Pide Seating Upgrade; solo motos. Un sidecar con un Vehicle Heavy Weapon Mount vacío, que no acepta armas de BODY 10 o más. Se pierde 1 asiento (mínimo 2)."
+  },
+  {
+   "id": "c77-gear-veh-copilot-seat",
+   "name": "Copilot Seat",
+   "page": 88,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 1 o más.",
+   "description": "Para vehículos de 2 asientos o más. El copiloto usa los sistemas como el conductor, pero no repite una Acción que ya hizo el conductor en la ronda."
+  },
+  {
+   "id": "c77-gear-veh-crash-control-system",
+   "name": "Crash Control System",
+   "page": 88,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 1 o más.",
+   "description": "Solo con interior cerrado; no va en Gyrocopters, Aerozeps ni Yachts. Los choques no les causan Whiplash a los ocupantes."
+  },
+  {
+   "id": "c77-gear-veh-crystalcoat",
+   "name": "CrystalCoat",
+   "page": 88,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 1 o más.",
+   "description": "Cambiás los colores del vehículo con 1 Acción. La policía o las corpos te pueden reconocer igual."
+  },
+  {
+   "id": "c77-gear-veh-crystaldome",
+   "name": "CrystalDome",
+   "page": 88,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 5 o más.",
+   "description": "Nadie ve adentro mientras esté cerrado. Desde adentro se ve todo, pero no se dispara con armas de mano. Con Bulletproof Glass, los vidrios cuentan como acero contra golpes sin armas."
+  },
+  {
+   "id": "c77-gear-veh-drone-bay",
+   "name": "Drone Bay",
+   "page": 88,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 1 o más.",
+   "description": "No va en motos, Jetskis ni Gyrocopters. Compartimento oculto (Conceal/Reveal Object DV17) para 1 drone de hasta 2 x 2 m. Se lanza o se guarda sin Acción, y un pasajero puede repararlo adentro."
+  },
+  {
+   "id": "c77-gear-veh-dual-weapon-mount",
+   "name": "Dual Weapon Mount",
+   "page": 88,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 1 o más.",
+   "description": "Pide Vehicle Heavy Weapon Mount; solo vehículos aéreos, salvo Gyrocopters. Suma otro montaje. Solo una vez."
+  },
+  {
+   "id": "c77-gear-veh-improved-engine",
+   "name": "Improved Engine",
+   "page": 88,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 1 o más.",
+   "description": "Más velocidad según el SDP máximo. Hasta 50: +10 MOVE y +50 MPH. De 51 a 100: +5 y +25. Más de 100: +2 y +10. No se acumula ni cuenta con AV-4 Engine."
+  },
+  {
+   "id": "c77-gear-veh-light-armored-chassis",
+   "name": "Light Armored Chassis",
+   "page": 88,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 1 o más.",
+   "description": "SP 10, sin contar los vidrios. No se suma con Armored Chassis."
+  },
+  {
+   "id": "c77-gear-veh-netrunning-suite",
+   "name": "Netrunning Suite",
+   "page": 89,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 5 o más.",
+   "description": "Pide Communications Center. No va en motos, Jetskis ni Gyrocopters. La arquitectura del NewDash se amplía como cualquier otra, con el control del vehículo siempre en el último piso."
+  },
+  {
+   "id": "c77-gear-veh-onboard-harpoon-launcher",
+   "name": "Onboard Harpoon Launcher",
+   "page": 89,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 5 o más.",
+   "description": "Pide Heavy Chassis. No va en motos, Jetskis ni Gyrocopters. Con 1 Acción, Heavy Weapons contra otro vehículo a 25 m: 4d6 y los deja unidos por un cable de 20 HP. Soltarlo pide un Control Skill Check DV17 o Brawling DV15. Enganchado, embestir tiene +1 y hace +2d6."
+  },
+  {
+   "id": "c77-gear-veh-optical-camo-chassis",
+   "name": "Optical Camo Chassis",
+   "page": 89,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 5 o más.",
+   "description": "Pide CrystalDome e interior cerrado; no va en Gyrocopters, helicópteros ni Aerozeps. Tras 1 minuto quieto, el vehículo se vuelve invisible (Perception DV17). Se corta al moverse más de 10 m en una ronda o disparar. Una segunda instalación baja la espera a 10 rondas; una tercera, a 3."
+  },
+  {
+   "id": "c77-gear-veh-radar-sonar-system",
+   "name": "Radar / Sonar System",
+   "page": 89,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 1 o más.",
+   "description": "Detecta vehículos en movimiento a 800 m, también bajo el agua. No ve personas ni a través de cobertura."
+  },
+  {
+   "id": "c77-gear-veh-reactive-armor",
+   "name": "Reactive Armor",
+   "page": 89,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 1 o más.",
+   "description": "Pide Heavy Chassis; tierra y mar, salvo motos y Jetskis. Si los alcanza un explosivo, se destruye esta mejora en vez de sufrir el daño. Si pega justo en su casilla, el vehículo se daña igual. Hasta 2."
+  },
+  {
+   "id": "c77-gear-veh-reinforced-blades-intakes",
+   "name": "Reinforced Blades / Intakes",
+   "page": 89,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 1 o más.",
+   "description": "Pide Heavy Chassis; solo vehículos aéreos. Sus puntos débiles ya no se pueden elegir con un Aimed Shot."
+  },
+  {
+   "id": "c77-gear-veh-stealth-plating",
+   "name": "Stealth Plating",
+   "page": 90,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 5 o más.",
+   "description": "Radares, sonares y escáneres no lo detectan. De noche y a distancia, verlo tiene -2 a Perception."
+  },
+  {
+   "id": "c77-gear-veh-surveillance-suite",
+   "name": "Surveillance Suite",
+   "page": 90,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 1 o más.",
+   "description": "Consola con binoculares, Laser Microphone, Parabolic Microphone, Radio Scanner, Scrambler y cámara nocturna. Desde afuera parece una radio común (Vehicle Tech DV21)."
+  },
+  {
+   "id": "c77-gear-veh-executive-protection",
+   "name": "Executive Protection",
+   "page": 88,
+   "group": "veh-tech",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "La inventa un Tech (DV24): cuesta lo que valga la pieza + 1.000 €$ de materiales.",
+   "description": "Se aplica a Housing Capacity. La sala queda sellada con una puerta de acero (DV21), sin ventanas: no se puede atacar a quien está adentro, ni desde adentro hacia afuera."
+  },
+  {
+   "id": "c77-gear-veh-turbocharged",
+   "name": "Turbocharged",
+   "page": 88,
+   "group": "veh-tech",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "La inventa un Tech (DV24): cuesta lo que valga la pieza + 1.000 €$ de materiales.",
+   "description": "Se aplica a Improved Engine. Duplica su aumento de velocidad, pero manejar el vehículo pide una Base de 14 o más."
+  },
+  {
+   "id": "c77-gear-veh-improved-tires-thrusters",
+   "name": "Improved Tires / Thrusters",
+   "page": 89,
+   "group": "veh-tech",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "La inventa un Tech (DV24): cuesta lo que valga la pieza + 1.000 €$ de materiales.",
+   "description": "Se aplica a Racing/Offroad Tires o Rapid Thrusters. Su bono pasa de +1 a +2."
+  },
+  {
+   "id": "c77-gear-veh-hardwired-locks",
+   "name": "Hardwired Locks",
+   "page": 90,
+   "group": "veh-tech",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "La inventa un Tech (DV21): cuesta lo que valga la pieza + 500 €$ de materiales.",
+   "description": "Se aplica a Security Upgrade. El DV para saltarla sube 2."
+  },
+  {
+   "id": "c77-gear-veh-autoloader",
+   "name": "Autoloader",
+   "page": 87,
+   "group": "veh-mods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Enhancement de un arma montada. Duplica su cargador y se recarga en movimiento, pero lleva 1 Acción más."
+  },
+  {
+   "id": "c77-gear-veh-barbed-wire-trim",
+   "name": "Barbed Wire Trim",
+   "page": 87,
+   "group": "veh-mods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Enhancement de Combat Plow. Al embestir a una persona, los 5 cuentan como 6 para Critical Injuries."
+  },
+  {
+   "id": "c77-gear-veh-climate-control",
+   "name": "Climate Control",
+   "page": 87,
+   "group": "veh-mods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Accesorio para vehículos con interior. Se instala con Basic Tech DV17 y 12 horas. Los ocupantes son inmunes al clima y a temperaturas extremas, y la lluvia ácida no le saca SP."
+  },
+  {
+   "id": "c77-gear-veh-concealed-housing",
+   "name": "Concealed Housing",
+   "page": 87,
+   "group": "veh-mods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Enhancement de un arma montada. Queda oculta (Conceal/Reveal Object DV17). Sale sola al disparar; esconderla de nuevo lleva 1 Acción."
+  },
+  {
+   "id": "c77-gear-veh-diagnostic-monitor",
+   "name": "Diagnostic Monitor",
+   "page": 88,
+   "group": "veh-mods",
+   "cost": 100,
+   "costTier": "Premium",
+   "description": "Accesorio. Muestra el SDP y el SP exactos del vehículo."
+  },
+  {
+   "id": "c77-gear-veh-neon-lights",
+   "name": "Neon Lights",
+   "page": 88,
+   "group": "veh-mods",
+   "cost": 250,
+   "costTier": "Premium",
+   "description": "Accesorio. Se instala con Basic Tech DV17 y 12 horas. Cerca del vehículo, cuenta como 1 Light Tattoo para Wardrobe and Style. Prendidas, -2 a Stealth para esconderlo a oscuras."
+  },
+  {
+   "id": "c77-gear-veh-racing-offroad-tires",
+   "name": "Racing / Offroad Tires",
+   "page": 89,
+   "group": "veh-mods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Enhancement de vehículo terrestre. Elegís: Racing da +1 a Maneuvers sobre asfalto; Offroad, sobre tierra. No cuenta volando o flotando."
+  },
+  {
+   "id": "c77-gear-veh-rapid-thrusters",
+   "name": "Rapid Thrusters",
+   "page": 89,
+   "group": "veh-mods",
+   "cost": 3000,
+   "costTier": "Luxury",
+   "description": "Enhancement de Aerodyne. +1 a Maneuvers en vuelo. No va en un vehículo terrestre con AV-4 Engine."
+  },
+  {
+   "id": "c77-gear-veh-remote-weapon-system",
+   "name": "Remote Weapon System",
+   "page": 89,
+   "group": "veh-mods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Enhancement de Vehicle Heavy Weapon Mount. Cualquiera conectado al vehículo usa el arma desde su asiento."
+  },
+  {
+   "id": "c77-gear-veh-stalwart-shell",
+   "name": "Stalwart Shell",
+   "page": 90,
+   "group": "veh-mods",
+   "cost": 10000,
+   "costTier": "Super Luxury",
+   "description": "Enhancement de Armored Chassis o Light Armored Chassis. El vehículo pierde 1 SP menos cada vez (mínimo 0)."
+  },
+  {
+   "id": "c77-gear-veh-trailer-hitch",
+   "name": "Trailer Hitch",
+   "page": 90,
+   "group": "veh-mods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Accesorio; pide Heavy Chassis. Vehículos terrestres, salvo motos. Se instala con Basic Tech DV17 y 12 horas. Engancha 1 trailer con 1 Acción. Con trailer, -2 a Drive Land Vehicle."
+  },
+  {
+   "id": "c77-gear-veh-utility-trailer",
+   "name": "Utility Trailer",
+   "page": 90,
+   "group": "veh-mods",
+   "cost": 1500,
+   "costTier": "Very Expensive",
+   "description": "Trailer abierto de 6 x 2 m que lleva 5 toneladas. Quien viaje sin agarrarse tira Athletics DV13 por turno a toda velocidad, o se cae."
+  },
+  {
+   "id": "c77-gear-veh-camper-trailer",
+   "name": "Camper Trailer",
+   "page": 90,
+   "group": "veh-mods",
+   "cost": 2500,
+   "costTier": "Very Expensive",
+   "description": "Trailer con Housing Capacity. También acepta accesorios de casa y mejoras de Room."
+  },
+  {
+   "id": "c77-gear-veh-security-upgrade-revised",
+   "name": "Security Upgrade (Revised)",
+   "page": 90,
+   "group": "veh-upgrades",
+   "cost": 0,
+   "costTier": "",
+   "notForSale": true,
+   "priceNote": "Sin precio: la suma un Nomad con Moto 1 (Simple), 5 (Complex) o 7 (Advanced).",
+   "description": "Cerraduras biométricas. Saltarlas pide Electronics/Security Tech: DV15 la Simple, DV17 la Complex, DV21 la Advanced. Si fallan, la Simple se traba 60 segundos y avisa; la Complex suma 4d6 eléctricos que ignoran el SP, y la Advanced, un ataque de Shrieker a todos a 10 m."
+  },
+  {
+   "id": "c77-gear-arasaka-replicator",
+   "name": "Arasaka Replicator",
+   "page": 154,
+   "group": "drones",
+   "cost": 5000,
+   "costTier": "Luxury",
+   "description": "Repara solo 1 drone o defensa por vez, más chico que un auto. Tarda según el precio: hasta Premium, 1 hora; Expensive, 6 horas; Very Expensive, 1 día; Luxury, 1 semana; Super Luxury, 2 semanas. Ocupa el lugar de 1 persona en tu vivienda."
+  },
+  {
+   "id": "c77-gear-camlink-headset",
+   "name": "Camlink Headset",
+   "page": 154,
+   "group": "drones",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Pide Neuroport. Con la clave de acceso, controlás drones y defensas a 40 m como un Netrunner con Control. Uno por vez; cambiar de uno a otro lleva 1 Acción. No se usa junto con Smart Glasses ni Smart Lenses."
+  },
+  {
+   "id": "c77-gear-netwatch-netdriver-mk-1",
+   "name": "NetWatch Netdriver Mk. 1",
+   "page": 126,
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Luxury",
+   "priceNote": "Iconic, categoría Luxury. No se compra. Con su plano se fabrica: DV29, 5.000 €$ de materiales y 1 mes.",
+   "group": "decks",
+   "description": "Cyberdeck con 14 ranuras para Programs o Hardware. Solo funciona en un Neuroport Cyberdeck Port. Tenés 1 NET Action más por turno. Al entrar, usás gratis 1 Program que no sea Black ICE o 1 Interface Ability. Los Quickhacks y Programs que dañan tiran 1d6 más y sacan el más bajo; los que duran un tiempo, duran el doble."
+  },
+  {
+   "id": "c77-gear-militech-canto-mk-6",
+   "name": "Militech Canto Mk. 6",
+   "page": 126,
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Super Luxury",
+   "priceNote": "Iconic, categoría Super Luxury. No se compra. Con su plano se fabrica: DV29, 30.000 €$ de materiales y 6 meses.",
+   "group": "decks",
+   "description": "Cyberdeck con 8 ranuras para Programs y 2 para Hardware. Solo funciona en un Neuroport Cyberdeck Port; sacarlo antes de 1 mes pide 5.000 €$ y 1 semana de hospital. Tenés 1 NET Action más por turno, y todas las que quieras por 2 de Humanity cada una. Te da el Quickhack Blackwall Gateway. A veces oís voces del otro lado del Blackwall."
+  },
+  {
+   "id": "c77-gear-blackwall-gateway",
+   "name": "Blackwall Gateway (Quickhack)",
+   "page": 126,
+   "iconic": true,
+   "cost": 0,
+   "costTier": "",
+   "priceNote": "Iconic. Viene con el Militech Canto Mk. 6: no se consigue aparte.",
+   "group": "decks",
+   "description": "DV10, más 2 por cada objetivo extra (hasta 3 en total, a 20 m del primero; les llega una ronda después cada uno). No pide romper Passwalls. Cada intento te cuesta 1d6 de Humanity y 1d6 de HP. El blanco sufre 6d6 directo al HP, 1d6 de Humanity Loss, -1d6 MOVE por 3 rondas y Short Circuit; con dos 6, Brain Injury sin Bonus Damage. Si ya estaba Seriously Wounded, 8d6, -2d6 MOVE y cae. Si estaba Mortally Wounded, Death Save con +10."
+  }
+ ]
+}
