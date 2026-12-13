@@ -9,29 +9,30 @@
 
 **Mudanza a D** [Claude Code · 2026-12-03]: la carpeta de PDFs pasó de `C:\Users\TeseoHeracles\Documents\` a `D:\Documentos\CP RED TEST ANTIGRAVITY\`. Están los 79 PDFs de `docs/BIBLIOTECA.md`. El repo sigue en `C:\Users\TeseoHeracles\cpr-omni-deck`. Rutas corregidas en scripts, skills y docs (en `main`, PR #106, 9aa7922); los planes aprobados no se tocan y conservan la ruta vieja.
 
-**Última actualización**: [Claude Code · 2026-12-12] v5.56.0 cerrada (imágenes de Corgo's 77), sin pushear: falta OK de Giuliano.
+**Última actualización**: [Claude Code · 2026-12-12] v5.56.0 publicada (imágenes de Corgo's 77).
 
-**Versión de la app**: v5.55.0 en `main` (52faef4, PR #112), en la beta (gh-pages 7869ddf) y en Firebase prod. v5.56.0 en `claude/imagenes-corgo`.
+**Versión de la app**: v5.56.0 en `main` (a383c06, PR #114), en la beta (gh-pages bc3218b) y en Firebase prod.
 
 **Plan activo**: ninguno. Sigue el tracker de enemigos para el GM, con su propio plan. El plan 34 (Night Market Index) está reservado y sin empezar.
 
 ## Traspaso
 - Cierra: [Claude Code · 2026-12-12]
-- Rama: `claude/imagenes-corgo` (v5.56.0), pusheada: no — falta OK. `claude/plan37-homebrew` (PR #112, incluye `claude/plan36-tienda`) ya está unida; no seguir ahí.
+- Rama: ninguna abierta. `claude/imagenes-corgo` (PR #114) ya está unida; no seguir ahí.
 - Visual anterior: etiqueta `visual-anterior-v5.48.0` (9aa7922). Para volver a verla: `git switch -c <rama> visual-anterior-v5.48.0`. El botón "Clásica" de la app es el retoque previo a Night City, no esa versión.
 - [Claude Code · 2026-12-05] A medias: nada. Prod sirve `/` y los `.html` con `no-cache` y `/assets/` con un año (`curl -I`, comprobado); la página nueva se ve sin Ctrl+F5. La beta (GitHub Pages) no permite elegir encabezados: guarda 10 minutos, y la recarga automática cubre las pestañas viejas. El emulador de hosting no aplica `headers`.
 - Sin probar de la v5.49.1: Mesa con una cuenta de Google iniciada, y los carteles uno por uno.
 - Siguiente paso exacto: preguntarle a Giuliano si dibujo las 8 piezas de equipo del Core sin imagen (Computer, Flashlight, Rope, Smart Glasses, Grapple Gun, Lock Picking Set, Audio Recorder, Ear Protectors), como la Techtool. Cómo se hizo: un SVG dentro de `gear-images/DIB-techtool.html`, captura con Edge oculto y fondo transparente, PNG recortado a 320 px con prefijo `DIB-`, y su línea en `SIMILAR` de `GearImage.tsx`.
-- Las imágenes viven solo en D (`cyberware-icons-2077`, `weapon-images`, `gear-images`, `night-city-ui-foundry/local`, dentro de `D:/Documentos/CP RED TEST ANTIGRAVITY`). `build` y `build:beta` copian las 437 que la app usa. **Publicar desde otra PC, sin esas carpetas, deja la web sin imágenes**: el build lo avisa.
+- Las imágenes viven solo en D (`corgo77-images`, `cyberware-icons-2077`, `weapon-images`, `gear-images`, `night-city-ui-foundry/local`, dentro de `D:/Documentos/CP RED TEST ANTIGRAVITY`). `build` y `build:beta` copian las que la app usa. **Publicar desde otra PC, sin esas carpetas, deja la web sin imágenes**: el build lo avisa.
 - Preguntas abiertas para Giuliano:
   - Los 8 dibujos de arriba.
   - Imágenes flojas: Vial of Biotoxin y Vial of Poison (botella de líquido de frenos) y Petrochem SpeedFill (aerosol de pintura).
   - Qué hacer más adelante con el arte de 2077 y de los libros en la web pública ("después vemos el tema").
 
 ## En curso (a cargo)
-- [Claude Code · 2026-12-12] v5.56.0 en `claude/imagenes-corgo`, pusheada: no — falta OK. Terminada y probada; falta publicar. Las imágenes están en D, carpeta `corgo77-images` (482 `.webp`, uno por id; en `fuente/`, los scripts y el mapa que las generan). El mapa de las que comparten o usan una parecida: `frontend/src/data/homebrew/corgo77Art.ts`. El build copia toda la carpeta (5,6 MB); si falta, lo homebrew sale sin sus dibujos y el build avisa.
+- [Claude Code · 2026-12-12] Nada abierto.
 
 ## Último trabajo terminado
+- [Claude Code · 2026-12-12] v5.56.0: las 877 piezas de Corgo's 77 con imagen, y las Iconics Foxhound y Pit Bull, que faltaban. PR #114, beta y prod. Están en D, `corgo77-images` (482 `.webp`, uno por id; en `fuente/`, los scripts que las generan). Las que comparten o usan una parecida: `frontend/src/data/homebrew/corgo77Art.ts`. El build copia toda la carpeta; si falta, avisa. Sin probar: Clásica en PC y mesa online.
 - [Claude Code · 2026-12-12] v5.49.3 a v5.55.0: Tienda nueva (plan 36) y tienda homebrew con todo Corgo's 77 (plan 37). PR #112, beta y prod. Los JSON de `data/homebrew-src/corgo77/` se editan a mano; `python -X utf8 scripts/gen_homebrew.py` los valida y genera `frontend/src/data/homebrew/`. A mano: `corgo77Fbc.ts` y `corgo77Rules.ts`. `engine/homebrewCatalog.ts` arma dos catálogos: lo que se vende y las Iconics. Desvíos del 37: son 7 FBC y no 4; el garaje tiene un botón de Loot para lo que no tiene precio, porque "Dar ítem" no da vehículos. Sin probar: "Dar ítem" dentro de una mesa online. "Dar ítem" sigue ofreciendo las 8 piezas de Folio que salieron de las tiendas.
 - [Claude Code · 2026-12-04] v5.49.0 y v5.49.1, toda la app al estilo Night City, con imágenes: PR #107 y #108, beta y prod. Detalle en el CHANGELOG. Qué imágenes faltan: `docs/ideas/imagenes-locales.md`. Comparar clásica y Night City en local: http://localhost:5173/comparar. Detalle sin tocar: Precision Attack suma aunque el PJ ya no sea Solo, si le quedaron puntos puestos (`characterEngine.ts`, cerca de la línea 233).
 - [Claude Code · 2026-11-25] v5.48.0, plan 35 (drones y robots de Corgo's 77, homebrew con sello): PR #104, beta y prod. Las dudas de transcripción están en `notes` y `doubts` de `corgo77.json`.

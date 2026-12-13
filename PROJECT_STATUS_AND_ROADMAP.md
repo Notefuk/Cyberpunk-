@@ -1,6 +1,6 @@
 # CPR OMNI-DECK // Project Status & Master Development Roadmap
 
-> **ESTADO DEL PROYECTO**: Versión Activa **`v5.56.0`** (Imágenes de Corgo's 77 en la rama `claude/imagenes-corgo`, sin publicar) [Claude Code · 2026-12-12]
+> **ESTADO DEL PROYECTO**: Versión Activa **`v5.56.0`** (Imágenes de Corgo's 77, publicada en beta y prod) [Claude Code · 2026-12-12]
 > **FECHA DE CORTE**: [Claude Code · 2026-12-04]  
 > **PLAN ACTIVO**: ninguno [Claude Code · 2026-12-04]. Estado de todos los planes en `docs/plans/README.md`.  
 > **ARQUITECTURA**: React 19 + TypeScript 5.8 + Vite + Tailwind CSS v4 + Zustand 5  
