@@ -71,6 +71,12 @@ Varias comparten imagen: 13 lanzacohetes usan el GunMart Engage y 10 entradas de
 - **Spinning Your Wheels (2):** Inline Skates, Skateboard.
 - **Black Chrome+ (1):** Solo of Fortune Bodypillow.
 
+## Corgo's 77 (homebrew) [Claude Code · 2026-12-12]
+Las 877 piezas tienen imagen. Carpeta `corgo77-images\` en D, un `.webp` por id; en `fuente\` están los scripts y el mapa que las generan.
+- **Dibujo propio del PDF (482):** casi todas las armas y vehículos, los 7 cuerpos FBC, 27 de los 33 drones, y parte del equipo, las drogas y la munición.
+- **De otra pieza del mismo PDF (149)** y **de 2077 o de los libros (246):** en `frontend/src/data/homebrew/corgo77Art.ts`. Son casi todo el ciberware y los accesorios. Las que muestran esa misma pieza están en `SAME_PIECE`; las demás avisan "Imagen aproximada".
+- **Cambiar una:** editar `artmap.txt`, correr `im5.py` y `genart.py`, y después `npx vitest run homebrewArt`.
+
 ## Cómo agregar una
 1. Guardar el PNG en la carpeta de D: `cyberware-icons-2077\`, `weapon-images\` o `gear-images\` (letras, números y guiones; `RED-` adelante si sale de un libro).
 2. Sumar la línea `id: archivo` en `frontend/src/features/cyberware/CyberwareIcon.tsx` en `frontend/src/features/combat/WeaponImage.tsx` o en `frontend/src/features/compendium/GearImage.tsx`.

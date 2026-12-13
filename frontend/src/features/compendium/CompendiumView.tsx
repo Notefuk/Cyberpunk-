@@ -4,6 +4,7 @@ import { useCharacterStore } from '../../store/useCharacterStore';
 import { CyberwareIcon } from '../cyberware/CyberwareIcon';
 import { WeaponImage } from '../combat/WeaponImage';
 import { GearImage } from './GearImage';
+import { HomebrewPicture } from '../../components/HomebrewPicture';
 import { ItemVisualPlaceholder } from '../../components/ItemVisualPlaceholder';
 import type { WeaponItem, ArmorItem } from '../../types/cyberpunk';
 import { RANGE_BRACKETS, getWeaponRangeProfile } from '../../data/rangeTables';
@@ -582,6 +583,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
           Homebrew de Corgopolis, no oficial. Los efectos especiales se aplican a mano en la mesa.
         </p>
       )}
+      {item.homebrew && <HomebrewPicture id={item.id} name={item.name} />}
       {item.priceNote && <p className="text-[11px] text-[#f59e0b]">{item.priceNote}</p>}
       {renderTypeDetails(item, category)}
     </div>
@@ -1194,7 +1196,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
           {/* Header (~26px) */}
           <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
             <div className="flex items-center gap-1.5 min-w-0 flex-1">
-              <WeaponImage id={weapon.id} className="w-12 h-9 sm:w-20 sm:h-12" fallback={<ItemVisualPlaceholder type={visualType} size="sm" className="w-6 h-6 shrink-0" />} />
+              <WeaponImage id={weapon.id} className={weapon.homebrew ? 'w-14 h-10' : 'w-12 h-9 sm:w-20 sm:h-12'} fallback={<ItemVisualPlaceholder type={visualType} size="sm" className="w-6 h-6 shrink-0" />} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={weapon.name}>
@@ -1537,6 +1539,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
           }`}
         >
           <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
+            <GearImage id={prog.id} className="w-12 h-12" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={prog.name}>
@@ -1614,6 +1617,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
           }`}
         >
           <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
+            <GearImage id={ammo.id} className="w-12 h-12" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <AmmoHoverTooltip ammoIdOrName={ammo.name} homebrew={isHomebrewId(ammo.id)}>
@@ -1678,6 +1682,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
           }`}
         >
           <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
+            <GearImage id={att.id} className="w-12 h-12" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={att.name}>
@@ -1742,6 +1747,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
           }`}
         >
           <div className="flex items-center justify-between gap-1.5 min-h-[26px]">
+            <GearImage id={drug.id} className="w-12 h-12" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <h4 className="text-xs font-bold text-[#f1f5f9] truncate font-tech" title={drug.name}>
@@ -1877,7 +1883,9 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
 
   const simpleRow = (item: any, type: string, data: string) => (
     <tr key={item.id} className="hover:bg-[#181b2a]/60 transition-colors">
-      <td className="py-1.5 px-3 font-bold text-[#f1f5f9] font-tech text-xs">{item.name}</td>
+      <td className="py-1.5 px-3 font-bold text-[#f1f5f9] font-tech text-xs">
+        <div className="flex items-center gap-1.5"><GearImage id={item.id} className="w-14 h-9" /><span>{item.name}</span></div>
+      </td>
       <td className="py-1.5 px-2 text-[11px] text-[#cbd5e1]">{type}</td>
       <td className="py-1.5 px-2">{renderPdfBadge(item.sourceBookTitle, item.sourcePage)}</td>
       <td className="py-1.5 px-2 text-[11px] text-[#cbd5e1]">{data}</td>
@@ -2149,6 +2157,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
             <td className="py-1.5 px-3 font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]">
               <div className="flex items-center gap-1.5">
                 <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
+                <GearImage id={p.id} className="w-8 h-8" />
                 <span>{p.name}</span>
               </div>
             </td>
@@ -2202,6 +2211,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
             <td className="py-1.5 px-3 font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]">
               <div className="flex items-center gap-1.5">
                 <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
+                <GearImage id={am.id} className="w-8 h-8" />
                 <AmmoHoverTooltip ammoIdOrName={am.name} homebrew={isHomebrewId(am.id)}>
                   <span className="cursor-help hover:text-amber-300">{am.name}</span>
                 </AmmoHoverTooltip>
@@ -2254,6 +2264,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
             <td className="py-1.5 px-3 font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]">
               <div className="flex items-center gap-1.5">
                 <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
+                <GearImage id={att.id} className="w-8 h-8" />
                 <span>{att.name}</span>
               </div>
             </td>
@@ -2304,6 +2315,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
             <td className="py-1.5 px-3 font-bold text-[#f1f5f9] font-tech text-xs truncate max-w-[200px]">
               <div className="flex items-center gap-1.5">
                 <span className="text-[#64748b] text-[10px]">{isExpanded ? '▾' : '▸'}</span>
+                <GearImage id={d.id} className="w-8 h-8" />
                 <span>{d.name}</span>
               </div>
             </td>

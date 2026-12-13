@@ -14,8 +14,8 @@ const weapon = (id: string) => (pack.weapons as unknown as WeaponItem[]).find((w
 const { entries } = ICONICS_CATALOG;
 
 describe('apartado Iconics', () => {
-  it('tiene 150 piezas y no se mezcla con lo que se vende', () => {
-    expect(countCatalog(EMPTY_FILTER, ICONICS_CATALOG).category).toEqual({ all: 150, weapons: 109, armor: 1, cyberware: 20, attachments: 4, drugs: 3, gear: 3, vehicles: 10 });
+  it('tiene 152 piezas y no se mezcla con lo que se vende', () => {
+    expect(countCatalog(EMPTY_FILTER, ICONICS_CATALOG).category).toEqual({ all: 152, weapons: 111, armor: 1, cyberware: 20, attachments: 4, drugs: 3, gear: 3, vehicles: 10 });
     expect(entries.every((e) => e.item.iconic && e.item.homebrew && e.group)).toBe(true);
     expect(HOMEBREW_CATALOG.entries.some((e) => e.item.iconic)).toBe(false);
   });

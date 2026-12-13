@@ -119,6 +119,17 @@ cpr-omni-deck/
 
 ## 📜 Master Version Changelog
 
+### [v5.56.0] - 2026-12-12 (Corgo's 77 con imágenes) [Claude Code · 2026-12-12]
+* **Category**: imágenes y 2 piezas que faltaban (homebrew no oficial). No cambia las fichas guardadas ni las reglas de Firestore.
+* **What Changed**:
+  * Las 877 piezas de Corgo's 77 tienen imagen: 482 la suya, recortada del PDF; 149 usan la de otra pieza del mismo PDF y 246 una de 2077 o de los libros que la app ya tenía.
+  * Se ven en la tienda Homebrew (tarjeta, tabla y en grande al abrir el detalle), la ficha, Cyber, los 7 cuerpos FBC, el garaje, el bestiario, el encuentro y Modo GM. Los enemigos oficiales siguen sin imagen.
+  * Si la imagen es de una pieza parecida, el detalle dice "Imagen aproximada". Si el PDF nombra al artista, dice "Arte: …".
+  * Faltaban dos Iconics de la p.148: Barghest 'Foxhound' y Barghest 'Pit Bull'. Ahora son 152 Iconics, 111 de ellas armas. Se corrigió a 149 la página de siete X-MOD2.
+  * Bestiario en el celular: los botones de encuentro pasan abajo y ya no pisan el texto. En la tienda, el precio ya no pisa el sello homebrew.
+  * Interpretado: Foxhound y Pit Bull toman del arma original (Nekomata y Ajax) lo que el PDF no repite. Las imágenes de accesorios muestran un arma o una pieza que se le parece, porque el PDF casi no los dibuja.
+* **Files Modified**: `CHECKPOINT.md`, `data/homebrew-src/corgo77/weapons.json`, `docs/ideas/imagenes-locales.md`, `frontend/plugins/localCyberwareIcons.ts`, `frontend/src/components/HomebrewBadge.tsx`, `frontend/src/components/HomebrewPicture.tsx`, `frontend/src/components/LocalImage.tsx`, `frontend/src/components/homebrewArt.ts`, `frontend/src/components/localArt.ts`, `frontend/src/data/homebrew/corgo77.json`, `frontend/src/data/homebrew/corgo77Art.ts`, `frontend/src/data/homebrew/corgo77Groups.ts`, `frontend/src/engine/__tests__/homebrewArt.test.ts`, `frontend/src/engine/__tests__/homebrewIconics.test.ts`, `frontend/src/features/combat/WeaponImage.tsx`, `frontend/src/features/compendium/CompendiumView.tsx`, `frontend/src/features/compendium/GearImage.tsx`, `frontend/src/features/compendium/VehicleCatalogList.tsx`, `frontend/src/features/cyberware/CyberwareIcon.tsx`, `frontend/src/features/cyberware/GoingMetalBanner.tsx`, `frontend/src/features/gm/EnemiesCompendiumPanel.tsx`, `frontend/src/features/gmmode/GmActorsPanels.tsx`, `frontend/src/features/netroles/NetAndRolesDeckView.tsx`.
+
 ### [v5.55.0] - 2026-12-12 (Corgo's 77: Iconics y homebrew en "Dar ítem") [Claude Code · 2026-12-12]
 * **Category**: contenido nuevo, homebrew no oficial (plan 37, paso 4 de 4). No cambia las fichas guardadas ni las reglas de Firestore.
 * **What Changed**:

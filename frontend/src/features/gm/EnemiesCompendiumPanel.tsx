@@ -1,4 +1,6 @@
 import React, { useState, useMemo } from 'react';
+import { GearImage } from '../compendium/GearImage';
+import { HomebrewPicture } from '../../components/HomebrewPicture';
 import { NpcToEncounter } from './NpcToEncounter';
 import { PunknaughtBuilder } from './PunknaughtBuilder';
 import { GuidedNpcCreator } from './GuidedNpcCreator';
@@ -691,6 +693,7 @@ const EnemiesCompendiumPanelGm: React.FC<EnemiesCompendiumPanelProps> = ({ autoR
                     >
                       {/* Cabecera del Enemigo Activo */}
                       <div className="flex items-start justify-between gap-2">
+                        <GearImage id={enemy.catalogId} className="w-12 h-12" />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="font-tech text-sm font-bold text-white truncate">
@@ -1231,7 +1234,7 @@ const EnemiesCompendiumPanelGm: React.FC<EnemiesCompendiumPanelProps> = ({ autoR
                   onClick={() => toggleExpandEnemy(enemy.id)}
                   className="p-3.5 flex flex-wrap items-center justify-between gap-3 cursor-pointer group select-none hover:bg-[#161a29]/60 transition-colors"
                 >
-                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                  <div className="flex items-start gap-3 min-w-0 flex-1 basis-full sm:basis-0">
                     <div className="pt-0.5 text-slate-400 group-hover:text-amber-400 transition-colors">
                       {isExpanded ? (
                         <ChevronDown className="w-5 h-5 text-amber-400" />
@@ -1239,6 +1242,8 @@ const EnemiesCompendiumPanelGm: React.FC<EnemiesCompendiumPanelProps> = ({ autoR
                         <ChevronRight className="w-5 h-5" />
                       )}
                     </div>
+                    {/* v5.56.0: los de Corgo's 77 traen dibujo; los oficiales no tienen. [Claude Code · 2026-12-12] */}
+                    <GearImage id={enemy.id} className="w-14 h-14" />
 
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -1324,6 +1329,7 @@ const EnemiesCompendiumPanelGm: React.FC<EnemiesCompendiumPanelProps> = ({ autoR
                 {/* Contenido Desplegable Completo de la Ficha */}
                 {isExpanded && (
                   <div className="p-4 pt-2 border-t border-[#1c2236] bg-[#0c0e17] space-y-4 font-mono-code text-xs">
+                    <HomebrewPicture id={enemy.id} name={enemy.name} className="max-h-72" />
                     {/* Selector de modo de ficha: porte CEMK / original RED */}
                     <div className="flex items-center gap-1.5">
                       <span className="text-[10px] text-slate-400 uppercase font-bold">FICHA:</span>

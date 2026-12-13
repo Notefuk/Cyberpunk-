@@ -20,6 +20,7 @@ import {
   type FbcBody
 } from '../../data/goingMetalFbcData';
 import { CORGO77_FBC_BODIES } from '../../data/homebrew/corgo77Fbc';
+import { HomebrewPicture } from '../../components/HomebrewPicture';
 import { HomebrewBadge } from '../../components/HomebrewBadge';
 import type { CharacterSheet } from '../../types/cyberpunk';
 import { canInstallAnother, countInstalls } from '../../engine/cyberwareEffects';
@@ -248,6 +249,7 @@ export function GoingMetalBanner({
                     {chassis.loreDescription}
                   </p>
 
+                  {chassis.homebrew && <HomebrewPicture id={chassis.id} name={chassis.name} className="max-h-64" />}
                   {chassis.homebrew && chassis.specialRules.map((rule) => <p key={rule} className="text-[11px] text-[#cbd5e1]">{rule}</p>)}
 
                   {/* Stats overrides row */}

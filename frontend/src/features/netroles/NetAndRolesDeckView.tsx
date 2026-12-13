@@ -71,6 +71,7 @@ import { INTERFACE_RED_VEHICLES } from '../../data/interfaceRedVehicles';
 import { countUpgrades } from '../../data/vehicleRows';
 import { isHomebrewId } from '../../data/homebrew/homebrewIds';
 import { HomebrewBadge } from '../../components/HomebrewBadge';
+import { GearImage } from '../compendium/GearImage';
 import { bcVehicleToOwned, nomadCanTake, motorpoolSlotsLeft, motorpoolVehiclesTaken } from '../../engine/vehicleCatalog';
 import { VehicleCatalogList } from '../compendium/VehicleCatalogList';
 import type { CoreVehicleEntry } from '../../data/creation/types';
@@ -2813,8 +2814,9 @@ export const NetAndRolesDeckView: React.FC = () => {
 
                   return (
                     <div key={veh.instanceId} className="bg-[#10141f] border border-[#1b2336] p-3.5 rounded-xs space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <GearImage id={veh.catalogId} className="w-24 h-14" />
+                        <div className="flex-1 min-w-0">
                           <span className="font-tech text-sm font-bold text-white uppercase">{veh.name}</span>{' '}
                           {isHomebrewId(veh.catalogId) && <HomebrewBadge />}
                           <span className="text-[10px] font-mono-code text-[#64748b] block">{veh.notes}</span>
