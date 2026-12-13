@@ -15,6 +15,7 @@ import { CompendiumShopModal } from '../sheet/CompendiumShopModal';
 import { ItemNameButton, useItemDisplayName } from '../sheet/ItemNameButton';
 import { Fact, TopBar } from './ncParts';
 import { HomebrewBadge } from '../../components/HomebrewBadge';
+import { HOMEBREW_ARMOR } from '../../data/homebrew/corgo77Index';
 import { isHomebrewId } from '../../data/homebrew/homebrewIds';
 
 type Category = InventoryItem['category'];
@@ -39,7 +40,7 @@ const PRICES: Array<[number, string, string]> = [
 const isHomebrew = (t: Tile) => isHomebrewId(t.kind === 'weapon' ? t.weapon.id : t.kind === 'item' ? t.item.catalogId : t.catalogId);
 const priceOf = (eb: number) => PRICES.find(([min]) => eb >= min) ?? PRICES[PRICES.length - 1];
 
-const armorCost = (id: string) => (coreRulesPack.armor as { id: string; cost?: number }[]).find((a) => a.id === id)?.cost ?? 0;
+const armorCost = (id: string) => [...(coreRulesPack.armor as { id: string; cost?: number }[]), ...HOMEBREW_ARMOR].find((a) => a.id === id)?.cost ?? 0;
 
 export function NightCityInventory({ char, onOpenWorkshop }: { char: CharacterSheet; onOpenWorkshop: () => void }) {
   const reloadWeapon = useCharacterStore((s) => s.reloadWeapon);

@@ -32,7 +32,29 @@ GROUPS = {
         ('weapmods', 'Mods de armas'), ('kits', 'Kits de conversión'), ('techups', 'Mejoras de Tech'),
     ],
     'ammunition': [('bullets', 'Balas, flechas y cartuchos'), ('grenades', 'Granadas y adaptadores')],
+    'armor': [('worn', 'Armadura'), ('helmet', 'Cascos y máscaras')],
+    'programs': [('booster', 'Boosters')],
+    'drugs': [('street', 'Street Drugs'), ('medical', 'Médicas')],
+    'gear': [
+        ('armor-mods', 'Accesorios de armadura'), ('shield-mods', 'Accesorios de escudo'), ('frames', 'Linear Frames externos'),
+        ('gloves', 'Guantes con opciones'), ('optics', 'Lentes con opciones'), ('decks', 'Cyberdecks y hardware'), ('tools', 'Herramientas'),
+        ('medical', 'Medicina'), ('toxins', 'Venenos'), ('chairs', 'Cyberchairs'),
+    ],
+    # Ciberware: (id, nombre, parte del cuerpo, zona de la pestaña Cyber).
+    'cyberware': [
+        ('neural', 'Neuralware', 'brain', 'neuralware'), ('speedware', 'Speedware', 'brain', 'neuralware'),
+        ('chipware', 'Chipware', 'brain', 'neuralware'), ('neuroport', 'Extras del Neuroport', 'brain', 'neuralware'),
+        ('os', 'Sistemas operativos', 'brain', 'neuralware'), ('cybereye', 'Cybereyes y sus opciones', 'eyes', 'cyberoptics'),
+        ('cyberaudio', 'Cyberaudio Suites', 'ears', 'cyberaudio'), ('cyberarm', 'Cyberarms y sus opciones', 'arms', 'cyberarms'),
+        ('hands', 'Manos', 'arms', 'cyberarms'), ('fingers', 'Cyberfingers', 'arms', 'cyberarms'),
+        ('cyberleg', 'Cyberlegs y sus opciones', 'legs', 'cyberlegs'), ('feet', 'Pies', 'legs', 'cyberlegs'),
+        ('internal', 'Interno', 'body', 'internal'), ('external', 'Externo', 'body', 'external'),
+        ('skin', 'Armadura implantada', 'body', 'external'), ('fashionware', 'Fashionware', 'fashion', 'fashionware'),
+        ('borg', 'Borgware y Linear Frames', 'borg', 'borgware'),
+    ],
 }
+NEED_IDS = set(re.findall(r"'(\w+)'", re.search(r'export type NeedId =(.*?);', (DATA / 'cyberwareRequirements.ts').read_text(encoding='utf-8'), re.S)[1]))
+ONLY_INDEX = ('needs', 'provides', 'base')
 
 # Accesorios de fábrica que la app ya conoce: dan su efecto solos.
 KNOWN_ATTACHMENTS = {
@@ -106,12 +128,50 @@ def weapon(w, tables):
     return out
 
 
+BASES = set()
+
+
+def index(pack, official):
+    """Índice corto que usa toda la app (ficha, guardado, Cyber): el catálogo completo se baja solo con la tienda homebrew."""
+    cy_src = {i['id']: i for i in json.loads((SRC / 'cyberware.json').read_text(encoding='utf-8'))['items']}
+    zone = {g[0]: g[3] for g in GROUPS['cyberware']}
+    ids = official | set(cy_src)
+    rows = []
+    for c in pack['cyberware']:
+        s = cy_src[c['id']]
+        row = {k: c[k] for k in ('id', 'name', 'type', 'install', 'humanityLoss', 'cost')}
+        row['page'] = s['page']
+        row['zone'] = 'borgware' if c['type'] == 'Borgware' else zone[s['group']]
+        for n in s.get('needs', []):
+            if 'need' in n and n['need'] not in NEED_IDS:
+                fail(f"{c['id']}: pide una pieza desconocida, {n['need']}")
+            lost = [x for x in n.get('ids', []) if x not in ids]
+            if lost:
+                fail(f"{c['id']}: pide ids que no existen, {lost}")
+        if set(s.get('provides', {})) - NEED_IDS:
+            fail(f"{c['id']}: provides desconocido")
+        for k in ('needs', 'provides'):
+            if k in s:
+                row[k] = s[k]
+        rows.append(row)
+    armor = [{'id': a['id'], 'name': a['name'], 'cost': a['cost'], 'page': a['sourcePage']} for a in pack['armor']]
+    dump = lambda items: '\n'.join('  ' + json.dumps(x, ensure_ascii=False) + ',' for x in items)
+    (OUT / 'corgo77Index.ts').write_text('\n'.join([
+        '// Generado por scripts/gen_homebrew.py. No editar a mano. [Claude Code · 2026-12-12]',
+        "// v5.53.0 (plan 37): lo mínimo del ciberware y la armadura de Corgo's 77 para guardar, importar y mostrar una ficha.",
+        "import type { HomebrewArmorRow, HomebrewCyberware } from './types';", '',
+        'export const HOMEBREW_CYBERWARE: readonly HomebrewCyberware[] = [', dump(rows), '];', '',
+        'export const HOMEBREW_ARMOR: readonly HomebrewArmorRow[] = [', dump(armor), '];', '',
+    ]), encoding='utf-8', newline='\n')
+
+
 def main():
     tables = range_tables()
     if len(tables) < 20:
         fail('no pude leer las tablas de rango de rangeTables.ts')
     core = json.loads((DATA / 'core-rules.cprpack.json').read_text(encoding='utf-8'))
     seen = {x['id'] for k in CATEGORIES for x in core[k]}
+    official = set(seen) | set(re.findall(r"id: '([^']+)'", (DATA / 'goingMetalFbcData.ts').read_text(encoding='utf-8')))
     pack, members = {}, {}
     for cat in CATEGORIES:
         path = SRC / f'{cat}.json'
@@ -133,15 +193,19 @@ def main():
                 fail(f"{i}: precio {it.get('cost')} {it.get('costTier')}")
             if it.get('notForSale') and not it.get('priceNote'):
                 fail(f'{i}: no se vende y no dice por qué')
-            out = weapon(it, tables) if cat == 'weapons' else {k: v for k, v in it.items() if k not in ('page', 'group', 'doubts')}
+            out = weapon(it, tables) if cat == 'weapons' else {k: v for k, v in it.items() if k not in ('page', 'group', 'doubts', *ONLY_INDEX)}
             for k in ('notForSale', 'priceNote', 'iconic'):
                 if k in it:
                     out[k] = it[k]
             out.update(BOOK, sourcePage=it['page'])
             pack[cat].append(out)
             members.setdefault((cat, it['group']), []).append(i)
+            if it.get('base'):
+                BASES.add(i)
     OUT.mkdir(exist_ok=True)
     (OUT / 'corgo77.json').write_text(json.dumps(pack, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
+
+    index(pack, official)
 
     def q(s):
         return "'" + s.replace("'", "\\'") + "'"
@@ -152,8 +216,15 @@ def main():
         'export const CORGO77_GROUPS: Record<string, CatalogGroup[]> = {',
     ]
     for cat in CATEGORIES:
-        rows = [(g, members.get((cat, g[0]), [])) for g in GROUPS.get(cat, [])]
-        rows = [f"    {{ id: {q(g[0])}, label: {q(g[1])}, ids: [{', '.join(map(q, ids))}] }}" for g, ids in rows if ids]
+        rows = []
+        for g in GROUPS.get(cat, []):
+            ids = members.get((cat, g[0]), [])
+            if not ids:
+                continue
+            bases = [i for i in ids if i in BASES]
+            part = f" part: {q(g[2])}," if cat == 'cyberware' else ''
+            base = f" bases: [{', '.join(map(q, bases))}]," if bases else ''
+            rows.append(f"    {{ id: {q(g[0])}, label: {q(g[1])},{part}{base} ids: [{', '.join(map(q, bases + [i for i in ids if i not in BASES]))}] }}")
         lines.append(f'  {cat}: [' + ('\n' + ',\n'.join(rows) + '\n  ' if rows else '') + ']' + (',' if cat != CATEGORIES[-1] else ''))
     lines += ['};', '']
     (OUT / 'corgo77Groups.ts').write_text('\n'.join(lines), encoding='utf-8', newline='\n')

@@ -4031,6 +4031,64 @@
    "rules": "A dos manos da +1 a los Aimed Shots (Foregrip). Quita 1 SP más cuando baja la armadura.",
    "variant": "darkhound",
    "variantOf": "Tsunami Arms Kyubi"
+  },
+  {
+   "id": "c77-militech-ex-75-ironwind",
+   "name": "Militech EX-75 IronWind",
+   "page": 61,
+   "group": "machine-gun",
+   "weaponClass": "Machine Gun",
+   "type": "Ranged",
+   "quality": "excellent",
+   "skill": "Heavy Weapons",
+   "damage": "8d6",
+   "rof": 1,
+   "hands": 0,
+   "concealable": false,
+   "standardMag": 800,
+   "ammoType": "Rifle",
+   "altFireModes": "Autofire (Machine Gun 5)",
+   "rangeTable": "ir5_battle_rifle",
+   "slots": 0,
+   "factory": [
+    "Auto-Compensator",
+    "Power Rebuild",
+    "Smartgun Link"
+   ],
+   "mods": [],
+   "rules": "Solo funciona en el Militech Specter. Cambia de modo sin Acción. Automático: solo Autofire o Suppressive Fire, a ROF 2 y 20 balas cada uno. Hyper-Burst: tiro simple a ROF 1 que gasta 180 balas, ignora la mitad del SP, pasa la cobertura como un explosivo y saca 4 SP más.",
+   "notForSale": true,
+   "priceNote": "No se vende: solo funciona montada en el Militech Specter.",
+   "cost": 0,
+   "costTier": ""
+  },
+  {
+   "id": "c77-militech-ex-76-earthbreaker",
+   "name": "Militech EX-76 EarthBreaker",
+   "page": 61,
+   "group": "rocket-launcher",
+   "weaponClass": "Rocket Launcher",
+   "type": "Ranged",
+   "quality": "excellent",
+   "skill": "Heavy Weapons",
+   "damage": "8d6",
+   "rof": 2,
+   "hands": 0,
+   "concealable": false,
+   "standardMag": 32,
+   "ammoType": "Rocket",
+   "rangeTable": "ir5_grenade_launcher",
+   "slots": 0,
+   "factory": [
+    "Smart Rebuild",
+    "Telescopic Barrel (con Short Tube y Long Tube)"
+   ],
+   "mods": [],
+   "rules": "Solo funciona en el Militech Specter. El cargador mezcla cualquier tipo de munición y elegís cuál usar en cada tiro. Cambiar a cañón largo (tabla de Missile Launcher) lleva medio ataque de ROF 2.",
+   "notForSale": true,
+   "priceNote": "No se vende: solo funciona montada en el Militech Specter.",
+   "cost": 0,
+   "costTier": ""
   }
  ]
 }

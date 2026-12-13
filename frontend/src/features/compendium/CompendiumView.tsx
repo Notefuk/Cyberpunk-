@@ -58,6 +58,11 @@ import {
 } from 'lucide-react';
 
 
+// v5.53.0 (plan 37): un casco homebrew solo va en la cabeza; el traje de buceo, siempre en las dos partes. [Claude Code · 2026-12-12]
+const wearsOn = (a: { wearOn?: string }, loc: 'head' | 'body' | 'both'): boolean => !a.wearOn || a.wearOn === 'any' || a.wearOn === loc;
+/** La ficha guarda "Flak (Head)"; con `includes`, "Heavy Flak Armor" marcaba también a Flak. */
+const isWorn = (worn: string, name: string): boolean => worn === name || worn.startsWith(`${name} (`);
+
 /** v5.25.0: el Metalgear de IR5 p.123 penaliza distinto a REF, DEX y MOVE. [Claude Code · 2026-11-12] */
 function armorPenaltyLabel(a: { penalty: number; penaltyDex?: number; penaltyMove?: number }): string {
   const dex = a.penaltyDex ?? a.penalty;
@@ -401,7 +406,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
   ): boolean => {
     const currentEb = activeChar.eurodollars ?? 0;
     // v5.49.3: no cobrar un implante que no se puede instalar (tope de BODY, Core p.114). [Claude Code · 2026-12-11]
-    if (coreData.cyberware.some((c) => c.id === itemId)) {
+    if (itemId.startsWith('c77-cw-') || coreData.cyberware.some((c) => c.id === itemId)) {
       const check = canInstallAnother(activeChar.installedCyberwareIds, itemId, activeChar.stats);
       if (!check.ok) {
         showFeedback(itemId, check.reason ?? 'No se puede instalar', true);
@@ -796,8 +801,8 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
     }
 
     if (category === 'armor') {
-      const isHeadEquipped = activeChar.headArmor.name.includes(item.name);
-      const isBodyEquipped = activeChar.bodyArmor.name.includes(item.name);
+      const isHeadEquipped = isWorn(activeChar.headArmor.name, item.name);
+      const isBodyEquipped = isWorn(activeChar.bodyArmor.name, item.name);
 
       return (
         <div className="space-y-2.5 font-mono-code text-xs">
@@ -810,7 +815,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
               <span>SP {item.sp}</span>
             </div>
             <div className="flex flex-wrap gap-2 text-[9px] text-[#94a3b8]">
-              <span>Penalización: <strong className={item.penalty < 0 ? 'text-[#f43f5e]' : 'text-[#10b981]'}>{item.penalty} a REF/DEX/MOVE</strong></span>
+              <span>Penalización: <strong className={item.penalty < 0 ? 'text-[#f43f5e]' : 'text-[#10b981]'}>{armorPenaltyLabel(item as ArmorItem).replace(/^(-?\d+)$/, '$1 a REF/DEX/MOVE')}</strong></span>
               <span>•</span>
               <span>Nivel de costo: <strong className="text-[#f1f5f9]">{item.costTier}</strong></span>
               <span>•</span>
@@ -822,7 +827,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
             <div className="flex flex-wrap items-center justify-between gap-1.5">
               <span className="text-[#10b981] font-bold text-[10px]">💳 COMPRAR (-{item.cost} €$):</span>
               <div className="flex gap-1">
-                <AcquireButton blocked={!canBuyItem(item)}
+                {wearsOn(item, 'head') && <AcquireButton blocked={!canBuyItem(item)}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleAcquire(item.id, `${item.name} (Cabeza)`, item.cost, 'buy', () => equipArmorFromCatalog(item as ArmorItem, 'head'));
@@ -830,8 +835,8 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                   className="px-2 py-0.5 bg-[#10b981]/15 hover:bg-[#10b981] border border-[#10b981] text-[#10b981] hover:text-[#0b0e17] rounded-xs text-[9px] font-bold transition-all cursor-pointer"
                 >
                   Cabeza
-                </AcquireButton>
-                <AcquireButton blocked={!canBuyItem(item)}
+                </AcquireButton>}
+                {wearsOn(item, 'body') && <AcquireButton blocked={!canBuyItem(item)}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleAcquire(item.id, `${item.name} (Cuerpo)`, item.cost, 'buy', () => equipArmorFromCatalog(item as ArmorItem, 'body'));
@@ -839,8 +844,8 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                   className="px-2 py-0.5 bg-[#10b981]/15 hover:bg-[#10b981] border border-[#10b981] text-[#10b981] hover:text-[#0b0e17] rounded-xs text-[9px] font-bold transition-all cursor-pointer"
                 >
                   Cuerpo
-                </AcquireButton>
-                <AcquireButton blocked={!canBuyItem(item)}
+                </AcquireButton>}
+                {wearsOn(item, 'both') && <AcquireButton blocked={!canBuyItem(item)}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleAcquire(item.id, `${item.name} (Ambos)`, item.cost, 'buy', () => equipArmorFromCatalog(item as ArmorItem, 'both'));
@@ -848,14 +853,14 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                   className="px-2 py-0.5 bg-[#10b981]/25 hover:bg-[#10b981] border border-[#10b981] text-[#10b981] hover:text-[#0b0e17] rounded-xs text-[9px] font-bold transition-all cursor-pointer"
                 >
                   Ambos
-                </AcquireButton>
+                </AcquireButton>}
               </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-1.5">
               <span className="text-[#38bdf8] font-bold text-[10px]">🎁 GRATIS / LOOT (0 €$):</span>
               <div className="flex gap-1">
-                <button
+                {wearsOn(item, 'head') && <button
                   onClick={(e) => {
                     e.stopPropagation();
                     handleAcquire(item.id, `${item.name} (Cabeza)`, item.cost, 'loot', () => equipArmorFromCatalog(item as ArmorItem, 'head'));
@@ -863,8 +868,8 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                   className="px-2 py-0.5 bg-[#38bdf8]/15 hover:bg-[#38bdf8] border border-[#38bdf8] text-[#38bdf8] hover:text-[#0b0e17] rounded-xs text-[9px] font-bold transition-all cursor-pointer"
                 >
                   Cabeza
-                </button>
-                <button
+                </button>}
+                {wearsOn(item, 'body') && <button
                   onClick={(e) => {
                     e.stopPropagation();
                     handleAcquire(item.id, `${item.name} (Cuerpo)`, item.cost, 'loot', () => equipArmorFromCatalog(item as ArmorItem, 'body'));
@@ -872,8 +877,8 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                   className="px-2 py-0.5 bg-[#38bdf8]/15 hover:bg-[#38bdf8] border border-[#38bdf8] text-[#38bdf8] hover:text-[#0b0e17] rounded-xs text-[9px] font-bold transition-all cursor-pointer"
                 >
                   Cuerpo
-                </button>
-                <button
+                </button>}
+                {wearsOn(item, 'both') && <button
                   onClick={(e) => {
                     e.stopPropagation();
                     handleAcquire(item.id, `${item.name} (Ambos)`, item.cost, 'loot', () => equipArmorFromCatalog(item as ArmorItem, 'both'));
@@ -881,7 +886,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                   className="px-2 py-0.5 bg-[#38bdf8]/25 hover:bg-[#38bdf8] border border-[#38bdf8] text-[#38bdf8] hover:text-[#0b0e17] rounded-xs text-[9px] font-bold transition-all cursor-pointer"
                 >
                   Ambos
-                </button>
+                </button>}
               </div>
             </div>
           </div>
@@ -1279,8 +1284,8 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
       );
     },
     armor: (armor) => {
-      const isHeadEquipped = activeChar.headArmor.name.includes(armor.name);
-      const isBodyEquipped = activeChar.bodyArmor.name.includes(armor.name);
+      const isHeadEquipped = isWorn(activeChar.headArmor.name, armor.name);
+      const isBodyEquipped = isWorn(activeChar.bodyArmor.name, armor.name);
       const isExpanded = expandedItemId === armor.id;
 
       return (
@@ -1308,7 +1313,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
 
             {/* Quick Equip Buttons */}
             <div className="flex items-center gap-1 shrink-0 ml-auto">
-              <AcquireButton blocked={spendMoneyMode && !canBuyItem(armor)}
+              {wearsOn(armor, 'head') && <AcquireButton blocked={spendMoneyMode && !canBuyItem(armor)}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleAcquire(armor.id, `${armor.name} (Cabeza)`, armor.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(armor as ArmorItem, 'head'));
@@ -1321,8 +1326,8 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 title="Equipar en Cabeza"
               >
                 Cab
-              </AcquireButton>
-              <AcquireButton blocked={spendMoneyMode && !canBuyItem(armor)}
+              </AcquireButton>}
+              {wearsOn(armor, 'body') && <AcquireButton blocked={spendMoneyMode && !canBuyItem(armor)}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleAcquire(armor.id, `${armor.name} (Cuerpo)`, armor.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(armor as ArmorItem, 'body'));
@@ -1335,8 +1340,8 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 title="Equipar en Cuerpo"
               >
                 Cuer
-              </AcquireButton>
-              <AcquireButton blocked={spendMoneyMode && !canBuyItem(armor)}
+              </AcquireButton>}
+              {wearsOn(armor, 'both') && <AcquireButton blocked={spendMoneyMode && !canBuyItem(armor)}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleAcquire(armor.id, `${armor.name} (Ambos)`, armor.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(armor as ArmorItem, 'both'));
@@ -1345,7 +1350,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                 title="Equipar en Cabeza y Cuerpo"
               >
                 Ambos
-              </AcquireButton>
+              </AcquireButton>}
             </div>
           </div>
 
@@ -1940,8 +1945,8 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
       );
     },
     armor: (a) => {
-      const isHead = activeChar.headArmor.name.includes(a.name);
-      const isBody = activeChar.bodyArmor.name.includes(a.name);
+      const isHead = isWorn(activeChar.headArmor.name, a.name);
+      const isBody = isWorn(activeChar.bodyArmor.name, a.name);
       const isExpanded = expandedItemId === a.id;
       return (
         <React.Fragment key={a.id}>
@@ -1980,7 +1985,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
             </td>
             <td className="py-1.5 px-3 text-right">
               <div className="inline-flex gap-1">
-                <AcquireButton blocked={spendMoneyMode && !canBuyItem(a)}
+                {wearsOn(a, 'head') && <AcquireButton blocked={spendMoneyMode && !canBuyItem(a)}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleAcquire(a.id, `${a.name} (Cabeza)`, a.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(a as ArmorItem, 'head'));
@@ -1990,8 +1995,8 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                   }`}
                 >
                   Cab
-                </AcquireButton>
-                <AcquireButton blocked={spendMoneyMode && !canBuyItem(a)}
+                </AcquireButton>}
+                {wearsOn(a, 'body') && <AcquireButton blocked={spendMoneyMode && !canBuyItem(a)}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleAcquire(a.id, `${a.name} (Cuerpo)`, a.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(a as ArmorItem, 'body'));
@@ -2001,8 +2006,8 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                   }`}
                 >
                   Cuer
-                </AcquireButton>
-                <AcquireButton blocked={spendMoneyMode && !canBuyItem(a)}
+                </AcquireButton>}
+                {wearsOn(a, 'both') && <AcquireButton blocked={spendMoneyMode && !canBuyItem(a)}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleAcquire(a.id, `${a.name} (Ambos)`, a.cost, spendMoneyMode ? 'buy' : 'loot', () => equipArmorFromCatalog(a as ArmorItem, 'both'));
@@ -2010,7 +2015,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
                   className="px-1.5 py-0.5 bg-[#38bdf8]/20 hover:bg-[#38bdf8] border border-[#38bdf8] text-[#38bdf8] hover:text-[#0b0e17] rounded-xs text-[9px] font-bold"
                 >
                   Ambos
-                </AcquireButton>
+                </AcquireButton>}
               </div>
             </td>
           </tr>

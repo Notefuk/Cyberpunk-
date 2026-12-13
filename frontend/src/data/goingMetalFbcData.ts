@@ -34,8 +34,10 @@ export interface FbcBody {
   builtInCyberware: string[];
   specialRules: string[];
   loreDescription: string;
-  /** Página impresa de Going Metal. */
+  /** Página impresa de Going Metal (o del PDF de Corgo, si es homebrew). */
   sourcePage: number;
+  /** v5.53.0 (plan 37): cuerpos de Corgo's 77, no oficiales. */
+  homebrew?: boolean;
 }
 
 export interface FbcCyberwareItem {

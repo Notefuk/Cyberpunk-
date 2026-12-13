@@ -5,6 +5,7 @@ import { LOCAL_ART, localArtUrl } from '../../components/localArt';
 import { CyberwareIcon } from '../cyberware/CyberwareIcon';
 import { HoloBody } from '../cyberware/HoloBody';
 import { ZONE_CONFIGS, parseHumanityLoss, type AnatomicalZoneKey, type CyberwareItemData } from '../cyberware/ripperdocZones';
+import { isHomebrewId } from '../../data/homebrew/homebrewIds';
 import { Fact, TopBar } from './ncParts';
 import { NightCityGauge } from './NightCityGauge';
 
@@ -43,7 +44,7 @@ export function NightCityCyber({ char, therapyMax, effectiveEmp, installedIn, on
           {items.map((item, i) => (
             <button key={`${item.id}-${i}`} type="button" className="nc-slot" title={`${item.name} (−${parseHumanityLoss(item.humanityLoss, 'average').amount} HL)`} onClick={() => onInspect(item)}>
               <CyberwareIcon item={item} bare className="w-full h-12" />
-              <span>{item.name}</span>
+              <span>{isHomebrewId(item.id) && '🧪 '}{item.name}</span>
             </button>
           ))}
           {free > 0 && (

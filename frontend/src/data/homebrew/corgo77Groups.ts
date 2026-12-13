@@ -11,18 +11,41 @@ export const CORGO77_GROUPS: Record<string, CatalogGroup[]> = {
     { id: 'heavy-smg', label: 'Heavy SMG', ids: ['c77-arasaka-jinguji-senkoh-lx', 'c77-arasaka-shigure', 'c77-arasaka-tkk-50-hideyoshi', 'c77-arasaka-tki-20-shingen', 'c77-budget-arms-guillotine', 'c77-constitutional-arms-m2076-eagle', 'c77-darra-polytechnic-ds1-pulsar', 'c77-kang-tao-g-58-dian', 'c77-midnight-arms-epl-13-production-erebus', 'c77-urbantech-auto-slugger', 'c77-bang-bao-gg-69-leon'] },
     { id: 'shotgun', label: 'Shotgun', ids: ['c77-arasaka-jke-8-musashi', 'c77-budget-arms-carnage', 'c77-budget-arms-crisp-er', 'c77-constitutional-arms-m2038-tactician', 'c77-darra-polytechnic-das-16-blazar', 'c77-kang-tao-l-69-zhuo', 'c77-militech-crusher-circa-207x', 'c77-militech-m-120-hydra', 'c77-rostovic-db-4-igla', 'c77-rostovic-db-4-palica', 'c77-rostovic-db-2-satara', 'c77-rostovic-db-2-testera', 'c77-techtronika-st-53-grom', 'c77-techtronika-vst-37-pozhar', 'c77-rust-on-it-tb-2-cleaver', 'c77-hansen-armory-m2070-soldier', 'c77-hansen-armory-mauler'] },
     { id: 'assault-rifle', label: 'Assault Rifle', ids: ['c77-arasaka-hjsh-18-masamune', 'c77-arasaka-nowaki', 'c77-darra-polytechnic-da8-umbra', 'c77-darra-polytechnic-da11-equinox', 'c77-kang-tao-b-68-youmei', 'c77-kang-tao-b-70z-yan', 'c77-militech-m16-adonis', 'c77-militech-m251s-ajax', 'c77-militech-m-280-teucer', 'c77-nokota-d5-copperhead', 'c77-nokota-d5-lancehead', 'c77-nokota-d5-sidewinder', 'c77-nokota-d6-hawk', 'c77-rostovic-kolac', 'c77-stern-metal-kew-l-eurorifle', 'c77-sternmeyer-sbr-40-covert', 'c77-techtronika-k-47', 'c77-tsunami-arms-kyubi', 'c77-tsunami-arms-tamamo', 'c77-tsunami-arms-tenome', 'c77-ara-sake-no-walking', 'c77-hansen-armory-m262s-trojan', 'c77-hansen-armory-python', 'c77-hansen-armory-chupacabra'] },
-    { id: 'machine-gun', label: 'Machine Gun', ids: ['c77-arasaka-l-star', 'c77-constitutional-arms-heavy-auto-rifle-har', 'c77-constitutional-arms-m2067-defender', 'c77-kang-tao-j-60-zhan', 'c77-midnight-arms-ma70-hb', 'c77-midnight-arms-sar-55', 'c77-militech-m-390-hercules-production-model', 'c77-militech-mk-31-hmg', 'c77-nokota-d5-h-longnose', 'c77-rostovic-db-10-sekira', 'c77-tsunami-arms-kokuko', 'c77-militiatech-n32-huge-man-gun'] },
+    { id: 'machine-gun', label: 'Machine Gun', ids: ['c77-arasaka-l-star', 'c77-constitutional-arms-heavy-auto-rifle-har', 'c77-constitutional-arms-m2067-defender', 'c77-kang-tao-j-60-zhan', 'c77-midnight-arms-ma70-hb', 'c77-midnight-arms-sar-55', 'c77-militech-m-390-hercules-production-model', 'c77-militech-mk-31-hmg', 'c77-nokota-d5-h-longnose', 'c77-rostovic-db-10-sekira', 'c77-tsunami-arms-kokuko', 'c77-militiatech-n32-huge-man-gun', 'c77-militech-ex-75-ironwind'] },
     { id: 'sniper-rifle', label: 'Sniper Rifle', ids: ['c77-arasaka-jsh-x12-nobunaga', 'c77-arasaka-ksjr-23-aka-ashi', 'c77-constitutional-arms-m2052-liberator', 'c77-lastimosa-arms-kraber-ap', 'c77-magnum-opus-howitzer', 'c77-midnight-arms-sor-22', 'c77-militech-m-179e-achilles', 'c77-nokota-osprey', 'c77-techtronika-spt-32-grad', 'c77-techtronika-svt-64-kondensator', 'c77-tsunami-arms-ashura', 'c77-tsunami-arms-nekomata', 'c77-tsunami-arms-rasetsu', 'c77-tyger-claw-m25-masakado', 'c77-sanroo-hello-cutie-matchmaker', 'c77-hansen-armory-wendigo'] },
     { id: 'bow', label: 'Arcos y ballestas', ids: ['c77-arasaka-ossc-56-tametomo', 'c77-budget-arms-impaler', 'c77-militech-m-30-artemis', 'c77-techtronika-ct-21-veter', 'c77-nomad-laser-bow', 'c77-eagletech-neo-hunter-wheelbow', 'c77-everest-ventureware-wip-crossbow', 'c77-midnight-arms-cbt-36', 'c77-centurian-essentials-rocket-slinger'] },
     { id: 'grenade-launcher', label: 'Grenade Launcher', ids: ['c77-authority-double-boom', 'c77-united-armaments-modern-assault-weapon-maw'] },
-    { id: 'rocket-launcher', label: 'Rocket Launcher', ids: ['c77-militech-basilisk-stinger-launcher', 'c77-nokota-condor', 'c77-techtronika-t40-uragan', 'c77-techtronika-aldecaldo-t45-aero-killer', 'c77-mechromatica-hurricane'] },
+    { id: 'rocket-launcher', label: 'Rocket Launcher', ids: ['c77-militech-basilisk-stinger-launcher', 'c77-nokota-condor', 'c77-techtronika-t40-uragan', 'c77-techtronika-aldecaldo-t45-aero-killer', 'c77-mechromatica-hurricane', 'c77-militech-ex-76-earthbreaker'] },
     { id: 'melee-medium', label: 'Medium Melee', ids: ['c77-neurotoxin-knife', 'c77-punknife'] },
     { id: 'melee-heavy', label: 'Heavy Melee', ids: ['c77-budget-arms-cut-o-matic', 'c77-claw', 'c77-electric-baton', 'c77-tomahawk'] },
     { id: 'melee-very-heavy', label: 'Very Heavy Melee', ids: ['c77-kanabo', 'c77-kendachi-m-55-powersword', 'c77-repurposed-sledgehammer', 'c77-techtronika-razor'] }
   ],
-  armor: [],
-  cyberware: [],
-  programs: [],
+  armor: [
+    { id: 'worn', label: 'Armadura', ids: ['c77-armor-gibson-battlegear-max-vest', 'c77-armor-heavy-flak-armor', 'c77-armor-hybrid-armorjack', 'c77-armor-hybrid-flak-armor', 'c77-armor-hydrosubsidium-diving-suit'] },
+    { id: 'helmet', label: 'Cascos y máscaras', ids: ['c77-armor-ballistic-mask', 'c77-armor-nightstalker-ballistic-mask', 'c77-armor-gibson-battlegear-max-helm', 'c77-armor-kiroshi-tactical-optics-platform', 'c77-armor-aviation-tactical-optics-platform', 'c77-armor-m-71-combat-helmet', 'c77-armor-m-98a3-enhanced-combat-helmet', 'c77-armor-neo-kabuto'] }
+  ],
+  cyberware: [
+    { id: 'neural', label: 'Neuralware', part: 'brain', ids: ['c77-cw-adrenaline-convertor', 'c77-cw-atomic-sensors', 'c77-cw-berserk', 'c77-cw-mechatronic-core', 'c77-cw-mram-drive', 'c77-cw-newton-module', 'c77-cw-reflex-tuner', 'c77-cw-remote-sync', 'c77-cw-stabber', 'c77-cw-synaptic-accelerator', 'c77-cw-synced-reflexes', 'c77-cw-visual-cortex-support', 'c77-cw-dynalar-px-12-coolant', 'c77-cw-fenghuang-hu-shen-ii'] },
+    { id: 'speedware', label: 'Speedware', part: 'brain', ids: ['c77-cw-kerenzikov', 'c77-cw-kerenzikov-boost-system', 'c77-cw-defenzikov', 'c77-cw-sandevistan', 'c77-cw-sandevistan-overdrive-system-sos'] },
+    { id: 'chipware', label: 'Chipware', part: 'brain', ids: ['c77-cw-chiplok', 'c77-cw-combat-software', 'c77-cw-kairos-6-m', 'c77-cw-painducer'] },
+    { id: 'neuroport', label: 'Extras del Neuroport', part: 'brain', ids: ['c77-cw-bioconductor', 'c77-cw-c-link-socket', 'c77-cw-feedback-circuit', 'c77-cw-firewall-port', 'c77-cw-ice-silo', 'c77-cw-memory-boost', 'c77-cw-ram-manager', 'c77-cw-ram-recoup', 'c77-cw-ram-upgrade', 'c77-cw-cogito-lattice', 'c77-cw-integrated-netstation', 'c77-cw-satellite-uplink', 'c77-cw-arasaka-neural-bridge'] },
+    { id: 'os', label: 'Sistemas operativos', part: 'brain', ids: ['c77-cw-biodyne-berserker-os', 'c77-cw-militech-baldur-os', 'c77-cw-moore-tech-matterhorn-os', 'c77-cw-zetatech-brawler-os', 'c77-cw-arasaka-shadow-os', 'c77-cw-biotech-primus-os', 'c77-cw-militech-paraline-os', 'c77-cw-raven-microcybernetics-viral-os', 'c77-cw-tetratronic-rippler-os', 'c77-cw-dynalar-professional-os', 'c77-cw-qiant-warp-dancer-os', 'c77-cw-militech-falcon-os', 'c77-cw-zetatech-reflex-plus-os'] },
+    { id: 'cybereye', label: 'Cybereyes y sus opciones', part: 'eyes', bases: ['c77-cw-oracle-cybereyes', 'c77-cw-xtremsight', 'c77-cw-kiroshi-allsight'], ids: ['c77-cw-oracle-cybereyes', 'c77-cw-xtremsight', 'c77-cw-kiroshi-allsight', 'c77-cw-clairvoyant-optics', 'c77-cw-dancer-optics', 'c77-cw-doom-sentry-optics', 'c77-cw-kiroshi-premier-cybereye', 'c77-cw-opti-zoom', 'c77-cw-quick-swap-socket', 'c77-cw-stalker-optics', 'c77-cw-vulnerability-analytics'] },
+    { id: 'cyberaudio', label: 'Cyberaudio Suites', part: 'ears', bases: ['c77-cw-arasaka-yonaguni-xc'], ids: ['c77-cw-arasaka-yonaguni-xc'] },
+    { id: 'cyberarm', label: 'Cyberarms y sus opciones', part: 'arms', bases: ['c77-cw-hausstock-w-arms', 'c77-cw-n-tech-barrage-cyberarm', 'c77-cw-arasaka-kohama-mz', 'c77-cw-jinguji-superarm', 'c77-cw-militech-cannonade', 'c77-cw-moore-tech-liskamm-c'], ids: ['c77-cw-hausstock-w-arms', 'c77-cw-n-tech-barrage-cyberarm', 'c77-cw-arasaka-kohama-mz', 'c77-cw-jinguji-superarm', 'c77-cw-militech-cannonade', 'c77-cw-moore-tech-liskamm-c', 'c77-cw-ballistic-coprocessor', 'c77-cw-data-tunnelling', 'c77-cw-gorilla-arm', 'c77-cw-limiter-removal', 'c77-cw-modified-plating', 'c77-cw-animal-knuckles', 'c77-cw-launch-capacity-override', 'c77-cw-mantis-blade', 'c77-cw-high-frequency-edge', 'c77-cw-spatial-mapping', 'c77-cw-spring-loaded', 'c77-cw-power-scaling', 'c77-cw-shock-absorber', 'c77-cw-kendachi-opti-blade', 'c77-cw-militech-bi-launcher'] },
+    { id: 'hands', label: 'Manos', part: 'arms', ids: ['c77-cw-blazing-fury-cyberhands', 'c77-cw-handle-wrap', 'c77-cw-porcupine-hands', 'c77-cw-scalar-hands'] },
+    { id: 'fingers', label: 'Cyberfingers', part: 'arms', ids: ['c77-cw-medtool-cyberfinger'] },
+    { id: 'cyberleg', label: 'Cyberlegs y sus opciones', part: 'legs', bases: ['c77-cw-needle-leg', 'c77-cw-biodyne-wr-098-infiniti', 'c77-cw-jinguji-superlegs'], ids: ['c77-cw-needle-leg', 'c77-cw-biodyne-wr-098-infiniti', 'c77-cw-jinguji-superlegs', 'c77-cw-leeroy-ligament-system', 'c77-cw-lynx-paws', 'c77-cw-popup-ranged-melee-weapon', 'c77-cw-knee-mounting', 'c77-cw-reinforced-tendons'] },
+    { id: 'feet', label: 'Pies', part: 'legs', ids: ['c77-cw-fortified-ankles', 'c77-cw-jenkins-tendons'] },
+    { id: 'internal', label: 'Interno', part: 'body', ids: ['c77-cw-advanced-cyber-jaw', 'c77-cw-blood-pump', 'c77-cw-clutch-padding', 'c77-cw-countershell', 'c77-cw-dense-marrow', 'c77-cw-endo-lace-bracing', 'c77-cw-epimorphic-skeleton', 'c77-cw-feen-x', 'c77-cw-microrotors', 'c77-cw-second-heart', 'c77-cw-superkidney', 'c77-cw-syn-lungs', 'c77-cw-threatevac', 'c77-cw-titanium-bones', 'c77-cw-universal-booster'] },
+    { id: 'external', label: 'Externo', part: 'body', ids: ['c77-cw-cyber-mask', 'c77-cw-vocal-modulator', 'c77-cw-kaleidoscopic-electric-reflection-system-kers', 'c77-cw-optical-camo', 'c77-cw-proxishield', 'c77-cw-rear-optical-mount', 'c77-cw-scarab', 'c77-cw-scar-coalescer'] },
+    { id: 'skin', label: 'Armadura implantada', part: 'body', ids: ['c77-cw-nano-plating', 'c77-cw-neofiber', 'c77-cw-rangeguard', 'c77-cw-skinprotect', 'c77-cw-thermaskin', 'c77-cw-para-bellum-sp-12-o-menos', 'c77-cw-para-bellum-sp-13-o-mas', 'c77-cw-zetatech-superarmor'] },
+    { id: 'fashionware', label: 'Fashionware', part: 'fashion', ids: ['c77-cw-neuyou-chemskin', 'c77-cw-leads-glo-up-show-off-hair', 'c77-cw-realskinn-plating', 'c77-cw-superchrome-skin', 'c77-cw-masking-ink'] },
+    { id: 'borg', label: 'Borgware y Linear Frames', part: 'borg', ids: ['c77-cw-advanced-neural-link', 'c77-cw-bionic-joints', 'c77-cw-kinetic-frame', 'c77-cw-spring-joints'] }
+  ],
+  programs: [
+    { id: 'booster', label: 'Boosters', ids: ['c77-prog-hyperfocus'] }
+  ],
   ammunition: [
     { id: 'bullets', label: 'Balas, flechas y cartuchos', ids: ['c77-ammo-combo-casings-dual-casing', 'c77-ammo-combo-casings-tri-casing', 'c77-ammo-hvap-ammunition', 'c77-ammo-improved-emp-ammunition-flechas-o-shells', 'c77-ammo-overpressure-ammunition-warbow-arrow', 'c77-ammo-subsonic-ammunition'] },
     { id: 'grenades', label: 'Granadas y adaptadores', ids: ['c77-ammo-improved-emp-ammunition-granada-o-cohete', 'c77-ammo-drone-lure', 'c77-ammo-homing-adapter-kit', 'c77-ammo-laser-grenade', 'c77-ammo-recon-grenade', 'c77-ammo-sonic-grenade', 'c77-ammo-sticky-adapter-kit', 'c77-ammo-wall-piercing-grenade'] }
@@ -43,6 +66,20 @@ export const CORGO77_GROUPS: Record<string, CatalogGroup[]> = {
     { id: 'kits', label: 'Kits de conversión', ids: ['c77-att-assault-kit', 'c77-att-dmr-kit', 'c77-att-carbine-kit', 'c77-att-payload-kit', 'c77-att-pdw-kit', 'c77-att-ramjet-kit', 'c77-att-rifle-kit', 'c77-att-sbr-kit'] },
     { id: 'techups', label: 'Mejoras de Tech', ids: ['c77-att-mod-nexus', 'c77-att-rebuild-reduction', 'c77-att-sawn-off', 'c77-att-steadied-scope', 'c77-att-weapon-tuning'] }
   ],
-  drugs: [],
-  gear: []
+  drugs: [
+    { id: 'street', label: 'Street Drugs', ids: ['c77-drug-asskick', 'c77-drug-blue-butter', 'c77-drug-deep-dive', 'c77-drug-glitter', 'c77-drug-jellytricity', 'c77-drug-juice', 'c77-drug-ol-donkey', 'c77-drug-phant', 'c77-drug-ram-nugs', 'c77-drug-rpm', 'c77-drug-s-keef', 'c77-drug-spiked', 'c77-drug-superjet'] },
+    { id: 'medical', label: 'Médicas', ids: ['c77-drug-immunosuppressant', 'c77-drug-bounce-back'] }
+  ],
+  gear: [
+    { id: 'armor-mods', label: 'Accesorios de armadura', ids: ['c77-gear-blast-resistance-kit', 'c77-gear-bodyweight-clothing-kit', 'c77-gear-carbon-plated', 'c77-gear-combat-weave', 'c77-gear-dragon-skin', 'c77-gear-kawan-kote', 'c77-gear-nanoweave-rebuild', 'c77-gear-reactive-armor-panels', 'c77-gear-superheavy-plates', 'c77-gear-ultralight-rebuild'] },
+    { id: 'shield-mods', label: 'Accesorios de escudo', ids: ['c77-gear-anti-blast-layer', 'c77-gear-armored-hide', 'c77-gear-assault-style', 'c77-gear-better-coverage', 'c77-gear-brawler-style', 'c77-gear-freedom-style', 'c77-gear-skate-style', 'c77-gear-superdense-layer', 'c77-gear-tac-mounts', 'c77-gear-tactical-style', 'c77-gear-tower-style'] },
+    { id: 'frames', label: 'Linear Frames externos', ids: ['c77-gear-wolfpack-linear-frame', 'c77-gear-militech-specter'] },
+    { id: 'gloves', label: 'Guantes con opciones', ids: ['c77-gear-exoglove', 'c77-gear-editors-glove', 'c77-gear-neo-hwacha-battleglove'] },
+    { id: 'optics', label: 'Lentes con opciones', ids: ['c77-gear-infovisor', 'c77-gear-ocuset', 'c77-gear-techgogs', 'c77-gear-technosight'] },
+    { id: 'decks', label: 'Cyberdecks y hardware', ids: ['c77-gear-biolock', 'c77-gear-biomon-support', 'c77-gear-microtech-hydra'] },
+    { id: 'tools', label: 'Herramientas', ids: ['c77-gear-crime-scene-hologram-projector', 'c77-gear-magnetic-back-holster'] },
+    { id: 'medical', label: 'Medicina', ids: ['c77-gear-maxdoc-inhaler'] },
+    { id: 'toxins', label: 'Venenos', ids: ['c77-gear-vial-of-neurotoxin'] },
+    { id: 'chairs', label: 'Cyberchairs', ids: ['c77-gear-militech-centaur-exo'] }
+  ]
 };

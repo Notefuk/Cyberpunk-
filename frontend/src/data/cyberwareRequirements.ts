@@ -2,13 +2,14 @@
 // Fuentes: Core pp.358-367, CEMK pp.34-36, Black Chrome pp.17-26 y 52-54, Must Have Cyberware Deals,
 // The 12 Days of Cybermas, Hornet's Pharmacy, Going Quiet e Interface RED Vol. 2, 4 y 5.
 import { CATALOG_GROUPS, type CatalogGroup } from './catalogGroups';
+import type { HomebrewNeed } from './homebrew/types';
 
 export type NeedId =
   | 'neural' | 'neuroport' | 'deckPort' | 'armDeck' | 'chipSocket' | 'chyron' | 'eye' | 'audio' | 'arm' | 'limb' | 'fingerHand'
   | 'leg' | 'muscle' | 'skinArmor' | 'biomonitor';
 
 export interface CyberRequirement {
-  needs: Array<{ need: NeedId; count: number }>;
+  needs: HomebrewNeed[];
   body?: number;
   fbcOnly?: boolean;
   note?: string;

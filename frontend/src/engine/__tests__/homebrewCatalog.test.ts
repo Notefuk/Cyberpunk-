@@ -32,7 +32,7 @@ describe('las dos tiendas no se mezclan', () => {
 
   it('cuenta y filtra dentro de lo homebrew', () => {
     const counts = countCatalog(EMPTY_FILTER, HOMEBREW_CATALOG);
-    expect(counts.category).toMatchObject({ weapons: 151, attachments: 144, ammunition: 14 });
+    expect(counts.category).toMatchObject({ weapons: 153, attachments: 144, ammunition: 14, armor: 13, gear: 38, drugs: 15, cyberware: 137, programs: 1 });
     expect(filterCatalog({ ...EMPTY_FILTER, category: 'weapons', group: 'sniper-rifle' }, HOMEBREW_CATALOG)).toHaveLength(16);
     // "Lo que puedo pagar" no muestra lo que no tiene precio.
     expect(filterCatalog({ ...EMPTY_FILTER, budget: 100 }, HOMEBREW_CATALOG).every((e) => canBuyItem(e.item) && e.item.cost <= 100)).toBe(true);

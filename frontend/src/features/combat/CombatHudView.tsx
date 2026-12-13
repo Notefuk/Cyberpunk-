@@ -69,6 +69,7 @@ import { canSeeGmOnly, useGmAccess } from '../../store/gmAccess';
 import type { WeaponItem, RollEntry, InventoryItem, AimedShotTarget, TechWeaponUpgradeType } from '../../types/cyberpunk';
 import coreData from '../../data/core-rules.cprpack.json';
 import { HomebrewBadge } from '../../components/HomebrewBadge';
+import { HOMEBREW_CYBERWARE } from '../../data/homebrew/corgo77Index';
 import { isHomebrewId } from '../../data/homebrew/homebrewIds';
 import { MARTIAL_ARTS_FORMS, MARTIAL_ARTS_OFFICIAL_MANUAL_TEXT, type MartialHitKind } from '../../data/cyberfistsMartialArtsData';
 import { checkMoveRequirements, resolveMoveRoll, describeMoveEffects, moveSupportsHeadShot } from '../../engine/martialArtsRules';
@@ -1291,7 +1292,7 @@ export const CombatHudView: React.FC = () => {
   const totalGrenadeCharges = ownedGrenades.reduce((sum, g) => sum + g.quantity, 0);
   const totalDrugCharges = ownedDrugs.reduce((sum, d) => sum + d.quantity, 0);
 
-  const installedCyberware = (coreData.cyberware || []).filter((c: any) =>
+  const installedCyberware = [...(coreData.cyberware || []), ...HOMEBREW_CYBERWARE].filter((c: any) =>
     (activeChar?.installedCyberwareIds || []).includes(c.id)
   );
 

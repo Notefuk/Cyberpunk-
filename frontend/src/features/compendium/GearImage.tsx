@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { LocalImage } from '../../components/LocalImage';
 import coreRulesPack from '../../data/core-rules.cprpack.json';
+import { HOMEBREW_ARMOR } from '../../data/homebrew/corgo77Index';
 
 // Imagen de cada armadura y pieza de equipo, solo con el servidor local (ver LocalImage). `RED-` sale de los libros, `CK-` de los íconos de
 // ciberware, `WP-` de las armas, `WK-` de la wiki, `DIB-` es dibujo nuestro y el resto de los objetos de Cyberpunk 2077. Cuáles faltan: docs/ideas/imagenes-locales.md.
@@ -203,7 +204,15 @@ const SIMILAR: Record<string, string> = {
   'ir5-watchbox': 'RED-ir5-zetatech-grade-a',
   'ir5-zpost': 'RED-ir5-zetatech-grade-a',
   'gq-handprint-scanner': 'RED-ir5-zetatech-grade-a',
-  'gq-retina-scanner': 'RED-ir5-zetatech-grade-a'
+  'gq-retina-scanner': 'RED-ir5-zetatech-grade-a',
+  // v5.53.0 (plan 37): Corgo's 77 usa dibujos que la app ya tenía.
+  'c77-armor-hybrid-armorjack': 'RED-tactical-smart-armor',
+  'c77-armor-gibson-battlegear-max-vest': 'RED-shock-armor',
+  'c77-gear-vial-of-neurotoxin': 'NomadsJunkItem1',
+  'c77-gear-wolfpack-linear-frame': 'RED-linear-frame',
+  'c77-gear-microtech-hydra': 'CK-BiotechSigma',
+  'c77-gear-biolock': 'CK-GenericProgram',
+  'c77-gear-biomon-support': 'CK-MemoryBoost'
 };
 
 export function GearImage({ id, className = 'w-12 h-12', fallback }: { id: string; className?: string; fallback?: ReactNode }) {
@@ -220,7 +229,7 @@ export function GearImage({ id, className = 'w-12 h-12', fallback }: { id: strin
 
 // La ficha guarda el nombre de la armadura ("Light Armorjack (Body)"), no su id. El más largo primero, para no confundir Metalgear con Light Metalgear.
 const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const ARMOR_BY_NAME = (coreRulesPack.armor as { id: string; name: string }[])
+const ARMOR_BY_NAME = [...(coreRulesPack.armor as { id: string; name: string }[]), ...HOMEBREW_ARMOR]
   .map((a) => ({ id: a.id, name: plain(a.name) }))
   .sort((a, b) => b.name.length - a.name.length);
 

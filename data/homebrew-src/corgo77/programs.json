@@ -1,0 +1,20 @@
+{
+ "source": "Corgo's 77 Collection V3",
+ "sign": "[Claude Code · 2026-12-12]",
+ "note": "Textos resumidos en español con palabras propias.",
+ "items": [
+  {
+   "id": "c77-prog-hyperfocus",
+   "name": "Hyperfocus",
+   "page": 84,
+   "group": "booster",
+   "class": "Booster",
+   "atk": 0,
+   "def": 0,
+   "rez": 7,
+   "cost": 100,
+   "costTier": "Premium",
+   "description": "Mientras está Rezzed, +2 a los Inscribe Checks y a los Checks que no sean de Interface para entender datos o sistemas en un Netrun."
+  }
+ ]
+}

@@ -6,6 +6,7 @@ import type { CharacterSheet, IpLogEntry } from '../types/cyberpunk';
 import { IP_LOG_MAX, capIpLog } from '../engine/ipLedger';
 import coreRulesPack from '../data/core-rules.cprpack.json';
 import { FBC_16_CYBERWARE } from '../data/goingMetalFbcData';
+import { HOMEBREW_CYBERWARE } from '../data/homebrew/corgo77Index';
 import { MARTIAL_ARTS_FORMS } from '../data/cyberfistsMartialArtsData';
 import { applyFolioAllocation } from '../data/folioRoleAllocations';
 
@@ -51,11 +52,12 @@ export function clearPersistenceWarnings(): void {
 
 // ---------------------------------------------------------------------------
 // Catálogo de ciberware conocido (mismas fuentes que usan el Ripperdoc y el store:
-// coreRulesPack.cyberware + FBC_16_CYBERWARE)
+// coreRulesPack.cyberware + FBC_16_CYBERWARE + lo homebrew, v5.53.0)
 // ---------------------------------------------------------------------------
 const KNOWN_CYBERWARE_IDS = new Set<string>([
   ...(coreRulesPack.cyberware as { id: string }[]).map((cw) => cw.id),
-  ...FBC_16_CYBERWARE.map((cw) => cw.id)
+  ...FBC_16_CYBERWARE.map((cw) => cw.id),
+  ...HOMEBREW_CYBERWARE.map((cw) => cw.id)
 ]);
 
 export function isKnownCyberwareId(id: string): boolean {

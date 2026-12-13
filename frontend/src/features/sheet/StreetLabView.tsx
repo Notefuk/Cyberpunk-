@@ -27,6 +27,7 @@ import type {
 import { SKILL_METADATA } from '../../types/cyberpunk';
 import coreData from '../../data/core-rules.cprpack.json';
 import { HomebrewBadge } from '../../components/HomebrewBadge';
+import { HOMEBREW_CYBERWARE } from '../../data/homebrew/corgo77Index';
 import { isHomebrewId } from '../../data/homebrew/homebrewIds';
 import { STAT_TOOLTIPS } from '../../data/characterCreationData';
 import { statInsights } from '../../engine/statInsights';
@@ -2508,7 +2509,7 @@ export const StreetLabView: React.FC<{ part?: 'header' | SheetPanel }> = ({ part
                     </div>
                   ) : (
                     activeChar.installedCyberwareIds.map((id) => {
-                      const cyber = (coreData.cyberware as Array<{ id: string; name: string; type: string; humanityLoss: string }>).find(
+                      const cyber = [...(coreData.cyberware as Array<{ id: string; name: string; type: string; humanityLoss: string }>), ...HOMEBREW_CYBERWARE].find(
                         (c) => c.id === id
                       );
                       const name = cyber?.name || id;
@@ -2534,6 +2535,7 @@ export const StreetLabView: React.FC<{ part?: 'header' | SheetPanel }> = ({ part
                                 {itemName(nicknameKey.cyberware(id), name)}
                               </span>
                               <ItemNameButton nickKey={nicknameKey.cyberware(id)} original={name} />
+                              {isHomebrewId(id) && <HomebrewBadge />}
                               {isEmpDisabled && (
                                 <span className="text-[8px] font-mono-code px-1 rounded bg-red-950 text-red-400 border border-red-500/40 font-bold">
                                   ⚡ APAGADO

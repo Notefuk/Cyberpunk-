@@ -57,6 +57,7 @@ import {
 } from '../data/weaponAttachmentsAndTechData';
 
 import { FBC_16_CYBERWARE, FBC_IMMUNE_CRITICAL_INJURIES } from '../data/goingMetalFbcData';
+import { HOMEBREW_CYBERWARE } from '../data/homebrew/corgo77Index';
 import { activeFbcTherapyReduction, humanityOnReturn, inhabitedChassisIds, isReturningToBody } from '../engine/fbcTherapy';
 import {
   APP_VERSION,
@@ -110,7 +111,8 @@ function appendIpLog(c: CharacterSheet, kind: IpLogKind, delta: number, reason: 
 const PACK_CYBERWARE_BY_ID = new Map(
   [
     ...(coreRulesPack.cyberware as { id: string; humanityLoss?: string; type?: string }[]),
-    ...FBC_16_CYBERWARE
+    ...FBC_16_CYBERWARE,
+    ...HOMEBREW_CYBERWARE
   ].map((cw) => [cw.id, cw] as const)
 );
 

@@ -1,0 +1,353 @@
+{
+ "source": "Corgo's 77 Collection V3",
+ "sign": "[Claude Code · 2026-12-12]",
+ "note": "Textos resumidos en español con palabras propias. Los accesorios de armadura y escudo van acá porque no se equipan solos.",
+ "items": [
+  {
+   "id": "c77-gear-blast-resistance-kit",
+   "name": "Blast Resistance Kit",
+   "page": 55,
+   "group": "armor-mods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Accesorio para armadura de SP 15 o más. Se instala con Basic Tech DV17 y no se saca. Los explosivos no te causan Critical Injuries, y la Explosive Ammunition no cuenta los 5 como 6."
+  },
+  {
+   "id": "c77-gear-bodyweight-clothing-kit",
+   "name": "Bodyweight Clothing Kit",
+   "page": 55,
+   "group": "armor-mods",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Convierte una chaqueta de moda en la parte de cuerpo de un Bodyweight Suit, que no necesita la de la cabeza. No se deshace."
+  },
+  {
+   "id": "c77-gear-carbon-plated",
+   "name": "Carbon Plated",
+   "page": 55,
+   "group": "armor-mods",
+   "cost": 250,
+   "costTier": "Expensive",
+   "description": "Enhancement para armadura de SP 11 o menos. +1 SP. No va con Reactive Armor Panels ni Superheavy Plates, ni con kits que la disfracen de ropa."
+  },
+  {
+   "id": "c77-gear-combat-weave",
+   "name": "Combat Weave",
+   "page": 55,
+   "group": "armor-mods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Enhancement. Al instalarlo elegís un STAT y bajás en 2 la penalidad que le da la armadura (mínimo 0). Un Tech no puede bajarla más."
+  },
+  {
+   "id": "c77-gear-dragon-skin",
+   "name": "Dragon Skin",
+   "page": 56,
+   "group": "armor-mods",
+   "cost": 250,
+   "costTier": "Expensive",
+   "description": "Enhancement. Para prenderte fuego, el daño tiene que superar el SP por 4 o más."
+  },
+  {
+   "id": "c77-gear-kawan-kote",
+   "name": "Kawan-Kote",
+   "page": 56,
+   "group": "armor-mods",
+   "cost": 250,
+   "costTier": "Expensive",
+   "description": "Accesorio para armadura de cuerpo de SP 13 o menos. Con al menos 1 SP, anula el Bonus Damage de Broken Arm, Broken Leg, Torn Muscle y Crushed Fingers por ataques cuerpo a cuerpo. Mientras lo usás no accedés a las opciones del brazo que cubre. No se oculta."
+  },
+  {
+   "id": "c77-gear-nanoweave-rebuild",
+   "name": "Nanoweave Rebuild",
+   "page": 56,
+   "group": "armor-mods",
+   "cost": 250,
+   "costTier": "Expensive",
+   "description": "Enhancement para armadura de cuerpo de SP 8 o menos. Elegís uno al instalar. Padded: nada reduce su SP a la mitad, salvo un Tech Rebuild cargado. Multilayered: la primera vez que pierde SP en la ronda, pierde 1 menos. Insulated: con al menos 1 SP, un EMP apaga esta mejora en lugar de tu ciberware."
+  },
+  {
+   "id": "c77-gear-reactive-armor-panels",
+   "name": "Reactive Armor Panels",
+   "page": 56,
+   "group": "armor-mods",
+   "cost": 150,
+   "costTier": "Premium",
+   "description": "Accesorio para armadura de cuerpo de SP 12 o menos. Se instala con Basic Tech DV17 y no se saca. +1 SP hasta que la armadura pierda SP; ahí se destruye. Solo uno por vez."
+  },
+  {
+   "id": "c77-gear-superheavy-plates",
+   "name": "Superheavy Plates",
+   "page": 56,
+   "group": "armor-mods",
+   "cost": 750,
+   "costTier": "Expensive",
+   "description": "Accesorio para armadura que ya tenga penalidad. Se instala con Basic Tech DV17 y no se saca. +3 SP y la penalidad sube 1. Una segunda instalación da +3 SP más, con 1 más a REF y 2 más a DEX y MOVE. Las siguientes no hacen nada."
+  },
+  {
+   "id": "c77-gear-ultralight-rebuild",
+   "name": "Ultralight Rebuild",
+   "page": 56,
+   "group": "armor-mods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Enhancement para armadura de SP 16 o menos, salvo Metalgear. Baja en 1 todas sus penalidades (mínimo 0). No va con kits que la disfracen de ropa."
+  },
+  {
+   "id": "c77-gear-anti-blast-layer",
+   "name": "Anti-Blast Layer",
+   "page": 58,
+   "group": "shield-mods",
+   "cost": 250,
+   "costTier": "Expensive",
+   "description": "Accesorio de escudo. Se instala con Basic Tech DV17 y no se saca. Si un explosivo destruye el escudo, el daño que te pasa se reduce a la mitad antes de tu armadura."
+  },
+  {
+   "id": "c77-gear-armored-hide",
+   "name": "Armored Hide",
+   "page": 58,
+   "group": "shield-mods",
+   "cost": 250,
+   "costTier": "Expensive",
+   "description": "Enhancement de escudo. El primer daño de la ronda baja en 1, y el escudo cuenta como Thick Cover contra un Tech Rebuild cargado."
+  },
+  {
+   "id": "c77-gear-assault-style",
+   "name": "Assault Style",
+   "page": 58,
+   "group": "shield-mods",
+   "cost": 150,
+   "costTier": "Premium",
+   "description": "Enhancement de escudo; no va en un Popup Shield. Si atacan a distancia a alguien a 2 m, podés poner el escudo en el medio aunque no sea tu turno. Cada vez te da -1 MOVE en tu próximo turno (mínimo 2)."
+  },
+  {
+   "id": "c77-gear-better-coverage",
+   "name": "Better Coverage",
+   "page": 58,
+   "group": "shield-mods",
+   "notForSale": true,
+   "priceNote": "Lo inventa un Tech: cuesta lo que valga el escudo + 500 €$ de materiales.",
+   "cost": 0,
+   "costTier": "",
+   "description": "Mejora de Tech, DV21. El escudo gana 5 HP, pero cuenta como Expensive para repararlo y mantenerlo."
+  },
+  {
+   "id": "c77-gear-brawler-style",
+   "name": "Brawler Style",
+   "page": 59,
+   "group": "shield-mods",
+   "cost": 100,
+   "costTier": "Premium",
+   "description": "Enhancement de escudo. Pierde 2 HP. Mientras lo usás, contás con una mano libre más para Grabs, Grapples y movimientos de Martial Arts. No es un brazo extra."
+  },
+  {
+   "id": "c77-gear-freedom-style",
+   "name": "Freedom Style",
+   "page": 59,
+   "group": "shield-mods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Enhancement de escudo; no va en un Popup Shield. Con HP, se lanza como Very Heavy Melee, con -2 a Athletics. Con Speedware activo y +4 o más a Initiative, vuelve a vos al empezar tu próximo turno; lo atajás sin Acción si tenés una mano libre."
+  },
+  {
+   "id": "c77-gear-skate-style",
+   "name": "Skate Style",
+   "page": 59,
+   "group": "shield-mods",
+   "cost": 50,
+   "costTier": "Costly",
+   "description": "Enhancement de escudo; no va en un Popup Shield. Con HP y sin empuñarlo, sirve de Skateboard (Spinning Your Wheels p.5). No va con Better Coverage ni Superdense Layer."
+  },
+  {
+   "id": "c77-gear-superdense-layer",
+   "name": "Superdense Layer",
+   "page": 59,
+   "group": "shield-mods",
+   "cost": 150,
+   "costTier": "Premium",
+   "description": "Accesorio de escudo. Se instala con Basic Tech DV17 y no se saca. +3 HP, pero el escudo cuenta como Expensive para repararlo, mantenerlo y mejorarlo. Solo uno."
+  },
+  {
+   "id": "c77-gear-tac-mounts",
+   "name": "Tac-Mounts",
+   "page": 59,
+   "group": "shield-mods",
+   "cost": 150,
+   "costTier": "Premium",
+   "description": "Accesorio de escudo; no va en un Popup Shield. Se instala con Basic Tech DV17 y no se saca. Da 2 lugares para equipo chico: Cyberscanner, Flashlight, audio y video de mano, Radar Detector, Chipvault, Tech Bag, Medtech Bag o paraguas. Poner cada uno lleva 10 minutos. Se usan con el escudo en mano y con HP."
+  },
+  {
+   "id": "c77-gear-tactical-style",
+   "name": "Tactical Style",
+   "page": 59,
+   "group": "shield-mods",
+   "cost": 400,
+   "costTier": "Expensive",
+   "description": "Enhancement de escudo. Si no te moviste más de 4 m en la ronda, contás con una mano más, solo para ayudar a empuñar armas a distancia de dos manos no explosivas."
+  },
+  {
+   "id": "c77-gear-tower-style",
+   "name": "Tower Style",
+   "page": 59,
+   "group": "shield-mods",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Enhancement de escudo; no va en un Popup Shield. El primer daño de la ronda baja en 2, o en 4 si es un explosivo, y cuenta como Thick Cover contra un Tech Rebuild cargado. Con el escudo en mano tenés -1 a REF, DEX y MOVE. No se oculta."
+  },
+  {
+   "id": "c77-gear-crime-scene-hologram-projector",
+   "name": "Crime Scene Hologram Projector",
+   "page": 60,
+   "group": "tools",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Necesita corriente y un trípode. Escanea 10 x 10 m y proyecta lo que pasó ahí en las últimas 2 horas. +2 a Deduction y Criminology para estudiar la escena, o +4 si sos Lawman."
+  },
+  {
+   "id": "c77-gear-magnetic-back-holster",
+   "name": "Magnetic Back Holster",
+   "page": 60,
+   "group": "tools",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Cambiás entre 2 armas de dos manos con 1 sola Acción; la otra queda en la espalda. Va por fuera de la ropa y la armadura. El arma guardada no se oculta, sigue contando para lo que pida BODY y un golpe fuerte la puede tirar."
+  },
+  {
+   "id": "c77-gear-maxdoc-inhaler",
+   "name": "MaxDoc Inhaler",
+   "page": 60,
+   "group": "medical",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Guarda 1 dosis de un Pharmaceutical o una Street Drug. Con una mano libre y 1 Acción te la aplicás, aunque no seas Medtech. No sirve con quien no quiera inhalarla."
+  },
+  {
+   "id": "c77-gear-vial-of-neurotoxin",
+   "name": "Vial of Neurotoxin",
+   "page": 62,
+   "group": "toxins",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Se unta en un arma Light Melee con 1 Acción y dura 1 minuto. Quien recibe el golpe en carne tira Resist Torture/Drugs DV17, o pierde 3d6 HP directo en vez del daño del arma. Los 5 cuentan como 6 para Critical Injuries; nunca amputa."
+  },
+  {
+   "id": "c77-gear-wolfpack-linear-frame",
+   "name": "Wolfpack Linear Frame",
+   "page": 60,
+   "group": "frames",
+   "cost": 2500,
+   "costTier": "Very Expensive",
+   "description": "Solo externo; pide 2 Interface Plugs. Baja en 2 la penalidad a REF y MOVE por armadura y armas, o en 1 con Metalgear (mínimo 0). No cambia BODY, HP ni Death Save."
+  },
+  {
+   "id": "c77-gear-militech-specter",
+   "name": "Militech Specter",
+   "page": 61,
+   "group": "frames",
+   "notForSale": true,
+   "priceNote": "El PDF no le pone precio: Super Luxury como mínimo.",
+   "cost": 0,
+   "costTier": "",
+   "description": "Linear Frame externo; pide 3 Interface Plugs, y ponerlo o sacarlo lleva 3 Acciones. BODY 14 y MOVE 6, sin cambiar HP ni Death Save. Las penalidades por armadura y armas bajan a la mitad. Funciona como si tuvieras Jump Boosters, Reinforced Cyberlimb Upgrades en las piernas y Skate Feet. Con las dos manos en los controles manejás 2 brazos que cargan armas de vehículo, o un escudo óptico de 25 HP. Inmune a EMP y Quickhacks."
+  },
+  {
+   "id": "c77-gear-exoglove",
+   "name": "Exoglove",
+   "page": 80,
+   "group": "gloves",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Smart Glove sin dedos que cuenta como Modular Finger Cyberhand y acepta hasta 5 Cyberfingers, pero no opciones de Cyberarm. Ponerlo o sacarlo lleva 1 Acción. No accedés a las opciones de la mano que cubre. No se oculta."
+  },
+  {
+   "id": "c77-gear-editors-glove",
+   "name": "Editor's Glove",
+   "page": 81,
+   "group": "gloves",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Exoglove que además da +1 Complementario a todo lo que sea editar, crear o usar una braindance."
+  },
+  {
+   "id": "c77-gear-neo-hwacha-battleglove",
+   "name": "Neo-Hwacha Battleglove",
+   "page": 81,
+   "group": "gloves",
+   "cost": 3000,
+   "costTier": "Luxury",
+   "description": "Battleglove grande: la mano que cubre no se usa. Trae 2 Popup Ranged Weapons fijas (las armas van aparte) y 1 ranura para opciones de Cyberarm o Cyberlimb, no de mano. Cambiar un arma pide Weaponstech DV17 y 4 horas. Brawling y Martial Arts con ese brazo tienen -4. No se oculta."
+  },
+  {
+   "id": "c77-gear-infovisor",
+   "name": "Infovisor",
+   "page": 81,
+   "group": "optics",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Smart Lens para los dos ojos. Es un Dataterm portátil: +2 a Library Search. Cuenta como Urban Flash Mirrorshades."
+  },
+  {
+   "id": "c77-gear-ocuset",
+   "name": "Ocuset",
+   "page": 81,
+   "group": "optics",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Smart Lens con 2 ranuras de Cybereye. Acepta Enhancements de Cybereye."
+  },
+  {
+   "id": "c77-gear-techgogs",
+   "name": "TechGogs",
+   "page": 81,
+   "group": "optics",
+   "cost": 1500,
+   "costTier": "Very Expensive",
+   "description": "Smart Glasses con Image Enhance, que no ocupa ranura ni se saca. Tapan los ojos y no se pueden cambiar de forma."
+  },
+  {
+   "id": "c77-gear-technosight",
+   "name": "Technosight",
+   "page": 81,
+   "group": "optics",
+   "cost": 1200,
+   "costTier": "Very Expensive",
+   "description": "Smart Glasses con 1 sola ranura. También funcionan como Techscanner, sin usar las manos."
+  },
+  {
+   "id": "c77-gear-militech-centaur-exo",
+   "name": "Militech Centaur Exo",
+   "page": 81,
+   "group": "chairs",
+   "cost": 15000,
+   "costTier": "Super Luxury",
+   "description": "Cyberchair de dos patas. MOVE 5, sin penalidad por armadura. No trepa, nada ni salta, y no esquivás ataques a distancia. No te pueden apuntar a las piernas y es inmune a EMP. Funciona como Linear Frame Beta externo, con Jump Boosters, Reinforced Cyberlimb Upgrades y Skate Feet. Lleva 2 armas de vehículo; trae un Plasma Rig (Shotgun excelente de 16 tiros incendiarios, batería extra 100 €$) y un Heavy Shield de 20 HP que no usa la mano."
+  },
+  {
+   "id": "c77-gear-biolock",
+   "name": "Biolock",
+   "page": 84,
+   "group": "decks",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Hardware de Cyberdeck. Nadie más puede usar tu deck. Saltarlo pide Electronics/Security Tech DV17 y 1 minuto."
+  },
+  {
+   "id": "c77-gear-biomon-support",
+   "name": "Biomon Support",
+   "page": 84,
+   "group": "decks",
+   "cost": 1000,
+   "costTier": "Very Expensive",
+   "description": "Hardware que solo va en una Netrunning Chair. Guarda 1 dosis de una droga y te la inyecta sola al quedar Seriously o Mortally Wounded. Rellenarla lleva 1 Acción. Se pueden poner varios."
+  },
+  {
+   "id": "c77-gear-microtech-hydra",
+   "name": "Microtech Hydra",
+   "page": 84,
+   "group": "decks",
+   "cost": 500,
+   "costTier": "Expensive",
+   "description": "Cyberdeck de 5 ranuras para Programs o Hardware. Conectado directo, un 1 en un Interface Check no tira el segundo d10. No sirve con Quickhacks."
+  }
+ ]
+}
