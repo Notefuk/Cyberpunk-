@@ -5,4 +5,5 @@
 export const LOCAL_ART = !!import.meta.env.VITE_LOCAL_ART;
 
 /** Dirección completa, así sirve igual en una etiqueta img, en el CSS y en una web publicada en una subcarpeta. */
-export const localArtUrl = (folder: string, file: string) => new URL(`${folder}/${file}.png`, document.baseURI).href;
+export const localArtUrl = (folder: string, file: string) => 
+  new URL(`${folder}/${file}.${folder === 'local-corgo77' ? 'webp' : 'png'}`, document.baseURI).href;

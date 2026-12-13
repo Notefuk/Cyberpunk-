@@ -3,6 +3,7 @@
 // v5.51.0 [Claude Code · 2026-12-11]: solo la usa el garaje. En la Tienda filtra el panel del catálogo, con la misma tarjeta.
 import { useMemo, useState, type ReactNode } from 'react';
 import type { BlackChromeVehicle } from '../../data/blackChromeVehicles';
+import { GearImage } from './GearImage';
 import { HomebrewBadge } from '../../components/HomebrewBadge';
 import { BOOK_VEHICLE_ROWS, VEHICLE_CLASS_LABEL, type VehicleClass, type VehicleRow } from '../../data/vehicleRows';
 
@@ -14,6 +15,7 @@ export function VehicleCard({ row: r, actions }: { row: VehicleRow; actions?: Re
   return (
     <div className="bg-[#10141f] border border-[#1b2336] p-3 rounded-xs space-y-2 flex flex-col justify-between">
       <div>
+        <GearImage id={r.id} className="w-full aspect-video mb-2" />
         <div className="flex items-start justify-between gap-2">
           <span className="font-tech text-xs font-bold text-white uppercase">{r.name}</span>
           <span className="shrink-0 text-[9px] font-mono-code px-1.5 py-0.5 rounded-xs bg-[#1a2030] text-[#38bdf8] font-bold">

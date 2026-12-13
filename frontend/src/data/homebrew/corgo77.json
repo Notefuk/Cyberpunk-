@@ -7305,6 +7305,71 @@
    "sourcePage": 147
   },
   {
+   "id": "c77-barghest-foxhound",
+   "name": "Barghest 'Foxhound'",
+   "type": "Ranged",
+   "skill": "Shoulder Arms",
+   "damage": "6d6",
+   "rof": 1,
+   "hands": 2,
+   "concealable": false,
+   "cost": 0,
+   "costTier": "Super Luxury",
+   "standardMag": 3,
+   "ammoType": "Rifle",
+   "rangeTable": "ir5_sniper_rifle",
+   "slots": 0,
+   "dvTable": "DV 30 (0-6m) | DV 25 (7-12m) | DV 25 (13-25m) | DV 20 (26-50m) | DV 15 (51-100m) | DV 16 (101-200m) | DV 17 (201-400m) | DV 20 (401-800m)",
+   "quality": "excellent",
+   "weaponClass": "Sniper Rifle",
+   "preinstalledAttachments": [
+    "att-ir-nv-scope",
+    "att-tech-rebuild"
+   ],
+   "rebuild2077": "tech",
+   "notes": "Iconic. Sniper Rifle de Calidad Excelente. Trae: Foregrip, Infrared Nightvision Scope, Sniper Rifle Rechamber, Tech Rebuild. Sin ranuras libres. Arma Iconic de la unidad PUP de BARGHEST. Versión de Tsunami Arms Nekomata. Ve siluetas a través de 1 capa de cobertura fina o gruesa. Cargada, tira a través de 1 capa y saca 2 SP más. Sin cargar, saca 1 SP más.",
+   "priceNote": "Iconic, categoría Super Luxury. No se compra. Con su plano se fabrica: DV29, 10.000 €$ de materiales y 1 mes.",
+   "iconic": true,
+   "sourceBook": "homebrew_corgo77",
+   "sourceBookTitle": "Corgo's 77 Collection V3",
+   "era": "2077",
+   "homebrew": true,
+   "sourcePage": 148
+  },
+  {
+   "id": "c77-barghest-pit-bull",
+   "name": "Barghest 'Pit Bull'",
+   "type": "Ranged",
+   "skill": "Shoulder Arms",
+   "damage": "5d6",
+   "rof": 1,
+   "hands": 2,
+   "concealable": false,
+   "cost": 0,
+   "costTier": "Luxury",
+   "standardMag": 20,
+   "ammoType": "Rifle",
+   "altFireModes": "Autofire (Assault Rifle 4), Suppressive Fire",
+   "rangeTable": "ir5_assault_rifle",
+   "slots": 0,
+   "autofireMaxMult": 4,
+   "dvTable": "DV 17 (0-6m) | DV 16 (7-12m) | DV 15 (13-25m) | DV 13 (26-50m) | DV 15 (51-100m) | DV 20 (101-200m) | DV 25 (201-400m) | DV 30 (401-800m)",
+   "quality": "excellent",
+   "weaponClass": "Assault Rifle",
+   "preinstalledAttachments": [
+    "att-power-rebuild"
+   ],
+   "rebuild2077": "power",
+   "notes": "Iconic. Assault Rifle de Calidad Excelente. Trae: Burst Mod Internals (Selective), Foregrip, Power Rebuild. Sin ranuras libres. Arma Iconic de la unidad PUP de BARGHEST. Versión de Militech M251s Ajax. Saca 1 SP más.",
+   "priceNote": "Iconic, categoría Luxury. No se compra. Con su plano se fabrica: DV29, 5.000 €$ de materiales y 1 mes.",
+   "iconic": true,
+   "sourceBook": "homebrew_corgo77",
+   "sourceBookTitle": "Corgo's 77 Collection V3",
+   "era": "2077",
+   "homebrew": true,
+   "sourcePage": 148
+  },
+  {
    "id": "c77-svarog-alabai",
    "name": "Svarog 'Alabai'",
    "type": "Ranged",
@@ -7584,7 +7649,7 @@
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
    "homebrew": true,
-   "sourcePage": 148
+   "sourcePage": 149
   },
   {
    "id": "c77-kappa-x-mod2",
@@ -7617,7 +7682,7 @@
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
    "homebrew": true,
-   "sourcePage": 148
+   "sourcePage": 149
   },
   {
    "id": "c77-kyubi-x-mod2",
@@ -7648,7 +7713,7 @@
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
    "homebrew": true,
-   "sourcePage": 148
+   "sourcePage": 149
   },
   {
    "id": "c77-lexington-x-mod2",
@@ -7682,7 +7747,7 @@
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
    "homebrew": true,
-   "sourcePage": 148
+   "sourcePage": 149
   },
   {
    "id": "c77-ma70-hb-x-mod2",
@@ -7716,7 +7781,7 @@
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
    "homebrew": true,
-   "sourcePage": 148
+   "sourcePage": 149
   },
   {
    "id": "c77-pozhar-x-mod2",
@@ -7749,7 +7814,7 @@
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
    "homebrew": true,
-   "sourcePage": 148
+   "sourcePage": 149
   },
   {
    "id": "c77-umbra-x-mod2",
@@ -7782,7 +7847,7 @@
    "sourceBookTitle": "Corgo's 77 Collection V3",
    "era": "2077",
    "homebrew": true,
-   "sourcePage": 148
+   "sourcePage": 149
   }
  ],
  "armor": [

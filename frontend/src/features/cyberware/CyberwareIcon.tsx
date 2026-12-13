@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { LOCAL_ART, localArtUrl } from '../../components/localArt';
+import { homebrewArt } from '../../components/homebrewArt';
 import {
   Activity, Antenna, AudioLines, Axe, BadgeCheck, Bed, BicepsFlexed, Bone, Brain, Bug, Camera, Cat, CircuitBoard, Cookie, Cpu, Crosshair, Crown, Dog,
   Droplets, Dumbbell, Ear, Eye, FastForward, Film, Fingerprint, Fish, Flame, Flashlight, Footprints, Gauge, Gem, Glasses, Grip, Hammer, Hand, Heart,
@@ -265,7 +266,10 @@ export function cyberwareLook(item: CyberwareLike): { Icon: LucideIcon; color: s
 /** Dibujo de una pieza de ciberware. `bare` lo deja sin recuadro, para ranuras que ya tienen el suyo. */
 export function CyberwareIcon({ item, className = 'w-10 h-10', bare }: { item: CyberwareLike; className?: string; bare?: boolean }) {
   const { Icon, color } = cyberwareLook(item);
-  const game = LOCAL_ART ? GAME_ICONS[item.id] : undefined;
+  // Lo homebrew trae su carpeta; lo oficial usa siempre la de ciberware. [Claude Code · 2026-12-12]
+  const homebrew = homebrewArt(item.id);
+  const game = LOCAL_ART ? homebrew?.file ?? GAME_ICONS[item.id] : undefined;
+  const folder = homebrew?.folder ?? 'local-cyberware-icons';
   const [, setFailed] = useState('');
   return (
     <span
@@ -274,7 +278,7 @@ export function CyberwareIcon({ item, className = 'w-10 h-10', bare }: { item: C
       style={bare ? { color } : { color, background: `${color}24`, borderColor: `${color}59` }}
     >
       {game && !missing.has(game)
-        ? <img src={localArtUrl('local-cyberware-icons', game)} alt="" loading="lazy" className={`w-full h-full ${game.startsWith('RED-') ? 'object-cover rounded-sm' : 'p-0.5 object-contain brightness-125'}`} onError={() => { missing.add(game); setFailed(game); }} />
+        ? <img src={localArtUrl(folder, game)} alt="" loading="lazy" className={`w-full h-full ${folder === 'local-corgo77' || game.startsWith('RED-') ? 'object-cover rounded-sm' : 'p-0.5 object-contain brightness-125'}`} onError={() => { missing.add(game); setFailed(game); }} />
         : <Icon className="w-[62%] h-[62%]" />}
     </span>
   );

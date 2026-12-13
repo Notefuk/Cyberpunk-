@@ -5,6 +5,7 @@ import { useGmActors, deleteActor, patchActor } from '../../store/gmActorsStore'
 import { HEAD_CRITICAL_INJURIES, BODY_CRITICAL_INJURIES } from '../../data/criticalInjuries';
 import { bringActorBack, duplicateActor, healActor, actorSheet } from './actorSpawn';
 import type { GmActor } from '../../engine/gmActors';
+import { GearImage } from '../compendium/GearImage';
 import { ActorAttackForm, type AttackTarget } from './ActorAttackForm';
 import { ACPA_PREBUILTS } from '../../data/acpaData';
 import { acpaStateFromPrebuilt } from '../../engine/acpa';
@@ -29,7 +30,8 @@ export function EnemyRow({ c, active, targets = [] }: { c: EncounterCombatant; a
   return (
     <li className={`px-1 py-0.5 ${active ? 'bg-[#22d3ee]/10' : ''}`}>
       <div className="flex justify-between gap-2 text-[12px] font-mono-code">
-        <button type="button" onClick={() => setOpen(!open)} className="text-left text-[#cbd5e1] hover:text-white cursor-pointer">
+        <button type="button" onClick={() => setOpen(!open)} className="text-left text-[#cbd5e1] hover:text-white cursor-pointer flex items-center gap-1.5">
+          <GearImage id={e.catalogId} className="w-8 h-8" />
           {active ? '▶ ' : ''}💀 {c.name} {e.actorId ? '' : '(sin guardar)'}
         </button>
         <span className="text-[#94a3b8]">

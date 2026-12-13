@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { LocalImage } from '../../components/LocalImage';
+import { homebrewArt } from '../../components/homebrewArt';
 import coreRulesPack from '../../data/core-rules.cprpack.json';
 import { HOMEBREW_ARMOR } from '../../data/homebrew/corgo77Index';
 
@@ -204,18 +205,12 @@ const SIMILAR: Record<string, string> = {
   'ir5-watchbox': 'RED-ir5-zetatech-grade-a',
   'ir5-zpost': 'RED-ir5-zetatech-grade-a',
   'gq-handprint-scanner': 'RED-ir5-zetatech-grade-a',
-  'gq-retina-scanner': 'RED-ir5-zetatech-grade-a',
-  // v5.53.0 (plan 37): Corgo's 77 usa dibujos que la app ya tenía.
-  'c77-armor-hybrid-armorjack': 'RED-tactical-smart-armor',
-  'c77-armor-gibson-battlegear-max-vest': 'RED-shock-armor',
-  'c77-gear-vial-of-neurotoxin': 'NomadsJunkItem1',
-  'c77-gear-wolfpack-linear-frame': 'RED-linear-frame',
-  'c77-gear-microtech-hydra': 'CK-BiotechSigma',
-  'c77-gear-biolock': 'CK-GenericProgram',
-  'c77-gear-biomon-support': 'CK-MemoryBoost'
+  'gq-retina-scanner': 'RED-ir5-zetatech-grade-a'
 };
 
 export function GearImage({ id, className = 'w-12 h-12', fallback }: { id: string; className?: string; fallback?: ReactNode }) {
+  const homebrew = homebrewArt(id);
+  if (homebrew) return <LocalImage {...homebrew} className={className} fallback={fallback} />;
   return (
     <LocalImage
       folder="local-gear-images"
