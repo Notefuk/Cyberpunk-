@@ -155,7 +155,8 @@ const AcquireButton: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement> & { 
     ? <span className="px-2 py-0.5 text-[10px] font-mono-code text-[#94a3b8] shrink-0" title="No se compra: se obtiene en modo Loot o lo da el GM">No se vende</span>
     : <button {...rest}>{children}</button>;
 
-const priceText = (item: { cost: number; notForSale?: boolean; iconic?: boolean }): string => (canBuyItem(item) ? `${item.cost} eb` : 'Sin precio');
+const priceText = (item: { cost: number; notForSale?: boolean; iconic?: boolean; costTier?: string }): string =>
+  canBuyItem(item) ? `${item.cost} eb` : item.iconic ? ['⭐ Iconic', item.costTier].filter(Boolean).join(' · ') : 'Sin precio';
 
 /* Origin SourceBook Badge Helper */
 // v5.50.0 (plan 36): el sello dice el PDF real y la página, cuando está cargada. [Claude Code · 2026-12-11]
@@ -331,7 +332,10 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
   const [homebrew, setHomebrew] = useState<Catalog | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false); // v5.54.0
   const [homebrewState, setHomebrewState] = useState<'idle' | 'loading' | 'error'>('idle');
-  const catalog = homebrew ?? OFFICIAL_CATALOG;
+  // v5.55.0: las Iconics van en su propio apartado de la tienda homebrew. [Claude Code · 2026-12-12]
+  const [iconics, setIconics] = useState<{ catalog: Catalog; on: boolean } | null>(null);
+  const iconicsOn = !!homebrew && !!iconics?.on;
+  const catalog = homebrew ? (iconics?.on ? iconics.catalog : homebrew) : OFFICIAL_CATALOG;
   const [isBookSummaryExpanded, setIsBookSummaryExpanded] = useState<boolean>(false);
 
   // Search & Filters for Items
@@ -347,8 +351,9 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
     } else {
       setHomebrewState('loading');
       try {
-        const { HOMEBREW_CATALOG } = await import('../../engine/homebrewCatalog');
+        const { HOMEBREW_CATALOG, ICONICS_CATALOG } = await import('../../engine/homebrewCatalog');
         setHomebrew(HOMEBREW_CATALOG);
+        setIconics({ catalog: ICONICS_CATALOG, on: false });
       } catch {
         setHomebrewState('error');
         return;
@@ -356,6 +361,12 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
     }
     setHomebrewState('idle');
     setFilter(EMPTY_FILTER);
+    setExpandedItemId(null);
+  };
+  const showIconics = (on: boolean) => {
+    setIconics((i) => (i ? { ...i, on } : i));
+    // Se conserva lo que estabas buscando.
+    setFilter((f) => ({ ...EMPTY_FILTER, query: f.query }));
     setExpandedItemId(null);
   };
   const [viewMode, setViewMode] = useState<ViewMode>('cards');
@@ -2441,6 +2452,30 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
           R. Talsorian Games, que no lo aprobó. El balance puede ser distinto al de los libros: hablalo con tu GM antes de usarlo.
         </p>
       )}
+      {compendiumMode === 'items' && homebrew && iconics && (
+        <div className="grid grid-cols-2 gap-2" role="group" aria-label="Apartados de la tienda homebrew">
+          {[{ on: false, label: 'Se vende', total: homebrew.entries.length }, { on: true, label: '⭐ Iconics', total: iconics.catalog.entries.length }].map((t) => (
+            <button
+              key={t.label}
+              type="button"
+              aria-pressed={iconicsOn === t.on}
+              onClick={() => showIconics(t.on)}
+              data-testid={t.on ? 'homebrew-iconics' : 'homebrew-for-sale'}
+              className={`min-h-[44px] px-3 rounded-xs text-xs font-mono-code font-bold cursor-pointer border ${
+                iconicsOn === t.on ? 'bg-violet-950/70 text-violet-200 border-violet-400' : 'bg-[#12141f] text-slate-400 hover:text-slate-200 border-[#20273a]'
+              }`}
+            >
+              {t.label} ({t.total})
+            </button>
+          ))}
+        </div>
+      )}
+      {compendiumMode === 'items' && iconicsOn && (
+        <p className="text-xs leading-relaxed text-[#cbd5e1]" data-testid="iconics-notice">
+          Piezas únicas que se ganan jugando: no se compran. Para sumar una a tu ficha, pasá a modo Loot. También te la puede dar el GM
+          desde "Dar ítem". Los vehículos se suman en el garaje. La app no pide el plano ni hace la tirada para fabricarlas.
+        </p>
+      )}
       {compendiumMode === 'items' && homebrew && (
         <div className="space-y-2">
           <button
@@ -2469,11 +2504,12 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
             onClick={() => setFiltersOpen((v) => !v)}
             className="lg:hidden w-full min-h-[44px] px-3 rounded-xs border border-[#38bdf8] text-[#38bdf8] text-xs font-bold cursor-pointer"
           >
-            {filtersOpen ? 'Cerrar filtros' : homebrew ? 'Filtros: tipo y precio' : 'Filtros: tipo, PDF y precio'}{activeFilters > 0 ? ` (${activeFilters})` : ''}
+            {filtersOpen ? 'Cerrar filtros' : iconicsOn ? 'Filtros: tipo' : homebrew ? 'Filtros: tipo y precio' : 'Filtros: tipo, PDF y precio'}{activeFilters > 0 ? ` (${activeFilters})` : ''}
           </button>
           <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-3 lg:items-start">
           <CatalogSidebar
             catalog={catalog}
+            priced={!iconicsOn}
             categories={categoriesConfig.filter((c) => c.key === 'all' || catalog.categories.includes(c.key))}
             filter={filter}
             counts={counts}

@@ -10,12 +10,14 @@ import { durabilityItems } from '../durabilityItems';
 import { bcVehicleToOwned, nomadCanTake } from '../vehicleCatalog';
 
 const byId = (id: string) => CORGO77_VEHICLES.find((v) => v.id === id)!;
+const regular = CORGO77_VEHICLES.filter((v) => !v.iconic);
+const regularRows = CORGO77_VEHICLE_ROWS.filter((r) => !r.iconic);
 
 describe('vehículos homebrew', () => {
   it('son 124: 14 aéreos, 104 terrestres y 6 acuáticos, aparte de los oficiales', () => {
-    const count = (c: string) => CORGO77_VEHICLES.filter((v) => v.vehicleClass === c).length;
+    const count = (c: string) => regular.filter((v) => v.vehicleClass === c).length;
     expect([count('air'), count('land'), count('sea')]).toEqual([14, 104, 6]);
-    expect(CORGO77_VEHICLE_ROWS.every((r) => r.homebrew && r.id.startsWith('c77-veh-') && r.sourcePage >= 92 && r.sourcePage <= 120)).toBe(true);
+    expect(regularRows.every((r) => r.homebrew && r.id.startsWith('c77-veh-') && r.sourcePage >= 92 && r.sourcePage <= 120)).toBe(true);
     expect(BOOK_VEHICLE_ROWS.some((r) => r.homebrew || r.id.startsWith('c77-'))).toBe(false);
   });
 
@@ -37,7 +39,7 @@ describe('vehículos homebrew', () => {
   it('Nomad Access y los que no tienen precio', () => {
     expect(nomadCanTake(byId('c77-veh-archer-quartz-ec-l-r275'), 1)).toBe(true);
     expect(nomadCanTake(byId('c77-veh-militech-mayhem'), 10)).toBe(false);
-    expect(CORGO77_VEHICLE_ROWS.filter((r) => !canBuyItem(r)).map((r) => r.name)).toEqual(['Barghest Combat-Zep', 'Porsche 911 Turbo (930)']);
+    expect(regularRows.filter((r) => !canBuyItem(r)).map((r) => r.name)).toEqual(['Barghest Combat-Zep', 'Porsche 911 Turbo (930)']);
   });
 
   it('el mantenimiento conoce su precio (Interface RED Vol. 5 pp.5-7)', () => {

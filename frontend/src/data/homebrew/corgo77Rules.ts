@@ -126,8 +126,44 @@ export const CORGO_RULES: readonly CorgoRule[] = [
       'Fabricar una pide su plano (Blueprint). Algunas no tienen plano: las da su dueño, o se las sacás.',
       'Una vez tuya, no se destruye salvo que aceptes antes.',
       'Venderla pide un Fixer con Operator 9 o más. Regalársela a alguien del equipo de un Exec le sube 10 la Loyalty por 1 mes.',
+      'Los vehículos traen un rango de Moto sugerido en vez de Nomad Access: es una guía, no un límite. Solo mejoran con tu rango si se los regalás al Motorpool de tu familia.',
       'Corgo recomienda darlas como premio y, en manos enemigas, reservarlas para jefes. Están pensadas para divertir, no para ser parejas.'
     ]
+  },
+  {
+    id: 'iconic-variants', title: 'Versiones Iconic de otras armas', pages: '147-148',
+    lines: [
+      'Las de las páginas son ejemplos. El GM puede crear otras con estas reglas. Suben 1 categoría de precio sobre el arma original.',
+      'PUP (BARGHEST): Iconic y de Calidad Excelente, con hasta 750 €$ en accesorios y mods. Saca 1 SP más. No hay versiones cuerpo a cuerpo.',
+      'Svarog (Techtronika): Iconic y de Calidad Excelente. Acepta munición especial, salvo que la original use una sola. Deja Strongly on Fire (4 HP por turno) a quien daña. No se suma a Incendiary.',
+      'X-MOD2: Iconic y de Calidad Excelente, como mínimo Very Expensive. Acepta munición especial, suma hasta 1.000 €$ en accesorios, mods o mejoras de Tech, aunque pase sus ranuras, y acepta 1 mod más. No se repite un mod.'
+    ]
+  },
+  {
+    id: 'relic', title: 'Relic 2.0: Stability', pages: '125',
+    lines: [
+      'Vale para alguien vivo con el chip puesto que ya "murió" una vez. Su EMP pasa a llamarse Stability (STAB) y arranca en 10. Para los Checks de Empathy usa el EMP máximo que tenía al crear el personaje.',
+      'Cada semana tirás 2d6 y STAB baja ese número. Con menos de 5, son 4d6.',
+      'No se recupera. Si pasás un buen tiempo haciendo algo que te haga bien, el GM puede bajar la pérdida de esa semana en 1d6.',
+      'Mientras lo tengas, no perdés Humanity ni caés en ciberpsicosis. Sacarlo te mata.',
+      'La app no lleva esta cuenta: se hace a mano.'
+    ],
+    table: {
+      head: ['STAB menor que', 'Qué pasa'],
+      rows: [
+        ['10', 'Sumás 2 puntos a los STATs que quieras, con máximo 10.'],
+        ['9', '+2 de Reputation con quienes supieron que casi morís.'],
+        ['8', 'Querés vivir a cualquier precio. El GM puede pedirte 1d6 de pérdida de STAB cuando venga al caso: perdés 2 Acciones, tosés sangre y te tambaleás.'],
+        ['7', '-2 a los Checks para recordar lo tuyo, +2 para recordar lo de la otra persona.'],
+        ['6', 'Subís a 4 dos Skills de la otra persona. A cambio, bajás 4 una Skill tuya que tenga 4 o más.'],
+        ['5', 'HP máximo -5. Si en una tirada de 1d6 de pérdida sale 6, quedás inconsciente 1 hora y la otra persona maneja el cuerpo. Después, 5 rondas inconsciente y volvés.'],
+        ['4', '+2 a los Checks de lo que la otra persona sabe hacer, también en combate si era mejor que vos.'],
+        ['3', 'HP máximo, otros -5. Paranoia, ataques de tos y momentos de debilidad.'],
+        ['2', 'Otro -4 para recordar lo tuyo y otro +4 para lo de la otra persona. Subís a 10 una Skill suya. A cambio, bajás 10 una Skill tuya que tenga 4 o más (mínimo 0).'],
+        ['1', 'Sentís que el final está cerca y descubrís qué es lo que más querés. La otra persona puede ayudarte o ponerse en contra. Sumás 4 puntos a tus STATs, con máximo 10.'],
+        ['0', 'Por cada hora que seguís con vida, HP máximo -5 y el Death Save sube 1 para siempre.']
+      ]
+    }
   },
   {
     id: 'drones', title: 'Drones en combate', pages: '153',

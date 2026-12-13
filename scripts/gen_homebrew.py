@@ -114,7 +114,8 @@ def weapon(w, tables):
     for kind in ('power', 'smart', 'tech'):
         if f'att-{kind}-rebuild' in pre:
             out['rebuild2077'] = kind
-    notes = [f"{w['weaponClass']}{' exótica' if w.get('exotic') else ''}{QUALITY[w['quality']]}."]
+    notes = ['Iconic.'] if w.get('iconic') else []
+    notes += [f"{w['weaponClass']}{' exótica' if w.get('exotic') else ''}{QUALITY[w['quality']]}."]
     if w.get('variant'):
         notes.append(VARIANT[w['variant']].format(w['variantOf']))
     if w['factory']:
@@ -157,7 +158,7 @@ def index(pack, official):
                 row[k] = s[k]
         rows.append(row)
     armor = [{'id': a['id'], 'name': a['name'], 'cost': a['cost'], 'page': a['sourcePage']} for a in pack['armor']]
-    costs = [[v['name'], v['cost']] for v in json.loads((SRC / 'vehicles.json').read_text(encoding='utf-8'))['items']]
+    costs = [[v['name'], v['cost']] for v in json.loads((SRC / 'vehicles.json').read_text(encoding='utf-8'))['items'] if not v.get('iconic')]
     dump = lambda items: '\n'.join('  ' + json.dumps(x, ensure_ascii=False) + ',' for x in items)
     (OUT / 'corgo77Index.ts').write_text('\n'.join([
         '// Generado por scripts/gen_homebrew.py. No editar a mano. [Claude Code · 2026-12-12]',
@@ -188,7 +189,7 @@ def vehicles(seen):
         row = {k: v[k] for k in ('id', 'name', 'company', 'vehicleClass', 'baseType', 'nomadAccess', 'sdp', 'sp', 'seats', 'combatSpeed', 'narrativeSpeed', 'cost') if k in v}
         row.update(priceCategory=v['costTier'], upgrades=v['upgrades'], notes=[], rulesText='', summaryEs=v['rules'],
                    sourcePage=v['page'], booth=[], sourceTitle=BOOK['sourceBookTitle'])
-        for k in ('notForSale', 'priceNote'):
+        for k in ('notForSale', 'priceNote', 'iconic'):
             if k in v:
                 row[k] = v[k]
         out.append(row)
@@ -222,7 +223,7 @@ def main():
                 fail(f'{i}: sin página')
             if not it.get('notForSale') and not it.get('iconic') and (not it.get('cost') or it.get('costTier') not in TIERS):
                 fail(f"{i}: precio {it.get('cost')} {it.get('costTier')}")
-            if it.get('notForSale') and not it.get('priceNote'):
+            if (it.get('notForSale') or it.get('iconic')) and not it.get('priceNote'):
                 fail(f'{i}: no se vende y no dice por qué')
             out = weapon(it, tables) if cat == 'weapons' else {k: v for k, v in it.items() if k not in ('page', 'group', 'doubts', *ONLY_INDEX)}
             for k in ('notForSale', 'priceNote', 'iconic'):

@@ -4,15 +4,24 @@
 import pack from '../data/homebrew/corgo77.json';
 import { CORGO77_GROUPS } from '../data/homebrew/corgo77Groups';
 import { CORGO77_VEHICLE_ROWS } from '../data/homebrew/corgo77VehicleRows';
-import { PACK_CATEGORIES, buildCatalog, vehicleGroups, type CatalogCategory, type PackItem } from './catalogFilter';
+import { PACK_CATEGORIES, buildCatalog, vehicleGroups, type Catalog, type CatalogCategory, type PackItem } from './catalogFilter';
 
 const items: Record<string, PackItem[]> = {
   ...(pack as unknown as Record<string, PackItem[]>),
   vehicles: CORGO77_VEHICLE_ROWS.map((v) => ({ ...v }))
 };
 
-export const HOMEBREW_CATALOG = buildCatalog(
-  ([...PACK_CATEGORIES, 'vehicles'] as CatalogCategory[]).filter((c) => (items[c] ?? []).length > 0),
-  (c) => items[c] ?? [],
-  { ...CORGO77_GROUPS, vehicles: vehicleGroups(items.vehicles) }
-);
+/** v5.55.0: lo que se vende y lo Iconic son dos catálogos, cada uno con los subtipos que usa. */
+function catalogOf(iconic: boolean): Catalog {
+  const own = (c: CatalogCategory) => (items[c] ?? []).filter((i) => !!i.iconic === iconic);
+  const categories = ([...PACK_CATEGORIES, 'vehicles'] as CatalogCategory[]).filter((c) => own(c).length > 0);
+  const all: Catalog['groups'] = { ...CORGO77_GROUPS, vehicles: vehicleGroups(items.vehicles) };
+  const groups = Object.fromEntries(categories.map((c) => {
+    const ids = new Set(own(c).map((i) => i.id));
+    return [c, (all[c] ?? []).map((g) => ({ ...g, ids: g.ids.filter((i) => ids.has(i)), bases: g.bases?.filter((i) => ids.has(i)) })).filter((g) => g.ids.length > 0)];
+  })) as Catalog['groups'];
+  return buildCatalog(categories, own, groups);
+}
+
+export const HOMEBREW_CATALOG = catalogOf(false);
+export const ICONICS_CATALOG = catalogOf(true);

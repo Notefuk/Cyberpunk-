@@ -140,6 +140,26 @@ export const HOMEBREW_CYBERWARE: readonly HomebrewCyberware[] = [
   {"id": "c77-cw-militech-cannonade", "name": "Militech Cannonade", "type": "Cyberlimb", "install": "Hospital", "humanityLoss": "7 (2d6)", "cost": 2000, "page": 78, "zone": "cyberarms", "provides": {"arm": 1, "limb": 1}},
   {"id": "c77-cw-moore-tech-liskamm-c", "name": "Moore Tech Liskamm-C", "type": "Borgware", "install": "Hospital", "humanityLoss": "21 (6d6)", "cost": 10000, "page": 78, "zone": "borgware", "provides": {"arm": 2, "limb": 2}},
   {"id": "c77-cw-zetatech-superarmor", "name": "Zetatech SuperArmor", "type": "External", "install": "Hospital", "humanityLoss": "11 (3d6)", "cost": 3000, "page": 78, "zone": "external", "provides": {"skinArmor": 1}},
+  {"id": "c77-cw-adreno-trigger", "name": "Adreno-Trigger", "type": "Neuralware", "install": "Clinic", "humanityLoss": "14 (4d6)", "cost": 0, "page": 122, "zone": "neuralware", "needs": [{"label": "Adrenaline Convertor", "ids": ["c77-cw-adrenaline-convertor"], "count": 1}]},
+  {"id": "c77-cw-axolotl", "name": "Axolotl", "type": "Borgware", "install": "Hospital", "humanityLoss": "14 (4d6)", "cost": 0, "page": 122, "zone": "borgware"},
+  {"id": "c77-cw-chrome-compressor", "name": "Chrome Compressor", "type": "Neuralware", "install": "Hospital", "humanityLoss": "0 (N/A)", "cost": 0, "page": 122, "zone": "neuralware"},
+  {"id": "c77-cw-cox-2-cybersomatic-optimizer", "name": "COX-2 Cybersomatic Optimizer", "type": "Neuralware", "install": "Hospital", "humanityLoss": "3 (1d6)", "cost": 0, "page": 122, "zone": "neuralware", "needs": [{"need": "deckPort", "count": 1}, {"label": "Bioconductor", "ids": ["c77-cw-bioconductor"], "count": 1}]},
+  {"id": "c77-cw-deep-field-visual-interface", "name": "Deep-Field Visual Interface", "type": "Neuralware", "install": "Hospital", "humanityLoss": "7 (2d6)", "cost": 0, "page": 122, "zone": "neuralware", "needs": [{"label": "Visual Cortex Support", "ids": ["c77-cw-visual-cortex-support"], "count": 1}]},
+  {"id": "c77-cw-militech-apogee-os", "name": "Militech 'Apogee' OS", "type": "Neuralware", "install": "N/A", "humanityLoss": "0 (N/A)", "cost": 0, "page": 122, "zone": "neuralware", "needs": [{"label": "Sandevistan", "ids": ["c77-cw-sandevistan", "sandevistan"], "count": 1}]},
+  {"id": "c77-cw-ram-reallocator", "name": "RAM Reallocator", "type": "Neuralware", "install": "Hospital", "humanityLoss": "14 (4d6)", "cost": 0, "page": 123, "zone": "neuralware", "needs": [{"label": "RAM Manager", "ids": ["c77-cw-ram-manager"], "count": 1}]},
+  {"id": "c77-cw-revulsor", "name": "Revulsor", "type": "Neuralware", "install": "Hospital", "humanityLoss": "7 (2d6)", "cost": 0, "page": 123, "zone": "neuralware", "needs": [{"label": "Reflex Tuner", "ids": ["c77-cw-reflex-tuner"], "count": 1}]},
+  {"id": "c77-cw-quantum-tuner", "name": "Quantum Tuner", "type": "Borgware", "install": "Hospital", "humanityLoss": "14 (4d6)", "cost": 0, "page": 123, "zone": "borgware", "needs": [{"label": "Newton Module", "ids": ["c77-cw-newton-module"], "count": 1}]},
+  {"id": "c77-cw-cockatrice-optics", "name": "Cockatrice Optics", "type": "Cyberoptics", "install": "Hospital", "humanityLoss": "14 (4d6)", "cost": 0, "page": 123, "zone": "cyberoptics", "provides": {"eye": 2}},
+  {"id": "c77-cw-behavioral-imprint-synced-faceplate", "name": "Behavioral Imprint-Synced Faceplate", "type": "Internal", "install": "Hospital", "humanityLoss": "14 (4d6)", "cost": 0, "page": 123, "zone": "internal"},
+  {"id": "c77-cw-electromag-recycler", "name": "Electromag Recycler", "type": "Internal", "install": "Hospital", "humanityLoss": "14 (4d6)", "cost": 0, "page": 123, "zone": "internal", "needs": [{"label": "Feedback Circuit", "ids": ["c77-cw-feedback-circuit"], "count": 1}]},
+  {"id": "c77-cw-isometric-stabilizer", "name": "Isometric Stabilizer", "type": "Internal", "install": "Clinic", "humanityLoss": "3 (1d6)", "cost": 0, "page": 123, "zone": "internal", "needs": [{"label": "Clutch Padding", "ids": ["c77-cw-clutch-padding"], "count": 1}]},
+  {"id": "c77-cw-chitin", "name": "Chitin", "type": "Borgware", "install": "Hospital", "humanityLoss": "14 (4d6)", "cost": 0, "page": 124, "zone": "borgware", "needs": [{"label": "Skin Weave, Subdermal Armor o Dragoon Plating", "ids": ["skin-weave", "subdermal-armor", "gm-heavy-subdermal-plating", "c77-cw-zetatech-superarmor"], "count": 1}]},
+  {"id": "c77-cw-peripheral-inverse", "name": "Peripheral Inverse", "type": "External", "install": "Hospital", "humanityLoss": "7 (2d6)", "cost": 0, "page": 124, "zone": "external", "needs": [{"label": "Proxishield", "ids": ["c77-cw-proxishield"], "count": 1}]},
+  {"id": "c77-cw-rara-avis", "name": "Rara Avis", "type": "External", "install": "N/A", "humanityLoss": "0 (N/A)", "cost": 0, "page": 124, "zone": "external", "needs": [{"label": "Skin Weave o Subdermal Armor", "ids": ["skin-weave", "subdermal-armor", "gm-heavy-subdermal-plating"], "count": 1}]},
+  {"id": "c77-cw-higurashi-20-13-mantis-blades", "name": "Higurashi 20-13 Mantis Blades", "type": "Borgware", "install": "Hospital", "humanityLoss": "14 (4d6)", "cost": 0, "page": 124, "zone": "borgware", "needs": [{"need": "arm", "count": 2}]},
+  {"id": "c77-cw-immovable-force", "name": "Immovable Force", "type": "Cyberarm Option", "install": "Hospital", "humanityLoss": "7 (2d6)", "cost": 0, "page": 124, "zone": "cyberarms", "needs": [{"label": "Shock Absorber", "ids": ["c77-cw-shock-absorber"], "count": 1}]},
+  {"id": "c77-cw-relic-biochip-1-0", "name": "Relic Biochip (1.0)", "type": "Neuralware", "install": "Mall", "humanityLoss": "0 (N/A)", "cost": 0, "page": 124, "zone": "neuralware", "needs": [{"need": "chipSocket", "count": 1}]},
+  {"id": "c77-cw-relic-biochip-2-0", "name": "Relic Biochip (2.0)", "type": "Neuralware", "install": "Mall", "humanityLoss": "0 (N/A)", "cost": 0, "page": 125, "zone": "neuralware", "needs": [{"need": "chipSocket", "count": 1}]},
 ];
 
 export const HOMEBREW_ARMOR: readonly HomebrewArmorRow[] = [
@@ -156,6 +176,7 @@ export const HOMEBREW_ARMOR: readonly HomebrewArmorRow[] = [
   {"id": "c77-armor-m-71-combat-helmet", "name": "M-71 Combat Helmet", "cost": 2500, "page": 57},
   {"id": "c77-armor-m-98a3-enhanced-combat-helmet", "name": "M-98A3 Enhanced Combat Helmet", "cost": 6500, "page": 57},
   {"id": "c77-armor-neo-kabuto", "name": "Neo-Kabuto", "cost": 5000, "page": 58},
+  {"id": "c77-armor-arasaka-kagami-neo-kabuto", "name": "Arasaka 'Kagami' Neo-Kabuto", "cost": 0, "page": 122},
 ];
 
 // v5.54.0: nombre y precio de los vehículos, para el mantenimiento (Interface RED Vol. 5 pp.5-7).

@@ -26,6 +26,24 @@ import {
 
 export const LOCAL_CHANGELOG_EXTENSIONS: VersionChangelogEntry[] = [
   {
+    version: 'v5.55.0',
+    date: '2026-12-12',
+    author: 'Claude Code',
+    phase: 'Codex',
+    category: 'Tienda',
+    title: 'Iconics de Corgo\'s 77',
+    summary: 'La tienda Homebrew suma 150 Iconics en su propio apartado: se ven, no se compran y entran en modo Loot. El GM puede dar ítems homebrew desde "Dar ítem".',
+    highlights: [
+      '150 piezas únicas: armas, implantes, vehículos, mods, drogas, cyberdecks y un casco.',
+      'Cada una dice cómo se fabrica o cómo se consigue.',
+      'En "Dar ítem", un casillero suma lo homebrew. Arranca apagado.',
+      'En el garaje, los vehículos Iconic se agregan sin pagar.',
+      'Reglas para leer: versiones Iconic y la tabla de Stability del Relic 2.0.'
+    ],
+    filesTouched: ['data/homebrew-src/corgo77/*.json', 'scripts/gen_homebrew.py', 'frontend/src/data/homebrew/corgo77.json', 'frontend/src/data/homebrew/corgo77Groups.ts', 'frontend/src/data/homebrew/corgo77Index.ts', 'frontend/src/data/homebrew/corgo77Vehicles.json', 'frontend/src/data/homebrew/corgo77VehicleRows.ts', 'frontend/src/data/homebrew/corgo77Rules.ts', 'frontend/src/data/vehicleRows.ts', 'frontend/src/data/blackChromeVehicles.ts', 'frontend/src/engine/homebrewCatalog.ts', 'frontend/src/features/compendium/CompendiumView.tsx', 'frontend/src/features/compendium/CatalogSidebar.tsx', 'frontend/src/features/compendium/VehicleCatalogList.tsx', 'frontend/src/features/netroles/NetAndRolesDeckView.tsx', 'frontend/src/features/gm/GiveItemPanel.tsx', 'frontend/src/engine/__tests__/homebrewIconics.test.ts', 'frontend/src/engine/__tests__/homebrewVehicles.test.ts'],
+    metricsBadge: 'v5.55.0 • Homebrew'
+  },
+  {
     version: 'v5.54.0',
     date: '2026-12-12',
     author: 'Claude Code',
@@ -2349,6 +2367,7 @@ export function SystemChangelogAndDocsView() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPhaseFilter, setSelectedPhaseFilter] = useState<string>('Todas');
   const [expandedVersions, setExpandedVersions] = useState<Record<string, boolean>>({
+    'v5.55.0': true,
     'v5.54.0': true,
     'v5.53.0': true,
     'v5.52.0': true,

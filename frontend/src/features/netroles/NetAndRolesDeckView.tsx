@@ -542,6 +542,11 @@ export const NetAndRolesDeckView: React.FC = () => {
     addVehicleToCharacter(bcVehicleToOwned(veh, 'Comprado'));
     setBcVehicleMsg(`${veh.name} comprado por ${veh.cost.toLocaleString()} €$.`);
   };
+  // v5.55.0 (plan 37): los homebrew sin precio y los Iconic no se compran: los da el GM o salen en la partida. [Claude Code · 2026-12-12]
+  const handleLootVehicle = (veh: BlackChromeVehicle) => {
+    addVehicleToCharacter(bcVehicleToOwned(veh, veh.iconic ? 'Iconic, conseguido en la partida' : 'Conseguido en la partida'));
+    setBcVehicleMsg(`${veh.name} sumado sin costo. Hablalo con tu GM: no es oficial.`);
+  };
   const handleTakeBcFromMotorpool = (veh: BlackChromeVehicle) => {
     const rank = character.role === 'Nomad' ? (character.roleRank || 0) : 0;
     if (!nomadCanTake(veh, rank) || motorpoolSlotsLeft(character.vehicles, rank) === 0) return;
@@ -2979,7 +2984,17 @@ export const NetAndRolesDeckView: React.FC = () => {
                       Comprar ({veh.cost.toLocaleString()} €$)
                     </button>
                   )}
-                  {character.role === 'Nomad' && (
+                  {veh.notForSale && (
+                    <button
+                      onClick={() => handleLootVehicle(veh)}
+                      title="No se compra: lo da el GM o se consigue en la partida"
+                      data-testid="garage-loot"
+                      className="flex-1 py-1 border border-dashed border-violet-400 bg-violet-950/70 hover:bg-violet-900 text-violet-200 font-tech font-bold text-[10px] uppercase rounded-xs transition-colors cursor-pointer"
+                    >
+                      Sumar sin pagar (Loot)
+                    </button>
+                  )}
+                  {character.role === 'Nomad' && !veh.iconic && (
                     <button
                       onClick={() => handleTakeBcFromMotorpool(veh)}
                       disabled={!nomadCanTake(veh, nomadMotoRank) || motorpoolLeft === 0}

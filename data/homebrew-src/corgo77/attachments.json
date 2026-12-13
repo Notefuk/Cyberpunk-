@@ -1390,6 +1390,50 @@
    "cost": 1000,
    "costTier": "Very Expensive",
    "description": "Assault Rifles y Sniper Rifles. Cambia la tabla de rango: Carbine pasa a Snubnose Pistol; Assault Rifle, a Subcompact SMG; Battle Rifle, a SMG; Marksman o Scout Rifle, a Long Barrel Pistol; Sniper o Anti-materiel Rifle, a Carbine."
+  },
+  {
+   "id": "c77-att-firecracker",
+   "name": "Firecracker",
+   "page": 128,
+   "group": "weapmods",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Luxury",
+   "priceNote": "Iconic, categoría Luxury. No se compra. Con su plano se fabrica: DV29, 5.000 €$ de materiales y 1 mes.",
+   "description": "Mod Iconic. Para Power Weapons no explosivas. Su munición pasa la cobertura destruida como un explosivo y saca 1 SP más. Si ya la pasaba, hace el doble de daño a la cobertura."
+  },
+  {
+   "id": "c77-att-severance",
+   "name": "Severance",
+   "page": 128,
+   "group": "weapmods",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Luxury",
+   "priceNote": "Iconic, categoría Luxury. No se compra. Con su plano se fabrica: DV29, 5.000 €$ de materiales y 1 mes.",
+   "description": "Mod Iconic. Para armas cuerpo a cuerpo. Un Aimed Shot con daño a alguien Seriously Wounded lo trata como Mortally Wounded: Critical Injury automática y Death Save Penalty +1. Si ya estaba Mortally Wounded, elegís la Critical Injury de la tabla de esa zona."
+  },
+  {
+   "id": "c77-att-hackatomy",
+   "name": "Hackatomy",
+   "page": 128,
+   "group": "weapmods",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Luxury",
+   "priceNote": "Iconic, categoría Luxury. No se compra. Con su plano se fabrica: DV29, 5.000 €$ de materiales y 1 mes.",
+   "description": "Mod Iconic. Para Smart Weapons no explosivas. Una Critical Injury al azar contra alguien con Neuroport le aplica también un Quickhack de DV6 u DV8 a tu elección, aunque no seas Netrunner. Con Aimed Shot, también de DV10."
+  },
+  {
+   "id": "c77-att-wallpuncher",
+   "name": "Wallpuncher",
+   "page": 128,
+   "group": "weapmods",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Luxury",
+   "priceNote": "Iconic, categoría Luxury. No se compra. Con su plano se fabrica: DV29, 5.000 €$ de materiales y 1 mes.",
+   "description": "Mod Iconic. Para Tech Weapons no explosivas. Cargada, hace +1d6 en Single Shot, sube 1 su Autofire, ve siluetas y tira a través de una capa de cobertura gruesa, y saca 2 SP más."
   }
  ]
 }

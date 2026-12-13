@@ -780,6 +780,39 @@
    "cost": 1000,
    "costTier": "Very Expensive",
    "description": "Pide Neuroport. Con la clave de acceso, controlás drones y defensas a 40 m como un Netrunner con Control. Uno por vez; cambiar de uno a otro lleva 1 Acción. No se usa junto con Smart Glasses ni Smart Lenses."
+  },
+  {
+   "id": "c77-gear-netwatch-netdriver-mk-1",
+   "name": "NetWatch Netdriver Mk. 1",
+   "page": 126,
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Luxury",
+   "priceNote": "Iconic, categoría Luxury. No se compra. Con su plano se fabrica: DV29, 5.000 €$ de materiales y 1 mes.",
+   "group": "decks",
+   "description": "Cyberdeck con 14 ranuras para Programs o Hardware. Solo funciona en un Neuroport Cyberdeck Port. Tenés 1 NET Action más por turno. Al entrar, usás gratis 1 Program que no sea Black ICE o 1 Interface Ability. Los Quickhacks y Programs que dañan tiran 1d6 más y sacan el más bajo; los que duran un tiempo, duran el doble."
+  },
+  {
+   "id": "c77-gear-militech-canto-mk-6",
+   "name": "Militech Canto Mk. 6",
+   "page": 126,
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Super Luxury",
+   "priceNote": "Iconic, categoría Super Luxury. No se compra. Con su plano se fabrica: DV29, 30.000 €$ de materiales y 6 meses.",
+   "group": "decks",
+   "description": "Cyberdeck con 8 ranuras para Programs y 2 para Hardware. Solo funciona en un Neuroport Cyberdeck Port; sacarlo antes de 1 mes pide 5.000 €$ y 1 semana de hospital. Tenés 1 NET Action más por turno, y todas las que quieras por 2 de Humanity cada una. Te da el Quickhack Blackwall Gateway. A veces oís voces del otro lado del Blackwall."
+  },
+  {
+   "id": "c77-gear-blackwall-gateway",
+   "name": "Blackwall Gateway (Quickhack)",
+   "page": 126,
+   "iconic": true,
+   "cost": 0,
+   "costTier": "",
+   "priceNote": "Iconic. Viene con el Militech Canto Mk. 6: no se consigue aparte.",
+   "group": "decks",
+   "description": "DV10, más 2 por cada objetivo extra (hasta 3 en total, a 20 m del primero; les llega una ronda después cada uno). No pide romper Passwalls. Cada intento te cuesta 1d6 de Humanity y 1d6 de HP. El blanco sufre 6d6 directo al HP, 1d6 de Humanity Loss, -1d6 MOVE por 3 rondas y Short Circuit; con dos 6, Brain Injury sin Bonus Damage. Si ya estaba Seriously Wounded, 8d6, -2d6 MOVE y cae. Si estaba Mortally Wounded, Death Save con +10."
   }
  ]
 }

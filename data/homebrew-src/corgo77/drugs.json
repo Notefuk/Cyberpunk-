@@ -200,6 +200,48 @@
    "secondaryEffect": "Perdés 2 de Humanity. Adicción: INT -2 permanente.",
    "addictionDv": 17,
    "description": "Se aplica a mano."
+  },
+  {
+   "id": "c77-drug-prototype-pseudoembryonic-cell-builder",
+   "name": "Prototype Pseudoembryonic Cell Builder",
+   "page": 126,
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Very Expensive",
+   "priceNote": "Iconic, categoría Very Expensive. No se compra. Con su plano se fabrica: DV24, 1.000 €$ de materiales y 2 semanas.",
+   "group": "medical",
+   "duration": "1 mes",
+   "primaryEffect": "Descansando, tu HP máximo sube 10; ese extra no se cura con Speedheal. Con Enhanced Antibodies curás BODY x 3 por día. Cada Speedheal cura 5 HP más.",
+   "secondaryEffect": "DV21. Perdés el HP extra y quedás adicto: BODY -2 sin la droga, que baja también el HP máximo y el Death Save.",
+   "description": "Se aplica a mano. Otra dosis en el mismo mes no hace nada."
+  },
+  {
+   "id": "c77-drug-military-grade-lactic-acid-recyclers",
+   "name": "Military-Grade Lactic Acid Recyclers",
+   "page": 127,
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Very Expensive",
+   "priceNote": "Iconic, categoría Very Expensive. No se compra. Con su plano se fabrica: DV24, 1.000 €$ de materiales y 2 semanas.",
+   "group": "medical",
+   "duration": "1 mes",
+   "primaryEffect": "+4 a Endurance y Athletics. +2 a Resist Torture/Drugs, salvo para resistir esta droga. Tus penalidades a MOVE bajan a la mitad. Al correr, 2 m más.",
+   "secondaryEffect": "DV21. Quedás adicto: sin la droga, -4 a Endurance y Athletics, y DEX y MOVE -2 (mínimo 2). Te falta siempre el aire.",
+   "description": "Se aplica a mano. Otra dosis en el mismo mes no hace nada."
+  },
+  {
+   "id": "c77-drug-dendritic-protoplasma-supplier",
+   "name": "Dendritic Protoplasma Supplier",
+   "page": 127,
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Very Expensive",
+   "priceNote": "Iconic, categoría Very Expensive. No se compra. Con su plano se fabrica: DV24, 1.000 €$ de materiales y 2 semanas.",
+   "group": "medical",
+   "duration": "1 mes",
+   "primaryEffect": "En la Net, INT +2, y puede pasar de 8. Si gastás LUCK en un Interface Check, +1 más. Podés usar Slide 2 veces por turno y tu Black ICE tiene ATK +2.",
+   "secondaryEffect": "DV21. Quedás adicto: sin la droga, INT -4 (mínimo 2) y -4 a Speed en la Net. Te cuesta recordar.",
+   "description": "Se aplica a mano. Otra dosis en el mismo mes no hace nada."
   }
  ]
 }

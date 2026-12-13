@@ -2626,6 +2626,437 @@
    "provides": {
     "skinArmor": 1
    }
+  },
+  {
+   "id": "c77-cw-adreno-trigger",
+   "name": "Adreno-Trigger",
+   "page": 122,
+   "group": "neural",
+   "type": "Neuralware",
+   "install": "Clinic",
+   "humanityLoss": "14 (4d6)",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Luxury",
+   "priceNote": "Iconic, categoría Luxury. No se compra. Con su plano se fabrica: DV29, 5.000 €$ de materiales y 1 mes.",
+   "description": "Adrenaline Convertor dura 4 rondas. Mientras tanto, te movés como si fueras primero en la iniciativa (solo el movimiento).",
+   "needs": [
+    {
+     "label": "Adrenaline Convertor",
+     "ids": [
+      "c77-cw-adrenaline-convertor"
+     ],
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "c77-cw-axolotl",
+   "name": "Axolotl",
+   "page": 122,
+   "group": "neural",
+   "type": "Borgware",
+   "install": "Hospital",
+   "humanityLoss": "14 (4d6)",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Luxury",
+   "priceNote": "Iconic, categoría Luxury. No se compra. Con su plano se fabrica: DV29, 5.000 €$ de materiales y 1 mes.",
+   "description": "Neuralware y Borgware. Al instalarlo elegís otro implante que dure un tiempo: dura el doble."
+  },
+  {
+   "id": "c77-cw-chrome-compressor",
+   "name": "Chrome Compressor",
+   "page": 122,
+   "group": "neural",
+   "type": "Neuralware",
+   "install": "Hospital",
+   "humanityLoss": "0 (N/A)",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Super Luxury",
+   "priceNote": "Iconic, categoría Super Luxury. No se compra. Con su plano se fabrica: DV29, 10.000 €$ de materiales y 1 mes.",
+   "description": "Cada otro implante baja 1 menos tu máximo de Humanity, o 2 menos si es Borgware. Solo uno. La app no lo descuenta: se aplica a mano."
+  },
+  {
+   "id": "c77-cw-cox-2-cybersomatic-optimizer",
+   "name": "COX-2 Cybersomatic Optimizer",
+   "page": 122,
+   "group": "neural",
+   "type": "Neuralware",
+   "install": "Hospital",
+   "humanityLoss": "3 (1d6)",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Very Expensive",
+   "priceNote": "Iconic, categoría Very Expensive. No se compra. Con su plano se fabrica: DV24, 1.000 €$ de materiales y 2 semanas.",
+   "description": "Con Synapse Burnout, los 4 y 5 cuentan como 6 para Critical Injuries.",
+   "needs": [
+    {
+     "need": "deckPort",
+     "count": 1
+    },
+    {
+     "label": "Bioconductor",
+     "ids": [
+      "c77-cw-bioconductor"
+     ],
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "c77-cw-deep-field-visual-interface",
+   "name": "Deep-Field Visual Interface",
+   "page": 122,
+   "group": "neural",
+   "type": "Neuralware",
+   "install": "Hospital",
+   "humanityLoss": "7 (2d6)",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Very Expensive",
+   "priceNote": "Iconic, categoría Very Expensive. No se compra. Con su plano se fabrica: DV24, 1.000 €$ de materiales y 2 semanas.",
+   "description": "Con Targeting Scope activo, en un Aimed Shot a 51 m o más, los dados de daño que salen 1 se repiten hasta sacar más.",
+   "needs": [
+    {
+     "label": "Visual Cortex Support",
+     "ids": [
+      "c77-cw-visual-cortex-support"
+     ],
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "c77-cw-militech-apogee-os",
+   "name": "Militech 'Apogee' OS",
+   "page": 122,
+   "group": "os",
+   "type": "Neuralware",
+   "install": "N/A",
+   "humanityLoss": "0 (N/A)",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Super Luxury",
+   "priceNote": "Iconic, categoría Super Luxury. No se compra. Con su plano se fabrica: DV29, 25.000 €$ de materiales y 5 meses.",
+   "description": "Sistema operativo de Sandevistan. Pide 1 ranura más de Neuralware y el Sandevistan cuenta como Borgware. Sin FBC ni Cyberspine, cada uso cuesta 1d6 de Humanity. Se activa sin Acción, da +6 a Iniciativa y dura 3 rondas. Activo: esquivás disparos con cualquier REF, ignorás penalidades a MOVE y Evasion, y +2 a Aimed Shots. Un Solo puede reasignar Combat Awareness al hacer un Aimed Shot, un modo alternativo o un movimiento de Martial Arts. Espera 60 segundos, o pagás 3 de Humanity, y 3 más por cada repetición.",
+   "needs": [
+    {
+     "label": "Sandevistan",
+     "ids": [
+      "c77-cw-sandevistan",
+      "sandevistan"
+     ],
+     "count": 1
+    }
+   ],
+   "enhancement": true
+  },
+  {
+   "id": "c77-cw-ram-reallocator",
+   "name": "RAM Reallocator",
+   "page": 123,
+   "group": "neural",
+   "type": "Neuralware",
+   "install": "Hospital",
+   "humanityLoss": "14 (4d6)",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Very Expensive",
+   "priceNote": "Iconic, categoría Very Expensive. No se compra. Con su plano se fabrica: DV24, 1.000 €$ de materiales y 2 semanas.",
+   "description": "RAM Manager da su bono tras fallar cualquier Interface Check, y sube a +2.",
+   "needs": [
+    {
+     "label": "RAM Manager",
+     "ids": [
+      "c77-cw-ram-manager"
+     ],
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "c77-cw-revulsor",
+   "name": "Revulsor",
+   "page": 123,
+   "group": "neural",
+   "type": "Neuralware",
+   "install": "Hospital",
+   "humanityLoss": "7 (2d6)",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Very Expensive",
+   "priceNote": "Iconic, categoría Very Expensive. No se compra. Con su plano se fabrica: DV24, 1.000 €$ de materiales y 2 semanas.",
+   "description": "Reflex Tuner da +3 a Iniciativa y dura 2 rondas.",
+   "needs": [
+    {
+     "label": "Reflex Tuner",
+     "ids": [
+      "c77-cw-reflex-tuner"
+     ],
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "c77-cw-quantum-tuner",
+   "name": "Quantum Tuner",
+   "page": 123,
+   "group": "neural",
+   "type": "Borgware",
+   "install": "Hospital",
+   "humanityLoss": "14 (4d6)",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Super Luxury",
+   "priceNote": "Iconic, categoría Super Luxury. No se compra. Con su plano se fabrica: DV29, 10.000 €$ de materiales y 1 mes.",
+   "description": "Neuralware y Borgware; ocupa 1 ranura. La espera o recarga de todos tus otros implantes baja a la mitad (mínimo 1 ronda). Se suma a lo que ya baja Newton Module.",
+   "needs": [
+    {
+     "label": "Newton Module",
+     "ids": [
+      "c77-cw-newton-module"
+     ],
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "c77-cw-cockatrice-optics",
+   "name": "Cockatrice Optics",
+   "page": 123,
+   "group": "cybereye",
+   "type": "Cyberoptics",
+   "install": "Hospital",
+   "humanityLoss": "14 (4d6)",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Luxury",
+   "priceNote": "Iconic, categoría Luxury. No se compra. Con su plano se fabrica: DV29, 5.000 €$ de materiales y 1 mes.",
+   "description": "Par de Cybereyes: se instalan juntos. 2 ranuras cada uno. Traen Color Shift, Image Enhance y Low Light/Infrared/UV, que no se sacan. Una vez por ronda, al causar una Critical Injury al azar, elegís cuál en vez de tirar.",
+   "base": true,
+   "provides": {
+    "eye": 2
+   }
+  },
+  {
+   "id": "c77-cw-behavioral-imprint-synced-faceplate",
+   "name": "Behavioral Imprint-Synced Faceplate",
+   "page": 123,
+   "group": "internal",
+   "type": "Internal",
+   "install": "Hospital",
+   "humanityLoss": "14 (4d6)",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Super Luxury",
+   "priceNote": "Iconic, categoría Super Luxury. No se compra. Con su plano se fabrica: DV29, 10.000 €$ de materiales y 1 mes.",
+   "description": "Ocupa 1 ranura interna. Cambia tu cara por la de alguien que escaneaste 5 minutos con Cybereyes o Smart Glasses mientras hablaba. Hacerte pasar por esa persona sale siempre. Con AudioVox, Chemskin, Techhair y un par de Cybereyes, vale para todo el cuerpo, sin cambiar el tamaño. Cargar o cambiar de cara lleva 1 Acción, con 30 minutos de espera."
+  },
+  {
+   "id": "c77-cw-electromag-recycler",
+   "name": "Electromag Recycler",
+   "page": 123,
+   "group": "internal",
+   "type": "Internal",
+   "install": "Hospital",
+   "humanityLoss": "14 (4d6)",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Luxury",
+   "priceNote": "Iconic, categoría Luxury. No se compra. Con su plano se fabrica: DV29, 5.000 €$ de materiales y 1 mes.",
+   "description": "Conectado a un arma con Tech Rebuild, si pegás un tiro cargado, en tu próximo turno la cargás gastando solo tu MOVE. Si ya se cargaba con medio MOVE, no gasta nada.",
+   "needs": [
+    {
+     "label": "Feedback Circuit",
+     "ids": [
+      "c77-cw-feedback-circuit"
+     ],
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "c77-cw-isometric-stabilizer",
+   "name": "Isometric Stabilizer",
+   "page": 123,
+   "group": "internal",
+   "type": "Internal",
+   "install": "Clinic",
+   "humanityLoss": "3 (1d6)",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Very Expensive",
+   "priceNote": "Iconic, categoría Very Expensive. No se compra. Con su plano se fabrica: DV24, 1.000 €$ de materiales y 2 semanas.",
+   "description": "Ocupa 1 ranura interna. Clutch Padding vale para todas las armas y suma 3 a tu BODY para usarlas.",
+   "needs": [
+    {
+     "label": "Clutch Padding",
+     "ids": [
+      "c77-cw-clutch-padding"
+     ],
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "c77-cw-chitin",
+   "name": "Chitin",
+   "page": 124,
+   "group": "external",
+   "type": "Borgware",
+   "install": "Hospital",
+   "humanityLoss": "14 (4d6)",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Luxury",
+   "priceNote": "Iconic, categoría Luxury. No se compra. Con su plano se fabrica: DV29, 5.000 €$ de materiales y 1 mes.",
+   "description": "Externo y Borgware; ocupa 2 ranuras externas. Todo daño que pasa tu armadura baja 2, o 4 si el ataque causó una Critical Injury. Si tu armadura implantada se repara sola, recupera 1 SP más.",
+   "needs": [
+    {
+     "label": "Skin Weave, Subdermal Armor o Dragoon Plating",
+     "ids": [
+      "skin-weave",
+      "subdermal-armor",
+      "gm-heavy-subdermal-plating",
+      "c77-cw-zetatech-superarmor"
+     ],
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "c77-cw-peripheral-inverse",
+   "name": "Peripheral Inverse",
+   "page": 124,
+   "group": "external",
+   "type": "External",
+   "install": "Hospital",
+   "humanityLoss": "7 (2d6)",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Luxury",
+   "priceNote": "Iconic, categoría Luxury. No se compra. Con su plano se fabrica: DV29, 5.000 €$ de materiales y 1 mes.",
+   "description": "Proxishield actúa en todos los ataques de la ronda desde 6 m o menos, y baja 2 el daño en vez de 1.",
+   "needs": [
+    {
+     "label": "Proxishield",
+     "ids": [
+      "c77-cw-proxishield"
+     ],
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "c77-cw-rara-avis",
+   "name": "Rara Avis",
+   "page": 124,
+   "group": "skin",
+   "type": "External",
+   "install": "N/A",
+   "humanityLoss": "0 (N/A)",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Luxury",
+   "priceNote": "Iconic, categoría Luxury. No se compra. Con su plano se fabrica: DV29, 5.000 €$ de materiales y 1 mes.",
+   "description": "Enhancement de Skin Weave o Subdermal Armor. Suma 4 SP. Con el SP completo, la primera vez que la dañan pierde 1 SP más. La app no suma el SP: se aplica a mano.",
+   "needs": [
+    {
+     "label": "Skin Weave o Subdermal Armor",
+     "ids": [
+      "skin-weave",
+      "subdermal-armor",
+      "gm-heavy-subdermal-plating"
+     ],
+     "count": 1
+    }
+   ],
+   "enhancement": true
+  },
+  {
+   "id": "c77-cw-higurashi-20-13-mantis-blades",
+   "name": "Higurashi 20-13 Mantis Blades",
+   "page": 124,
+   "group": "cyberarm",
+   "type": "Borgware",
+   "install": "Hospital",
+   "humanityLoss": "14 (4d6)",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Luxury",
+   "priceNote": "Iconic, categoría Luxury. No se compra. Con su plano se fabrica: DV29, 5.000 €$ de materiales y 1 mes.",
+   "description": "Par de opciones de Cyberarm; ocupan 2 ranuras en cada brazo y cuentan como 2 Borgware. Cada una es un Heavy Melee excelente de una mano, oculto sin tirada, que se saca sin Acción. Las dos juntas: un Very Heavy Melee excelente con ROF 2 y 4 m de alcance, y trepás sin penalidad. En una Critical Injury tirás 3 y elegís 1. Con Speedware activo y +4 o más a Iniciativa, los dados de daño que salen 1 se repiten.",
+   "needs": [
+    {
+     "need": "arm",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": "c77-cw-immovable-force",
+   "name": "Immovable Force",
+   "page": 124,
+   "group": "cyberarm",
+   "type": "Cyberarm Option",
+   "install": "Hospital",
+   "humanityLoss": "7 (2d6)",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Very Expensive",
+   "priceNote": "Iconic, categoría Very Expensive. No se compra. Con su plano se fabrica: DV24, 1.000 €$ de materiales y 2 semanas.",
+   "description": "Ocupa 1 ranura de Cyberarm. Shock Absorber da +2 a Autofire, y un 1 natural en Autofire no resta otro d10.",
+   "needs": [
+    {
+     "label": "Shock Absorber",
+     "ids": [
+      "c77-cw-shock-absorber"
+     ],
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "c77-cw-relic-biochip-1-0",
+   "name": "Relic Biochip (1.0)",
+   "page": 124,
+   "group": "chipware",
+   "type": "Neuralware",
+   "install": "Mall",
+   "humanityLoss": "0 (N/A)",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Super Luxury",
+   "priceNote": "Iconic, categoría Super Luxury. No se compra. Con su plano se fabrica: DV29, 60.000 €$ de materiales y 12 meses.",
+   "description": "Chipware de Arasaka con la copia digital de una persona. Solo vos la ves y hablás con ella. Hacer la copia pide REP 9, 1.000.000 €$ y buena relación con Arasaka. No da ningún bono.",
+   "needs": [
+    {
+     "need": "chipSocket",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "c77-cw-relic-biochip-2-0",
+   "name": "Relic Biochip (2.0)",
+   "page": 125,
+   "group": "chipware",
+   "type": "Neuralware",
+   "install": "Mall",
+   "humanityLoss": "0 (N/A)",
+   "iconic": true,
+   "cost": 0,
+   "costTier": "",
+   "priceNote": "Iconic, sin categoría de precio. No se compra ni se fabrica: te lo dan o se lo robás a Arasaka.",
+   "description": "Chipware de Arasaka. En un cuerpo muerto, en 1 hora revive con la otra personalidad: mismos STATs e implantes, con sus Skills y su rol. En alguien vivo no hace nada hasta que caiga Mortally Wounded: en vez de morir, despierta a las 6 horas con 5 HP y la otra persona en la cabeza. Desde ahí no perdés Humanity, pero tu EMP pasa a ser Stability (STAB) 10 y baja cada semana. Sacarlo te mata. La tabla está en \"Reglas de Corgo\".",
+   "needs": [
+    {
+     "need": "chipSocket",
+     "count": 1
+    }
+   ]
   }
  ]
 }

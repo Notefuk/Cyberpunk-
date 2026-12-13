@@ -167,6 +167,20 @@
    "penalty": 0,
    "wearOn": "head",
    "description": "Solo cabeza. Trae Smart Glasses con Anti-Dazzle y Low Light/Infrared/UV. Con Melee Weapon 7 o Combat Awareness 2, +1 a los ataques con Melee Weapon, o +2 si es un Aimed Shot. Recupera 1 SP por día si ese día no perdió SP."
+  },
+  {
+   "id": "c77-armor-arasaka-kagami-neo-kabuto",
+   "name": "Arasaka 'Kagami' Neo-Kabuto",
+   "page": 122,
+   "iconic": true,
+   "cost": 0,
+   "costTier": "Super Luxury",
+   "priceNote": "Iconic, categoría Super Luxury. No se compra ni se fabrica: te la dan o la conseguís de su dueño.",
+   "group": "helmet",
+   "sp": 13,
+   "penalty": 0,
+   "wearOn": "head",
+   "description": "Solo cabeza, sin penalidad. El casco de Sandayu Oda. Pierde 1 SP menos cada vez, y tras 10 minutos sin perder SP vuelve a 13. Trae Smart Glasses con Anti-Dazzle, Image Enhance y Targeting Scope. Con Melee Weapon 7 y Evasion 7, o Combat Awareness 6: +1 a Melee Weapon (+2 en Aimed Shots) y a Evasion. La Smart Ammunition contra vos tiene -2."
   }
  ]
 }

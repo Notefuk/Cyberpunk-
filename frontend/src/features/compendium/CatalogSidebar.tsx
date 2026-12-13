@@ -104,9 +104,11 @@ function FamilyBlock({ family, filter, counts, onPdfs }: {
   );
 }
 
-export function CatalogSidebar({ catalog = OFFICIAL_CATALOG, categories, filter, counts, open, total, balance, onCategory, onGroup, onPdfs, onPatch, onClose }: {
+export function CatalogSidebar({ catalog = OFFICIAL_CATALOG, priced = true, categories, filter, counts, open, total, balance, onCategory, onGroup, onPdfs, onPatch, onClose }: {
   /** v5.52.0 (plan 37): el homebrew es un solo PDF de 2077, así que no lleva esos dos filtros. [Claude Code · 2026-12-12] */
   catalog?: Catalog;
+  /** v5.55.0: las Iconics no tienen precio, así que no llevan ese filtro. */
+  priced?: boolean;
   categories: SidebarCategory[];
   filter: CatalogFilter;
   counts: CatalogCounts;
@@ -151,7 +153,7 @@ export function CatalogSidebar({ catalog = OFFICIAL_CATALOG, categories, filter,
           </div>
           {PDF_FAMILIES.map((f) => <FamilyBlock key={f.id} family={f} filter={filter} counts={counts} onPdfs={onPdfs} />)}
         </section>}
-        <section aria-label="Precio" className="mt-3 pt-3 border-t border-[#262c3e]">
+        {priced && <section aria-label="Precio" className="mt-3 pt-3 border-t border-[#262c3e]">
           <h3 className={`${TITLE} px-2 pb-1`}>Precio en €$</h3>
           <Check
             label="Lo que puedo pagar"
@@ -173,7 +175,7 @@ export function CatalogSidebar({ catalog = OFFICIAL_CATALOG, categories, filter,
             );
           })}
           <p className="px-2 pt-1 text-[10px] text-[#94a3b8]">Si el libro imprime la categoría, vale esa, aunque el precio sea otro.</p>
-        </section>
+        </section>}
         {catalog === OFFICIAL_CATALOG && <section aria-label="Era" className="mt-3 pt-3 border-t border-[#262c3e]">
           <h3 className={`${TITLE} px-2 pb-1`}>Era</h3>
           {ERAS.map((e) => (

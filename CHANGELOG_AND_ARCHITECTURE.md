@@ -119,6 +119,18 @@ cpr-omni-deck/
 
 ## 📜 Master Version Changelog
 
+### [v5.55.0] - 2026-12-12 (Corgo's 77: Iconics y homebrew en "Dar ítem") [Claude Code · 2026-12-12]
+* **Category**: contenido nuevo, homebrew no oficial (plan 37, paso 4 de 4). No cambia las fichas guardadas ni las reglas de Firestore.
+* **What Changed**:
+  * La tienda Homebrew tiene dos apartados: "Se vende" (685) e "Iconics" (150, pp.122-152): 109 armas, 20 implantes, 10 vehículos, 4 mods, 3 drogas, 2 cyberdecks con el Quickhack Blackwall Gateway y 1 casco.
+  * Las Iconics no tienen botón de comprar. Entran a la ficha en modo Loot. Cada una dice su categoría y, si se fabrica, el DV, los materiales y el tiempo; si no, que la da su dueño.
+  * "Dar ítem" del GM: casillero "Incluir homebrew, con las Iconics", apagado al entrar. Al elegir una pieza homebrew se leen sus reglas, que llegan enteras al inventario del jugador.
+  * Garaje: los vehículos Iconic aparecen con el botón "Homebrew" y se agregan con "Sumar sin pagar (Loot)". Ese botón también sirve para los dos vehículos homebrew sin precio. No salen del Family Motorpool.
+  * "Reglas de Corgo" suma dos apartados: las versiones Iconic (PUP, Svarog y X-MOD2, pp.147-148) y la tabla de Stability del Relic 2.0 (p.125).
+  * Interpretado: los efectos especiales van escritos y se aplican a mano. La app no pide el plano ni tira la fabricación. La pistola Chaos se carga con sus valores iniciales (20 balas, 3d6); el sorteo de cada recarga se hace a mano.
+  * Interpretado: si el PDF no dice un dato de una versión (ROF, manos, tabla de rango), se usa el del arma original. El bate X-MOD2 sale del arma Very Heavy Melee genérica de dos manos. "Dar ítem" no da vehículos.
+* **Files Modified**: `data/homebrew-src/corgo77/*.json`, `scripts/gen_homebrew.py`, `frontend/src/data/homebrew/corgo77.json`, `frontend/src/data/homebrew/corgo77Groups.ts`, `frontend/src/data/homebrew/corgo77Index.ts`, `frontend/src/data/homebrew/corgo77Vehicles.json`, `frontend/src/data/homebrew/corgo77VehicleRows.ts`, `frontend/src/data/homebrew/corgo77Rules.ts`, `frontend/src/data/vehicleRows.ts`, `frontend/src/data/blackChromeVehicles.ts`, `frontend/src/engine/homebrewCatalog.ts`, `frontend/src/features/compendium/CompendiumView.tsx`, `frontend/src/features/compendium/CatalogSidebar.tsx`, `frontend/src/features/compendium/VehicleCatalogList.tsx`, `frontend/src/features/netroles/NetAndRolesDeckView.tsx`, `frontend/src/features/gm/GiveItemPanel.tsx`, `frontend/src/engine/__tests__/homebrewIconics.test.ts`, `frontend/src/engine/__tests__/homebrewVehicles.test.ts`.
+
 ### [v5.54.0] - 2026-12-12 (Corgo's 77: vehículos, mejoras y reglas para leer) [Claude Code · 2026-12-12]
 * **Category**: contenido nuevo, homebrew no oficial (plan 37, paso 3 de 4). No cambia las fichas guardadas ni las reglas de Firestore.
 * **What Changed**:

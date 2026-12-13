@@ -25,7 +25,7 @@ export function VehicleCard({ row: r, actions }: { row: VehicleRow; actions?: Re
         </div>
         {r.homebrew && <HomebrewBadge page={r.sourcePage} />}
         <span className="text-[10px] font-mono-code text-[#f59e0b] block mt-0.5">
-          {r.notForSale ? `Sin precio. ${r.priceNote ?? ''}` : `${r.cost.toLocaleString()} €$ • ${r.costTier}`}
+          {r.notForSale ? `${r.iconic ? '' : 'Sin precio. '}${r.priceNote ?? ''}` : `${r.cost.toLocaleString()} €$ • ${r.costTier}`}
         </span>
         <div className="text-[10px] font-mono-code text-[#94a3b8] space-y-0.5 mt-1.5">
           <div>

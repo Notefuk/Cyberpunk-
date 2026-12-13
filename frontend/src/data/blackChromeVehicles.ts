@@ -31,6 +31,8 @@ export interface BlackChromeVehicle {
   sp?: number;
   notForSale?: boolean;
   priceNote?: string;
+  /** v5.55.0: pieza única de Corgo's 77 (pp.149-152). */
+  iconic?: boolean;
 }
 
 export const BLACK_CHROME_VEHICLES: BlackChromeVehicle[] = [

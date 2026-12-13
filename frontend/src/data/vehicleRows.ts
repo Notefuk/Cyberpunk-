@@ -36,6 +36,7 @@ export interface VehicleRow {
   sp?: number;
   notForSale?: boolean;
   priceNote?: string;
+  iconic?: boolean;
 }
 
 export const VEHICLE_CLASS_LABEL: Record<VehicleClass, string> = { land: 'Terrestre', air: 'Aéreo', sea: 'Acuático' };
