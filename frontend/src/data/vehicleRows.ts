@@ -8,7 +8,7 @@ export type VehicleClass = 'air' | 'land' | 'sea';
 
 export interface VehicleRow {
   id: string;
-  book: 'core' | 'bc' | 'ir';
+  book: 'core' | 'bc' | 'ir' | 'homebrew';
   name: string;
   company: string;
   vehicleClass: VehicleClass;
@@ -29,17 +29,24 @@ export interface VehicleRow {
   booth: string[];
   summary: string;
   bc?: BlackChromeVehicle;
+  /** v5.54.0 (plan 37): solo los homebrew. [Claude Code · 2026-12-12] */
+  homebrew?: boolean;
+  sourceBook?: string;
+  era?: string;
+  sp?: number;
+  notForSale?: boolean;
+  priceNote?: string;
 }
 
 export const VEHICLE_CLASS_LABEL: Record<VehicleClass, string> = { land: 'Terrestre', air: 'Aéreo', sea: 'Acuático' };
 
-function countUpgrades(list: string[]): string[] {
+export function countUpgrades(list: string[]): string[] {
   const counts = new Map<string, number>();
   for (const u of list) counts.set(u, (counts.get(u) ?? 0) + 1);
   return [...counts.entries()].map(([u, n]) => (n > 1 ? `${u} x${n}` : u));
 }
 
-export const BOOK_VEHICLE_ROWS: VehicleRow[] = [...BLACK_CHROME_VEHICLES, ...INTERFACE_RED_VEHICLES].map((v) => ({
+export const bookVehicleRow = (v: BlackChromeVehicle): VehicleRow => ({
   id: v.id,
   book: v.sourceTitle ? 'ir' : 'bc',
   name: v.name,
@@ -60,7 +67,9 @@ export const BOOK_VEHICLE_ROWS: VehicleRow[] = [...BLACK_CHROME_VEHICLES, ...INT
   booth: v.booth,
   summary: v.summaryEs,
   bc: v,
-}));
+});
+
+export const BOOK_VEHICLE_ROWS: VehicleRow[] = [...BLACK_CHROME_VEHICLES, ...INTERFACE_RED_VEHICLES].map(bookVehicleRow);
 
 export const CORE_VEHICLE_ROWS: VehicleRow[] = CORE_VEHICLES.vehicles.map((v) => ({
   id: `core-${v.name}`,

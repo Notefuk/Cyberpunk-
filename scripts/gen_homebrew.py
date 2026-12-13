@@ -39,6 +39,8 @@ GROUPS = {
         ('armor-mods', 'Accesorios de armadura'), ('shield-mods', 'Accesorios de escudo'), ('frames', 'Linear Frames externos'),
         ('gloves', 'Guantes con opciones'), ('optics', 'Lentes con opciones'), ('decks', 'Cyberdecks y hardware'), ('tools', 'Herramientas'),
         ('medical', 'Medicina'), ('toxins', 'Venenos'), ('chairs', 'Cyberchairs'),
+        ('veh-mods', 'Accesorios de vehículo y trailers'), ('veh-upgrades', 'Mejoras de vehículo por rango de Moto'),
+        ('veh-tech', 'Mejoras de Tech para vehículos'), ('drones', 'Equipo para drones'),
     ],
     # Ciberware: (id, nombre, parte del cuerpo, zona de la pestaña Cyber).
     'cyberware': [
@@ -155,6 +157,7 @@ def index(pack, official):
                 row[k] = s[k]
         rows.append(row)
     armor = [{'id': a['id'], 'name': a['name'], 'cost': a['cost'], 'page': a['sourcePage']} for a in pack['armor']]
+    costs = [[v['name'], v['cost']] for v in json.loads((SRC / 'vehicles.json').read_text(encoding='utf-8'))['items']]
     dump = lambda items: '\n'.join('  ' + json.dumps(x, ensure_ascii=False) + ',' for x in items)
     (OUT / 'corgo77Index.ts').write_text('\n'.join([
         '// Generado por scripts/gen_homebrew.py. No editar a mano. [Claude Code · 2026-12-12]',
@@ -162,7 +165,35 @@ def index(pack, official):
         "import type { HomebrewArmorRow, HomebrewCyberware } from './types';", '',
         'export const HOMEBREW_CYBERWARE: readonly HomebrewCyberware[] = [', dump(rows), '];', '',
         'export const HOMEBREW_ARMOR: readonly HomebrewArmorRow[] = [', dump(armor), '];', '',
+        '// v5.54.0: nombre y precio de los vehículos, para el mantenimiento (Interface RED Vol. 5 pp.5-7).',
+        'export const HOMEBREW_VEHICLE_COSTS: readonly (readonly [string, number])[] = [', dump(costs), '];', '',
     ]), encoding='utf-8', newline='\n')
+
+
+VEHICLE_CLASSES = {'air', 'land', 'sea'}
+
+
+def vehicles(seen):
+    """v5.54.0: los vehículos van en su propio archivo, con la forma de BlackChromeVehicle: los usan la tienda y el garaje."""
+    out = []
+    for v in json.loads((SRC / 'vehicles.json').read_text(encoding='utf-8'))['items']:
+        i = v['id']
+        if not i.startswith('c77-veh-') or i in seen:
+            fail(f'{i}: id de vehículo mal o repetido')
+        seen.add(i)
+        if v['vehicleClass'] not in VEHICLE_CLASSES or not isinstance(v['page'], int) or not v['sdp'] or not v['seats']:
+            fail(f'{i}: ficha incompleta')
+        if v['costTier'] not in TIERS or (not v['cost']) != bool(v.get('notForSale')):
+            fail(f"{i}: precio {v['cost']} {v['costTier']}")
+        row = {k: v[k] for k in ('id', 'name', 'company', 'vehicleClass', 'baseType', 'nomadAccess', 'sdp', 'sp', 'seats', 'combatSpeed', 'narrativeSpeed', 'cost') if k in v}
+        row.update(priceCategory=v['costTier'], upgrades=v['upgrades'], notes=[], rulesText='', summaryEs=v['rules'],
+                   sourcePage=v['page'], booth=[], sourceTitle=BOOK['sourceBookTitle'])
+        for k in ('notForSale', 'priceNote'):
+            if k in v:
+                row[k] = v[k]
+        out.append(row)
+    (OUT / 'corgo77Vehicles.json').write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
+    print({'vehicles': len(out)})
 
 
 def main():
@@ -206,6 +237,7 @@ def main():
     (OUT / 'corgo77.json').write_text(json.dumps(pack, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
 
     index(pack, official)
+    vehicles(seen)
 
     def q(s):
         return "'" + s.replace("'", "\\'") + "'"

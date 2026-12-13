@@ -27,6 +27,10 @@ export interface BlackChromeVehicle {
   booth: string[];
   /** v5.17.0 [Claude Code · 2026-11-11]: libro de origen si no es Black Chrome (vehículos de los Interface RED). */
   sourceTitle?: string;
+  /** v5.54.0 (plan 37): SP total, si el libro lo escribe. Sin él, Armored Chassis da SP 13. [Claude Code · 2026-12-12] */
+  sp?: number;
+  notForSale?: boolean;
+  priceNote?: string;
 }
 
 export const BLACK_CHROME_VEHICLES: BlackChromeVehicle[] = [

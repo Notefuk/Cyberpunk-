@@ -62,11 +62,15 @@ const ACPAS: PackItem[] = ACPA_PREBUILTS.map((a) => ({
   sourceBookTitle: 'Interface RED Volume 5', sourcePage: a.sourcePage
 }));
 
+export function vehicleGroups(vehicles: PackItem[]): CatalogGroup[] {
+  return (Object.keys(VEHICLE_CLASS_LABEL) as VehicleClass[]).map((c) => ({
+    id: c, label: VEHICLE_CLASS_LABEL[c], ids: vehicles.filter((v) => v.vehicleClass === c).map((v) => v.id)
+  }));
+}
+
 const GROUPS: Record<CatalogCategory, CatalogGroup[]> = {
   ...(CATALOG_GROUPS as Record<PackCategory, CatalogGroup[]>),
-  vehicles: (Object.keys(VEHICLE_CLASS_LABEL) as VehicleClass[]).map((c) => ({
-    id: c, label: VEHICLE_CLASS_LABEL[c], ids: VEHICLES.filter((v) => v.vehicleClass === c).map((v) => v.id)
-  })),
+  vehicles: vehicleGroups(VEHICLES),
   acpa: ACPA_FRAMES.map((f) => ({ id: f.id as string, label: `Frame ${f.name}`, ids: ACPAS.filter((a) => a.frame === f.id).map((a) => a.id) }))
     .filter((g) => g.ids.length > 0)
 };

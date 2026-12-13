@@ -5,7 +5,7 @@ import { CORE_VEHICLES } from '../data/creation/coreVehicles';
 import { BLACK_CHROME_VEHICLES } from '../data/blackChromeVehicles';
 import { INTERFACE_RED_VEHICLES } from '../data/interfaceRedVehicles';
 import { FBC_16_CYBERWARE } from '../data/goingMetalFbcData';
-import { HOMEBREW_ARMOR, HOMEBREW_CYBERWARE } from '../data/homebrew/corgo77Index';
+import { HOMEBREW_ARMOR, HOMEBREW_CYBERWARE, HOMEBREW_VEHICLE_COSTS } from '../data/homebrew/corgo77Index';
 import type { CharacterSheet } from '../types/cyberpunk';
 import { nicknameKey } from './itemNames';
 import { gearKindFor, malfunctionTableFor, type GearKind } from './maintenance';
@@ -26,6 +26,7 @@ export interface DurabilityItem {
 const VEHICLE_COSTS = new Map<string, number>([
   ...CORE_VEHICLES.vehicles.map((v) => [v.name.toLowerCase(), v.costEb] as [string, number]),
   ...[...BLACK_CHROME_VEHICLES, ...INTERFACE_RED_VEHICLES].map((v) => [v.name.toLowerCase(), v.cost] as [string, number]),
+  ...HOMEBREW_VEHICLE_COSTS.map(([name, cost]) => [name.toLowerCase(), cost] as [string, number]),
 ]);
 
 /** Categorías de la mochila que son equipo (la munición, las drogas y los programas no se mantienen). */

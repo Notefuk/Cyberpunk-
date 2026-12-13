@@ -321,12 +321,15 @@ const CyberCategoryTooltip: React.FC<{
   );
 };
 
+const CorgoRulesPanel = React.lazy(() => import('./CorgoRulesPanel')); // v5.54.0 (plan 37) [Claude Code · 2026-12-12]
+
 // v5.8.0 (plan 23): `initialCategory` para abrirlo desde Street Lab en la categoría de donde viene. [Claude Code · 2026-10-30]
 // v5.14.0 (plan 26): `initialSearch` para abrirlo desde un Night Market con el ítem ya buscado. [Claude Code · 2026-11-06]
 export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; initialSearch?: string }> = ({ initialCategory = 'all', initialSearch = '' }) => {
   const [compendiumMode, setCompendiumMode] = useState<'items' | 'systems'>('items'); // [Claude Code · 2026-11-06] v5.13.0: + vehículos; v5.26.0 [Claude Code · 2026-11-12]: + ACPA
   // v5.52.0 (plan 37): tienda homebrew aparte. Siempre abre en la oficial; la homebrew se descarga al tocarla. [Claude Code · 2026-12-12]
   const [homebrew, setHomebrew] = useState<Catalog | null>(null);
+  const [rulesOpen, setRulesOpen] = useState(false); // v5.54.0
   const [homebrewState, setHomebrewState] = useState<'idle' | 'loading' | 'error'>('idle');
   const catalog = homebrew ?? OFFICIAL_CATALOG;
   const [isBookSummaryExpanded, setIsBookSummaryExpanded] = useState<boolean>(false);
@@ -2438,6 +2441,24 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
           R. Talsorian Games, que no lo aprobó. El balance puede ser distinto al de los libros: hablalo con tu GM antes de usarlo.
         </p>
       )}
+      {compendiumMode === 'items' && homebrew && (
+        <div className="space-y-2">
+          <button
+            type="button"
+            aria-expanded={rulesOpen}
+            onClick={() => setRulesOpen((v) => !v)}
+            data-testid="corgo-rules-toggle"
+            className="w-full sm:w-auto min-h-[44px] px-4 rounded-xs border border-dashed border-violet-400 text-violet-200 text-xs font-bold cursor-pointer"
+          >
+            📖 {rulesOpen ? 'Cerrar reglas de Corgo' : 'Reglas de Corgo, para leer'}
+          </button>
+          {rulesOpen && (
+            <React.Suspense fallback={<p className="text-xs text-[#94a3b8]">Cargando…</p>}>
+              <CorgoRulesPanel />
+            </React.Suspense>
+          )}
+        </div>
+      )}
 
       {compendiumMode === 'items' ? (
         <>
@@ -2709,7 +2730,7 @@ export const CompendiumView: React.FC<{ initialCategory?: CompendiumCategory; in
 
       {filter.category === 'vehicles' && (
         <p className="text-xs text-[#94a3b8]">
-          Acá se consultan. Para comprarlos o tomarlos del Family Motorpool del Nomad (Nomad Access, Black Chrome p.9), andá a Net y rol.
+          Acá se consultan. Para comprarlos o tomarlos del Family Motorpool del Nomad (Nomad Access, Black Chrome p.9), andá a Net y rol{homebrew ? ' y prendé Homebrew en la lista de vehículos del garaje' : ''}.
         </p>
       )}
       {filter.category === 'acpa' ? (
